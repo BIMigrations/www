@@ -47,4 +47,4 @@ That is the argument in [proving parity after a BI migration](/insights/proving-
 
 Our [Qlik to Power BI guide](/migration-guides/qlik-to-power-bi/) says simple set expressions translate directly to `CALCULATE`, and for the modifier that is true. The identifier and the axis are the part that is not direct, and they are the part to put in the plan. The [Qlik platform page](/platforms/qlik/) lists what else needs care.
 
-Qlik's model lets a user say "ignore my selections." Power BI makes you name the columns. The names are the work.
+Qlik's model lets a user say "ignore my selections." Power BI makes you name the columns. The names are the work. The data layer under the app is the other half of a Qlik move: [Power BI has no QVD](/insights/power-bi-has-no-qvd/), so decide who owns it first.

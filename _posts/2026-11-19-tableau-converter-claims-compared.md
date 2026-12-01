@@ -1,7 +1,7 @@
 ---
 title: "Tableau converters quote a percentage. Of what?"
 heading: "A migration tool says <em>80%.</em> Of what?"
-description: "Tableau to Power BI migration tools quote 60 to 90 percent automation. Here is what eight vendor pages say, what they leave out, and the questions that make the numbers comparable."
+description: Tableau to Power BI tools quote 60 to 90 percent automation. What eight vendor pages say, what they leave out, and the questions that make numbers comparable.
 author: amy-loomis
 image: /assets/img/og/tableau-converter-claims.png
 ---

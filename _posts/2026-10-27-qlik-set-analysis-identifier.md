@@ -1,7 +1,7 @@
 ---
 title: "Qlik's {1} ignores selections, not the axis"
 heading: "Set analysis edits the <em>selection.</em> CALCULATE edits everything."
-description: "Qlik set analysis to DAX looks like a one-to-one swap until a set sits under a chart axis. Here is where {1} and a plain modifier change meaning, and how to test it."
+description: "Qlik set analysis to DAX looks like a one-to-one swap until a set sits under a chart axis. Where {1} and a plain modifier change meaning, and how to test it."
 author: amy-loomis
 image: /assets/img/og/qlik-set-analysis-identifier.png
 ---

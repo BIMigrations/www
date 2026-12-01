@@ -2,7 +2,7 @@
 title: Qlik to Power BI migration guide
 crumb: Qlik to Power BI
 heading: "Qlik to Power BI, <em>mapped.</em>"
-description: From load scripts, QVDs and set analysis to star schemas, pipelines and DAX, for both Qlik Sense and QlikView.
+description: From Qlik load scripts, QVDs and set analysis to star schemas, pipelines and DAX in Power BI, for both Qlik Sense and QlikView, and where the mapping breaks.
 from: Qlik
 to: Power BI
 order: 3

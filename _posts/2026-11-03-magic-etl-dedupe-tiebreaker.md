@@ -1,7 +1,7 @@
 ---
 title: "Magic ETL never told you which duplicate it kept"
 heading: "A Domo flow keeps one row. The <em>rule</em> was never written down."
-description: "Magic ETL's Remove Duplicates, Rank & Window and Group By first/last all pick one row. Domo's docs don't say how ties resolve. A SQL rebuild has to, and a parity check can pass by luck."
+description: "Magic ETL's Remove Duplicates, Rank & Window and Group By first/last each pick one row. Domo's docs don't say how ties resolve, and a SQL rebuild has to."
 author: amy-loomis
 image: /assets/img/og/magic-etl-dedupe-tiebreaker.png
 ---

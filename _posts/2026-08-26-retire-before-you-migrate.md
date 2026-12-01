@@ -1,7 +1,7 @@
 ---
 title: Retire before you migrate
 heading: "Retire <em>before</em> you migrate."
-description: The cheapest dashboard to migrate is the one nobody opens. How to use evidence to shrink an estate before it moves.
+description: The cheapest dashboard to migrate is the one nobody opens. How to use usage evidence to shrink a BI estate before it moves to a new platform.
 author: amy-loomis
 image: /assets/img/og/retire-before-you-migrate.png
 ---

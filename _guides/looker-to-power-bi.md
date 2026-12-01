@@ -2,7 +2,7 @@
 title: Looker to Power BI migration guide
 crumb: Looker to Power BI
 heading: "Looker to Power BI, <em>mapped.</em>"
-description: How LookML models, explores, views, derived tables and access filters map onto Power BI semantic models and reports.
+description: How LookML models, explores, views, derived tables and access filters map onto Power BI semantic models and reports, and where a Looker migration needs care.
 from: Looker
 to: Power BI
 order: 4

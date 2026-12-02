@@ -7,7 +7,9 @@
 // value) follows the OS prefers-color-scheme.
 //
 // Two keys are honoured, in order:
-//   1. "bimdash-theme" — this app's own switcher (ThemeMenu).
+//   1. "bi-migrations-theme" — this app's own switcher (ThemeMenu); the
+//      pre-rebrand key "bimdash-theme" is read as a fallback so a choice
+//      made under the old name still applies after the rename.
 //   2. "theme" — the key the marketing site (bimigrations.com, same origin)
 //      persists its switcher choice under. Reading it keeps the theme
 //      continuous when a visitor goes site → dashboard: a dark choice on the
@@ -18,7 +20,10 @@
 // this is an external file.
 (function () {
   try {
-    var stored = localStorage.getItem("bimdash-theme");
+    var stored = localStorage.getItem("bi-migrations-theme");
+    if (stored !== "light" && stored !== "dark") {
+      stored = localStorage.getItem("bimdash-theme");
+    }
     if (stored !== "light" && stored !== "dark") {
       stored = localStorage.getItem("theme");
     }

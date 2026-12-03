@@ -35,7 +35,7 @@ That is a parity failure, and the way to catch it is the one in [Proving parity 
 
 Two more things hide in the choice.
 
-**Licensing.** Per the capability table, Direct Lake needs a Fabric capacity subscription, while Import and DirectQuery work with any Fabric or Power BI license. Direct Lake also has per-table guardrails by capacity size. On the smaller SKUs (F2 to F32) the limit is 300 million rows per table; at F64 it is 1.5 billion. For Direct Lake on OneLake, exceeding a guardrail does not degrade gracefully: refresh fails and the model cannot be queried until the Delta tables are optimized. Count your largest tables before you pick a capacity, not after.
+**Licensing.** Per the capability table, Direct Lake needs a Fabric capacity subscription, while Import and DirectQuery work with any Fabric or Power BI license. Direct Lake also has per-table guardrails by capacity size. On the smaller SKUs (F2 to F32) the limit is 300 million rows per table; at F64 it is 1.5 billion. For Direct Lake on OneLake, exceeding a guardrail does not degrade gracefully: refresh fails and the model cannot be queried until the Delta tables are optimized. Count your largest tables before you pick a capacity, not after. Who views the reports also changes the bill: see [the Power BI bill is set by who views](/insights/power-bi-bill-is-set-by-who-views/).
 
 **Reversibility.** Some moves are one way. A DirectQuery table can be switched to Import, but the docs say you cannot set it back to DirectQuery (the web modeling experience and live editing in Desktop are the exceptions, because they keep version history). Direct Lake on OneLake tables can be converted to Import with semantic link labs in a Fabric notebook. Know which door you are walking through.
 

@@ -29,12 +29,21 @@
   {%- endif %}
   {% include schema.html %}
   <script>
-    // Set theme before paint to avoid a flash. A saved choice wins; otherwise follow the system.
+    // Set theme before paint to avoid a flash. The preference is shared with
+    // the dashboard app (same origin): "bi-migrations-theme" holds
+    // 'light' | 'dark' | 'system' — 'system' (the dashboard's follow-the-OS
+    // choice) and an unset value both follow prefers-color-scheme here. The
+    // old site-only key ('theme') is read as a one-time fallback for choices
+    // made before the shared key existed.
     (function () {
       var t = 'light';
       try {
-        var saved = localStorage.getItem('theme');
-        if (saved === 'light' || saved === 'dark') t = saved;
+        var pref = localStorage.getItem('bi-migrations-theme');
+        if (pref !== 'light' && pref !== 'dark' && pref !== 'system') {
+          var legacy = localStorage.getItem('theme');
+          if (legacy === 'light' || legacy === 'dark') pref = legacy;
+        }
+        if (pref === 'light' || pref === 'dark') t = pref;
         else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
       } catch (e) {}
       document.documentElement.setAttribute('data-theme', t);

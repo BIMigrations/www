@@ -203,19 +203,22 @@ img { max-width: 100%; }
 .plogo-wide { width: 64px; height: 17px; }
 @media (max-width: 760px) { .marquee-logos { padding: 16px 0; } .marquee-logos .marquee-item { gap: 9px; padding-left: 16px; } .plogo { width: 20px; height: 20px; } .plogo-wide { width: 54px; height: 14px; } }
 
-/* Theme toggle (circular, sun / moon) */
+/* Theme toggle — same custom glyph as the dashboard's header control
+   (traced 16×17 filled glyph, currentColor, 30px ghost button).
+   One click toggles light↔dark and writes the shared
+   "bi-migrations-theme" preference the dashboard reads. */
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 .theme-btn {
-  position: relative; width: 34px; height: 34px; padding: 0; margin: 0 2px 0 4px; display: grid; place-items: center;
-  border-radius: 999px; border: 1px solid var(--line2); background: transparent; color: var(--ink2); cursor: pointer;
+  position: relative; width: 30px; height: 30px; padding: 0; margin: 0 2px 0 4px; display: grid; place-items: center;
+  border-radius: 5px; border: 1px solid transparent; background: transparent; color: var(--ink2); cursor: pointer;
   transition: background .2s, color .2s, border-color .2s;
 }
 .theme-btn svg { grid-area: 1 / 1; transition: opacity .25s var(--ease), transform .4s var(--ease); }
-.theme-btn .i-sun { opacity: 0; transform: rotate(-70deg) scale(.5); }
-:root[data-theme="dark"] .theme-btn .i-sun { opacity: 1; transform: none; }
-:root[data-theme="dark"] .theme-btn .i-moon { opacity: 0; transform: rotate(70deg) scale(.5); }
-@media (hover: hover) { .theme-btn:hover { background: var(--line); color: var(--ink); border-color: var(--ink2); } }
+.theme-btn .i-dark { opacity: 0; transform: rotate(-70deg) scale(.5); }
+:root[data-theme="dark"] .theme-btn .i-dark { opacity: 1; transform: none; }
+:root[data-theme="dark"] .theme-btn .i-light { opacity: 0; transform: rotate(70deg) scale(.5); }
+@media (hover: hover) { .theme-btn:hover { background: var(--line); color: var(--ink); } }
 .theme-btn:focus-visible, .nav-cta-caret:focus-visible, .auth-menu a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
 /* Sign up + sign in split button */

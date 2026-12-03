@@ -12,9 +12,22 @@
 
   /* ---------- Theme ---------- */
   var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+  // Shared preference key with the dashboard app (same origin, /dashboard/):
+  // 'light' | 'dark' | 'system'. The site toggle writes an explicit
+  // 'light'/'dark' so the dashboard follows the site's choice; 'system' is the
+  // dashboard's own "follow the OS" choice and counts here as no saved
+  // choice. The old site-only key ('theme') is still written and read as a
+  // fallback for choices made before the shared key existed.
+  var THEME_KEY = 'bi-migrations-theme';
+  var THEME_LEGACY_KEY = 'theme';
   function currentTheme() { return root.getAttribute('data-theme') || 'light'; }
   function savedTheme() {
-    try { var t = localStorage.getItem('theme'); return t === 'light' || t === 'dark' ? t : null; } catch (e) { return null; }
+    try {
+      var t = localStorage.getItem(THEME_KEY);
+      if (t === 'system') return null;
+      if (t !== 'light' && t !== 'dark') t = localStorage.getItem(THEME_LEGACY_KEY);
+      return t === 'light' || t === 'dark' ? t : null;
+    } catch (e) { return null; }
   }
   function syncThemeUI() {
     var t = currentTheme();
@@ -36,7 +49,10 @@
   }
   function setTheme(t) {
     applyTheme(t);
-    try { localStorage.setItem('theme', t); } catch (e) {}
+    try {
+      localStorage.setItem(THEME_KEY, t);
+      localStorage.setItem(THEME_LEGACY_KEY, t); // keep the old key in sync for cached pages
+    } catch (e) {}
   }
   window.BIToggleTheme = function () { setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); };
 

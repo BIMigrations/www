@@ -3,29 +3,33 @@
 // of light on a dark load, and vice versa).
 //
 // It must stay in lockstep with src/lib/theme.ts: same storage keys, same
-// rule — an explicit "light"/"dark" wins, anything else (including no stored
-// value) follows the OS prefers-color-scheme.
+// rule — an explicit "light"/"dark" wins, an explicit "system" follows the
+// OS (authoritative — the fallback keys must not override it), and only when
+// this key holds nothing does the next fallback apply.
 //
-// Two keys are honoured, in order:
-//   1. "bi-migrations-theme" — this app's own switcher (ThemeMenu); the
-//      pre-rebrand key "bimdash-theme" is read as a fallback so a choice
+// The keys, in order:
+//   1. "bi-migrations-theme" — the shared preference key. This app's
+//      ThemeMenu writes 'light' | 'dark' | 'system'; the marketing site's
+//      toggle (bimigrations.com, same origin) now writes 'light'/'dark' to
+//      the same key, so a choice made on either surface applies everywhere.
+//   2. "bimdash-theme" — the pre-rebrand key, read as a fallback so a choice
 //      made under the old name still applies after the rename.
-//   2. "theme" — the key the marketing site (bimigrations.com, same origin)
-//      persists its switcher choice under. Reading it keeps the theme
-//      continuous when a visitor goes site → dashboard: a dark choice on the
-//      marketing site carries into the dashboard instead of resetting to the
-//      OS default. The dashboard's own key always wins once the user picks
-//      something in the app.
+//   3. "theme" — the key the marketing site used before the shared key;
+//      kept for choices made before that migration.
 // The CSP (style-src/script-src 'self') forbids inline scripts, which is why
 // this is an external file.
 (function () {
   try {
     var stored = localStorage.getItem("bi-migrations-theme");
-    if (stored !== "light" && stored !== "dark") {
+    if (stored === "light" || stored === "dark") {
+      // explicit choice — use it directly
+    } else if (stored === "system") {
+      stored = null; // explicit System: follow the OS below, skip the fallbacks
+    } else {
       stored = localStorage.getItem("bimdash-theme");
-    }
-    if (stored !== "light" && stored !== "dark") {
-      stored = localStorage.getItem("theme");
+      if (stored !== "light" && stored !== "dark") {
+        stored = localStorage.getItem("theme");
+      }
     }
     var dark =
       stored === "dark" ||

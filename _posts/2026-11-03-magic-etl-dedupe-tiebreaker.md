@@ -42,4 +42,4 @@ Picture a customer table where the same account arrives in two spellings from tw
 
 This is the same point I made in the [checklist for testing an automated migration](/insights/test-an-automated-domo-migration/): ask what happens to Magic ETL, and ask for the reasoning, not only the output. And it is why [parity has to be proven on cases, not on totals](/insights/proving-parity/). A matching row count today says the tie did not happen today.
 
-If your estate is Domo, our [Domo to Power BI migration](/domo-to-power-bi/) page describes how Magic ETL is handled. Whoever rebuilds your flows, tool or person, should be able to show you the list of rules they had to invent. If the list is empty, the rules were not found. They were guessed.
+If your estate is Domo, our [Domo to Power BI migration](/domo-to-power-bi/) page describes how Magic ETL is handled, and the [mapping guide](/migration-guides/domo-to-power-bi/) shows where flows land in Power BI. Whoever rebuilds your flows, tool or person, should be able to show you the list of rules they had to invent. If the list is empty, the rules were not found. They were guessed.

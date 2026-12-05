@@ -3,6 +3,7 @@ title: About us
 heading: "Built so nobody has to <em>migrate twice.</em>"
 description: "We started BI Migrations because migrations keep being run the same expensive way: analysts rebuilding dashboards by eye, one screen at a time."
 permalink: /about/
+crumb_home: BI Migrations
 beliefs:
   - title: Open, not opaque
     text: Your estate should end up as plain SQL, Python, JSON and YAML that you own, not locked inside our tool or the next vendor's.

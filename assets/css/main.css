@@ -32,6 +32,25 @@
   --glow-amber: rgba(199, 104, 27, .20);
 }
 
+/* Auto mode: no data-theme attribute is set (the default :root tokens above
+   are dark). When the system is light, apply the light tokens. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    --bg: #F1EEE6;
+    --bg2: #E9E5DB;
+    --ink: #0A0C10;
+    --ink2: #3A3D44;
+    --muted: #5F6570;
+    --line: rgba(10, 12, 16, .10);
+    --line2: rgba(10, 12, 16, .24);
+    --teal: #0B7F6B;
+    --teal-ink: #F1FFFA;
+    --amber: #C7681B;
+    --glow-teal: rgba(11, 127, 107, .22);
+    --glow-amber: rgba(199, 104, 27, .20);
+  }
+}
+
 /* ==========================================================================
    Base
    ========================================================================== */
@@ -203,22 +222,27 @@ img { max-width: 100%; }
 .plogo-wide { width: 64px; height: 17px; }
 @media (max-width: 760px) { .marquee-logos { padding: 16px 0; } .marquee-logos .marquee-item { gap: 9px; padding-left: 16px; } .plogo { width: 20px; height: 20px; } .plogo-wide { width: 54px; height: 14px; } }
 
-/* Theme toggle — same custom glyph as the dashboard's header control
-   (traced 16×17 filled glyph, currentColor, 30px ghost button).
-   One click toggles light↔dark and writes the shared
-   "bi-migrations-theme" preference the dashboard reads. */
+/* Theme toggle (circular, auto / sun / moon). The choice is persisted to the
+   shared "bi-migrations-theme" key the dashboard reads ('system' = auto). */
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+:root:not([data-theme="light"]):not([data-theme="dark"]) { color-scheme: light dark; }
 .theme-btn {
   position: relative; width: 30px; height: 30px; padding: 0; margin: 0 2px 0 4px; display: grid; place-items: center;
   border-radius: 5px; border: 1px solid transparent; background: transparent; color: var(--ink2); cursor: pointer;
   transition: background .2s, color .2s, border-color .2s;
 }
 .theme-btn svg { grid-area: 1 / 1; transition: opacity .25s var(--ease), transform .4s var(--ease); }
-.theme-btn .i-dark { opacity: 0; transform: rotate(-70deg) scale(.5); }
-:root[data-theme="dark"] .theme-btn .i-dark { opacity: 1; transform: none; }
-:root[data-theme="dark"] .theme-btn .i-light { opacity: 0; transform: rotate(70deg) scale(.5); }
-@media (hover: hover) { .theme-btn:hover { background: var(--line); color: var(--ink); } }
+/* Auto shows the auto icon; light shows the sun; dark shows the moon. */
+.theme-btn .i-auto { opacity: 0; transform: rotate(-70deg) scale(.5); }
+.theme-btn .i-sun { opacity: 0; transform: rotate(-70deg) scale(.5); }
+.theme-btn .i-moon { opacity: 0; transform: rotate(70deg) scale(.5); }
+:root[data-theme="light"] .theme-btn .i-sun { opacity: 1; transform: none; }
+:root[data-theme="dark"] .theme-btn .i-moon { opacity: 1; transform: none; }
+/* Auto mode: data-theme is unset (or mode attr says auto) -> show the auto icon */
+:root:not([data-theme="light"]):not([data-theme="dark"]) .theme-btn .i-auto,
+:root[data-theme-mode="auto"] .theme-btn .i-auto { opacity: 1; transform: none; }
+@media (hover: hover) { .theme-btn:hover { background: var(--line); color: var(--ink); border-color: var(--ink2); } }
 .theme-btn:focus-visible, .nav-cta-caret:focus-visible, .auth-menu a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
 /* Sign up + sign in split button */
@@ -298,7 +322,7 @@ img { max-width: 100%; }
 .menu-open .menu-more { transition-delay: .3s; }
 .menu-foot { display: grid; gap: 14px; }
 .menu-foot .btn { justify-content: space-between; padding: 20px 26px; }
-.theme-switch { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line2); border-radius: 999px; padding: 4px; }
+.theme-switch { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1px solid var(--line2); border-radius: 999px; padding: 4px; }
 .theme-switch button {
   display: grid; place-items: center; color: var(--ink2);
   background: transparent; border: none; padding: 12px; border-radius: 999px; cursor: pointer;

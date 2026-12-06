@@ -15,46 +15,71 @@
   // Shared preference key with the dashboard app (same origin, /dashboard/):
   // 'light' | 'dark' | 'system'. The site toggle writes an explicit
   // 'light'/'dark' so the dashboard follows the site's choice; 'system' is the
-  // dashboard's own "follow the OS" choice and counts here as no saved
-  // choice. The old site-only key ('theme') is still written and read as a
-  // fallback for choices made before the shared key existed.
+  // dashboard's "follow the OS" choice and counts here as auto (no explicit
+  // choice). The old site-only key ('theme') is kept in sync as a fallback
+  // for choices made before the shared key existed.
   var THEME_KEY = 'bi-migrations-theme';
   var THEME_LEGACY_KEY = 'theme';
+  var THEME_LABELS = { auto: 'auto (follows system)', light: 'light', dark: 'dark' };
+  function systemTheme() { return mqDark.matches ? 'dark' : 'light'; }
   function currentTheme() { return root.getAttribute('data-theme') || 'light'; }
   function savedTheme() {
     try {
       var t = localStorage.getItem(THEME_KEY);
-      if (t === 'system') return null;
-      if (t !== 'light' && t !== 'dark') t = localStorage.getItem(THEME_LEGACY_KEY);
+      if (t !== 'light' && t !== 'dark') {
+        var legacy = localStorage.getItem(THEME_LEGACY_KEY);
+        if (legacy === 'light' || legacy === 'dark') t = legacy;
+      }
       return t === 'light' || t === 'dark' ? t : null;
     } catch (e) { return null; }
   }
   function syncThemeUI() {
     var t = currentTheme();
+    var mode = savedTheme() || 'auto';
+    // Expose the mode (auto/light/dark) separately from the resolved theme so
+    // CSS can show the auto icon while data-theme holds the resolved value.
+    root.setAttribute('data-theme-mode', mode);
     var btn = document.getElementById('theme-btn');
     if (btn) {
-      var next = t === 'dark' ? 'light' : 'dark';
-      btn.setAttribute('aria-label', 'Switch to ' + next + ' mode');
-      btn.setAttribute('title', 'Switch to ' + next + ' mode');
+      // Full three-state cycle: auto -> light -> dark -> auto -> ...
+      var next = mode === 'auto' ? 'light' : mode === 'light' ? 'dark' : 'auto';
+      btn.setAttribute('aria-label', 'Theme: ' + THEME_LABELS[mode] + '. Switch to ' + next);
+      btn.setAttribute('title', 'Theme: ' + THEME_LABELS[mode] + '. Switch to ' + next);
     }
     document.querySelectorAll('[data-set-theme]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-set-theme') === t));
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-set-theme') === mode));
     });
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', THEME_COLORS[t] || THEME_COLORS.light);
+    if (meta) meta.setAttribute('content', THEME_COLORS[mode === 'auto' ? systemTheme() : t] || THEME_COLORS.light);
   }
   function applyTheme(t) {
     root.setAttribute('data-theme', t);
+    root.setAttribute('data-theme-mode', t);
     syncThemeUI();
   }
-  function setTheme(t) {
-    applyTheme(t);
+  function setTheme(mode) {
+    // Any of the three modes can be set; the choice is persisted to the
+    // shared key the dashboard reads ('system' = auto there), plus the
+    // legacy site key for cached pages.
+    if (mode !== 'light' && mode !== 'dark' && mode !== 'auto') return;
     try {
-      localStorage.setItem(THEME_KEY, t);
-      localStorage.setItem(THEME_LEGACY_KEY, t); // keep the old key in sync for cached pages
+      localStorage.setItem(THEME_KEY, mode === 'auto' ? 'system' : mode);
+      localStorage.setItem(THEME_LEGACY_KEY, mode === 'auto' ? 'system' : mode);
     } catch (e) {}
+    if (mode === 'auto') {
+      // Auto: clear the explicit theme so CSS media queries follow the system.
+      root.removeAttribute('data-theme');
+      root.setAttribute('data-theme-mode', 'auto');
+    } else {
+      applyTheme(mode);
+    }
+    syncThemeUI();
   }
-  window.BIToggleTheme = function () { setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); };
+  // Full three-state cycle: auto -> light -> dark -> auto -> ...
+  window.BIToggleTheme = function () {
+    var mode = savedTheme() || 'auto';
+    setTheme(mode === 'auto' ? 'light' : mode === 'light' ? 'dark' : 'auto');
+  };
 
   function wireThemeSwitch() {
     var btn = document.getElementById('theme-btn');
@@ -62,8 +87,13 @@
     document.querySelectorAll('[data-set-theme]').forEach(function (b) {
       b.addEventListener('click', function () { setTheme(b.getAttribute('data-set-theme')); });
     });
-    // With no saved choice, follow the system when it changes.
-    onChange(mqDark, function () { if (!savedTheme()) applyTheme(mqDark.matches ? 'dark' : 'light'); });
+    // In auto mode the CSS media query handles the theme; just keep the
+    // browser UI color in sync when the system preference changes.
+    onChange(mqDark, function () {
+      if (savedTheme()) return;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', THEME_COLORS[systemTheme()] || THEME_COLORS.light);
+    });
   }
 
   /* ---------- Sign up / sign in split button ---------- */

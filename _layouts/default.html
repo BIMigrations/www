@@ -32,21 +32,23 @@
     // Set theme before paint to avoid a flash. The preference is shared with
     // the dashboard app (same origin): "bi-migrations-theme" holds
     // 'light' | 'dark' | 'system' — 'system' (the dashboard's follow-the-OS
-    // choice) and an unset value both follow prefers-color-scheme here. The
-    // old site-only key ('theme') is read as a one-time fallback for choices
-    // made before the shared key existed.
+    // choice, shown here as "auto") and an unset value both follow
+    // prefers-color-scheme via CSS media queries, with data-theme left unset
+    // so the auto icon shows. The old site-only key ('theme') is read as a
+    // fallback for choices made before the shared key existed.
     (function () {
-      var t = 'light';
+      var t = null;
       try {
         var pref = localStorage.getItem('bi-migrations-theme');
-        if (pref !== 'light' && pref !== 'dark' && pref !== 'system') {
+        if (pref !== 'light' && pref !== 'dark') {
           var legacy = localStorage.getItem('theme');
           if (legacy === 'light' || legacy === 'dark') pref = legacy;
         }
         if (pref === 'light' || pref === 'dark') t = pref;
-        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
       } catch (e) {}
-      document.documentElement.setAttribute('data-theme', t);
+      if (t) {
+        document.documentElement.setAttribute('data-theme', t);
+      }
       var m = document.querySelector('meta[name="theme-color"]');
       if (m && t === 'dark') m.setAttribute('content', '#05070A');
     })();

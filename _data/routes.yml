@@ -18,6 +18,18 @@
   summary: Workbooks, data sources, LOD expressions, table calculations and user filters converted to native Power BI reports, semantic models and DAX, with parity proved before cutover.
   points: [LOD expressions → DAX, Extracts → models, User filters → RLS]
   link: Tableau to Power BI migration
+- name: Domo to Superset
+  url: /domo-to-superset/
+  from: { name: Domo, mono: Do, tint: amber }
+  to: { name: Superset, mono: Ss, tint: teal }
+  kind: Migration service
+  link: Domo to Superset migration
+- name: Domo to Lightdash
+  url: /domo-to-lightdash/
+  from: { name: Domo, mono: Do, tint: amber }
+  to: { name: Lightdash, mono: Ld, tint: teal }
+  kind: Migration service
+  link: Domo to Lightdash migration
 - name: Qlik to Power BI
   url: /migration-guides/qlik-to-power-bi/
   from: { name: Qlik, mono: Qk, tint: amber }

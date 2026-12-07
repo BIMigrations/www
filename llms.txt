@@ -13,6 +13,8 @@ Figures published on this site: around 78% of a typical estate is converted by t
 
 - [Domo to Power BI migration]({{ '/domo-to-power-bi/' | absolute_url }}): DataSets, Magic ETL and SQL DataFlows, Beast Modes, cards and PDP policies into semantic models, DAX, reports and row-level security.
 - [Tableau to Power BI migration]({{ '/tableau-to-power-bi/' | absolute_url }}): workbooks, data sources, calculated fields, LOD expressions and user filters into native Power BI.
+- [Domo to Superset migration]({{ '/domo-to-superset/' | absolute_url }}): Domo DataSets, Beast Modes, cards, pages and filters into Superset datasets, charts and dashboards, with figures compared against Domo.
+- [Domo to Lightdash migration]({{ '/domo-to-lightdash/' | absolute_url }}): Domo DataSets, Beast Modes, cards and pages into a Lightdash project (models, metrics, charts, spaces, dashboards), uploaded and compared against Domo.
 
 ## Guides
 

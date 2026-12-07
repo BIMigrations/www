@@ -39,6 +39,6 @@ Find the renewal date, and find how much notice non-renewal requires. Ask whoeve
 
 It is not July 23, when Progress posted its announcement, or September 22, when Progress said it completed, or any closing date in an article. It is your renewal date. Work backwards from it, leave time to measure, and the headline stops being something that happens to you.
 
-If you want the inventory without building it yourself, the [estate assessment](/services/estate-assessment/) starts with a free scan that works from a read-only metadata export: what you have, and how much of it anyone still opens. The [Domo to Power BI page](/domo-to-power-bi/) shows what the move involves if the number comes back low enough to be an option.
+If you want the inventory without building it yourself, the [estate assessment](/services/estate-assessment/) starts with a free scan that works from a read-only metadata export: what you have, and how much of it anyone still opens. The [Domo to Power BI page](/domo-to-power-bi/) shows what the move involves if the number comes back low enough to be an option, and the [Superset](/domo-to-superset/) and [Lightdash](/domo-to-lightdash/) pages show the open-source destinations.
 
 The Power BI side of that comparison has a price too, and [it is set by who views](/insights/power-bi-bill-is-set-by-who-views/), not by who builds.

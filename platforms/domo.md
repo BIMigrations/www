@@ -22,7 +22,7 @@ related:
     url: /services/estate-assessment/
 ---
 
-Moving to Power BI? See our dedicated page on **[Domo to Power BI migration](/domo-to-power-bi/)**.
+Moving to Power BI? See our dedicated page on **[Domo to Power BI migration](/domo-to-power-bi/)**. Prefer an open-source destination? See [Domo to Superset](/domo-to-superset/) and [Domo to Lightdash](/domo-to-lightdash/).
 
 Domo estates grow quickly: a connector here, a Magic ETL there, a Beast Mode copied into a dozen cards with slightly different logic. Moving off Domo by rebuilding cards by eye means re-deriving all of it. We read it instead.
 

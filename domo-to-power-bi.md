@@ -111,6 +111,7 @@ Teams usually move to consolidate onto the Microsoft data platform they already 
 
 - [Domo migration](/platforms/domo/): everything we read from a Domo instance
 - [Power BI migration](/platforms/power-bi/): what we generate in Power BI
+- [Domo to Superset](/domo-to-superset/) and [Domo to Lightdash](/domo-to-lightdash/): the open-source destinations
 - [Domo to Power BI concept mapping](/migration-guides/domo-to-power-bi/): the detailed guide
 - [Tableau to Power BI migration](/tableau-to-power-bi/): the other route we're asked about most
 - [Estate assessment](/services/estate-assessment/) and [rationalization](/services/rationalization/): size and shrink the estate first

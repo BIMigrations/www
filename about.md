@@ -3,6 +3,8 @@ title: About us
 heading: "Built so nobody has to <em>migrate twice.</em>"
 description: "We started BI Migrations because migrations keep being run the same expensive way: analysts rebuilding dashboards by eye, one screen at a time."
 permalink: /about/
+redirect_from:
+  - /careers/
 crumb_home: BI Migrations
 beliefs:
   - title: Open, not opaque
@@ -36,6 +38,5 @@ We work directly with data and analytics teams, and alongside the consultancies 
 ## Get in *touch*
 
 - Planning a migration? [Sign up and run a free estate scan](/dashboard/#/signup).
-- Want to work with us? See [careers](/careers/).
 - A consultancy or platform team? See [partners](/partners/).
 - Anything else? [Contact us](/contact/).

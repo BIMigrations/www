@@ -30,8 +30,8 @@ Figures published on this site: around 78% of a typical estate is converted by t
 
 ## How it works and how it is checked
 
+- [Method]({{ '/method/' | absolute_url }}): scan, translate into open specifications, regenerate on the chosen platform, test parity before cutover.
 - [Open specifications]({{ '/open-specifications/' | absolute_url }}): the SQL, Python, JSON and YAML the client keeps.
-- [Risk and governance]({{ '/risk-governance/' | absolute_url }}): parity testing, security and change control.
 - [Security]({{ '/security/' | absolute_url }})
 - [FAQs]({{ '/faqs/' | absolute_url }})
 

@@ -60,7 +60,7 @@ Business rules often live in `IF` statements and mapping tables inside load scri
 ## A migration *checklist*
 
 1. Inventory apps and documents with usage; retire what isn't opened.
-2. Translate load scripts and QVD chains into SQL models and pipelines.
+2. Translate load scripts and QVD chains into SQL models and pipelines. Decide [who owns the QVD layer](/insights/power-bi-has-no-qvd/) before you start.
 3. Remodel into star schemas; replace synthetic keys and link tables.
 4. Translate master measures and set analysis into DAX; parity-test them.
 5. Rebuild sheets as report pages and bookmarks.

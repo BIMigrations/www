@@ -101,7 +101,7 @@ Domo's fiscal calendar and date granularity settings become an explicit, shared 
 
 ## Why teams move from Domo to *Power BI*
 
-Teams usually move to consolidate onto the Microsoft data platform they already use, bring BI costs under control, or build on a larger pool of Power BI skills. Whatever the reason, the migration shouldn't lock you in again. Because your estate also lands as [open specifications](/open-specifications/), your next platform decision starts from a documented estate, not from scratch.
+Teams usually move to consolidate onto the Microsoft data platform they already use, bring BI costs under control (the Power BI bill is [set by who views, not who builds](/insights/power-bi-bill-is-set-by-who-views/)), or build on a larger pool of Power BI skills. Whatever the reason, the migration shouldn't lock you in again. Because your estate also lands as [open specifications](/open-specifications/), your next platform decision starts from a documented estate, not from scratch.
 
 ## Domo to Power BI *FAQs*
 

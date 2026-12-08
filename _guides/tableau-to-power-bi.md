@@ -43,7 +43,7 @@ This guide covers the part of a [Tableau to Power BI migration](/tableau-to-powe
 
 ### FIXED expressions and filters
 
-In Tableau, `FIXED` expressions are computed before dimension filters but after context filters. In DAX, filter context applies unless it's removed explicitly. Decide which filters should affect the expression, write the `CALCULATE` accordingly, and parity-test the result with filters applied.
+In Tableau, `FIXED` expressions are computed before dimension filters but after context filters. In DAX, filter context applies unless it's removed explicitly. Decide which filters should affect the expression, write the `CALCULATE` accordingly, and parity-test the result with filters applied. The usual `ALLEXCEPT` translation ignores a different set of filters than `FIXED` does; [the post on where they split](/insights/tableau-fixed-is-not-allexcept/) shows how to test it.
 
 ### Table calculation addressing
 

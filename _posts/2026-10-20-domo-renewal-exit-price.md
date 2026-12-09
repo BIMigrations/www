@@ -25,7 +25,7 @@ The number is useful even if the answer is that you stay. If leaving is cheap, y
 Not by counting dashboards. I made the case [last week](/insights/dashboard-count-is-the-wrong-estimate/) that the dashboard count mostly measures how many times the same logic was copied. The cost sits underneath:
 
 - **Calculations.** Every Beast Mode is a formula that has to be understood and rebuilt, and [Beast Modes do not translate to DAX one for one](/insights/beast-mode-fixed-to-dax/). Duplicates that drifted apart count several times.
-- **Pipelines.** Domo is also where data gets shaped. Magic ETL flows and SQL DataFlows need a new home, usually in a warehouse. A BI tool alone does not replace them.
+- **Pipelines.** Domo is also where data gets shaped. Magic ETL flows and SQL DataFlows need a new home, usually in a warehouse. A BI tool alone does not replace them. And the small steps hide decisions, such as a dedupe that [never says which duplicate it kept](/insights/magic-etl-dedupe-tiebreaker/).
 - **Security.** Personalized Data Permissions have to become row-level security that someone tests, role by role.
 - **Usage.** For every object above: does anyone open it? Anything dormant is cost you can delete before it ever becomes migration cost. That is the argument in [retire before you migrate](/insights/retire-before-you-migrate/).
 

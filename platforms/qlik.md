@@ -17,9 +17,9 @@ related:
     text: Inventory every app and document, and see which ones are still opened.
     url: /services/estate-assessment/
   - label: Resource
-    title: Risk & governance
-    text: How Section Access becomes tested row-level security.
-    url: /risk-governance/
+    title: Method
+    text: How the estate is scanned, translated into open specifications and tested for parity.
+    url: /method/
 ---
 
 A lot of the business logic in a Qlik estate lives in load scripts, so it's hidden from anyone who only looks at the sheets. A migration that starts from the screens misses it. We start from the scripts.

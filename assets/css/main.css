@@ -1230,3 +1230,23 @@ img { max-width: 100%; }
 .timeline-when { font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px; }
 .timeline strong { display: block; font-size: 19px; letter-spacing: -0.015em; color: var(--ink); margin-bottom: 4px; }
 .timeline p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink2); max-width: 60ch; }
+
+
+/* ==========================================================================
+   Home headline "From X to Y" (two cycling platform names) and long CTA labels
+   ========================================================================== */
+.hero-title { font-size: clamp(44px, 8vw, 128px); line-height: 1; letter-spacing: -0.04em; }
+.swap-slot {
+  display: inline-block; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400;
+  letter-spacing: -0.02em; transition: opacity 1.2s ease;
+}
+.swap-slot.is-out { opacity: 0; }
+.usp-body { font-size: 17px; line-height: 1.55; color: var(--ink2); margin: -10px 0 28px; max-width: 34em; }
+.usp-lead strong { font-weight: 700; }
+.btn-wrap { text-align: left; line-height: 1.3; border-radius: 28px; max-width: 30em; }
+@media (max-width: 760px) {
+  .hero-title { font-size: clamp(40px, 13vw, 84px); line-height: 1; margin-bottom: 28px; }
+  .btn-wrap { max-width: none; }
+}
+.cta-inner-solo { grid-template-columns: minmax(0, 1fr); padding-top: 80px; padding-bottom: 80px; }
+.cta-inner-solo .cta-actions { display: flex; gap: 14px; flex-wrap: wrap; }

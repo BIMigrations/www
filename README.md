@@ -31,7 +31,7 @@ Then open http://localhost:4000.
 | `_posts/` | Insights articles (`/insights/<slug>/`) |
 | `_guides/` | Migration guides (`/migration-guides/<slug>/`) |
 | `_case_studies/` | Case studies (`/case-studies/<slug>/`) — see the template below |
-| `*.md` at the root | About, open specifications, risk & governance, FAQs, careers, partners, security, privacy, terms |
+| `*.md` at the root | About, open specifications, FAQs, partners, security, privacy, terms |
 | `contact.html`, `404.html` | Contact form and not-found page |
 | `assets/css/main.css` | Theme tokens and all styles (breakpoints at 1000px and 760px) |
 | `assets/js/main.js` | Theme, menu, hero field, marquee, compare slider, carousel, dock, table of contents, forms |

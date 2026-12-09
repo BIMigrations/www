@@ -20,16 +20,13 @@ description: "Automated BI migration to Power BI and beyond. Domo, Tableau, Qlik
       <canvas id="hero-field" class="hero-field" aria-hidden="true"></canvas>
       <div class="abs hero-fade"></div>
       <div class="wrap hero-body">
-        <div class="hero-kicker">
-          <span class="kicker-group"><span class="dot dot-amber"></span><span class="kicker-text">Domo · Qlik · Tableau · Looker</span></span>
-          <span class="kicker-line"></span>
-          <span class="kicker-group"><span class="dot dot-teal"></span><span class="kicker-text">Anywhere</span></span>
-        </div>
-        <h1 class="hero-title">Move<br>every<span class="serif c-teal">thing.</span></h1>
+        <h1 class="hero-title" id="hero-swap" aria-label="From Domo to Power BI">
+          <span aria-hidden="true">From <span class="swap-slot c-teal" data-swap-slot>DOMO</span><br>to <span class="swap-slot c-teal" data-swap-slot>POWER BI</span></span>
+        </h1>
         <div class="hero-foot">
-          <p class="hero-lead">Your BI estate (models, transformations, calculations, dashboards) decompiled into open specifications you own, then regenerated natively on whichever BI platform you choose.</p>
+          <p class="hero-lead">Switching BI platforms used to be time consuming and expensive. Not anymore. We move everything.</p>
           <div class="hero-ctas">
-            <a class="btn btn-teal" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="hero_signup">Sign up to scan your estate <span aria-hidden="true">→</span></a>
+            <a class="btn btn-teal btn-wrap" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="hero_signup">Ready for a project quote? Begin your Estate Scan journey (typically a 1-hour process). <span aria-hidden="true">→</span></a>
             <a class="btn btn-ghost" href="#manifesto">Watch the demo</a>
           </div>
         </div>
@@ -55,8 +52,8 @@ description: "Automated BI migration to Power BI and beyond. Domo, Tableau, Qlik
       <div class="wrap usp-grid">
         <div class="usp-copy">
           <div class="eyebrow">Why BI Migrations</div>
-          <div class="usp-num" aria-label="78 percent"><span aria-hidden="true">78</span><em class="serif c-teal" aria-hidden="true">%</em></div>
-          <p class="usp-lead">of a typical estate is converted by our automated migration tool, with no analyst in the loop.</p>
+          <p class="usp-lead"><strong>Efficient. Cost Effective. Parity Guaranteed.</strong></p>
+          <p class="usp-body">78% of a typical estate is converted by our proprietary technology. Subject matter experts complete the migration and confirm parity.</p>
           <ul class="usp-facts">
             <li><strong>11 weeks</strong><span>Median, kickoff to cutover</span></li>
             <li><strong>1 : 1</strong><span>Value parity, tested before cutover</span></li>
@@ -76,128 +73,27 @@ description: "Automated BI migration to Power BI and beyond. Domo, Tableau, Qlik
           </div>
           <figcaption id="usp-cap"><strong>Watch an estate move.</strong> Domo to Power BI, from the dashboard to a proven report, in 2:41. Sample data. Captions are available.</figcaption>
         </figure>
-        <div class="usp-actions">
-          <a class="btn btn-teal" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="usp_signup">Sign up to scan your estate <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="#method">How it works</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="built" class="wrap tech">
-      <div class="tech-head">
-        <div class="eyebrow">§ 02 · Built for your environment</div>
-        <h2 class="tech-title">Runs where your data <span class="serif c-teal">lives.</span></h2>
-      </div>
-      <div class="tech-grid">
-        <article class="tech-card">
-          <svg class="tech-ico" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="14" width="22" height="13" rx="3"/><path d="M10 14v-3a6 6 0 0 1 12 0v3"/><circle cx="16" cy="20.5" r="1.6"/></svg>
-          <h3>Air-gapped if you need it</h3>
-          <p>The migration tool runs inside your environment: cloud, on-premises or fully air-gapped. A scan leaves the machine only when you choose to send it.</p>
-        </article>
-        <article class="tech-card">
-          <svg class="tech-ico" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="16" height="16" rx="3"/><path d="M12 4v4M20 4v4M12 24v4M20 24v4M4 12h4M4 20h4M24 12h4M24 20h4"/></svg>
-          <h3>Private AI, on your premises</h3>
-          <p>The conversion runs on private, secure AI inside your environment, so your estate is never handed to a third-party AI assistant.</p>
-        </article>
-        <article class="tech-card">
-          <svg class="tech-ico" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9 4 16l7 7M21 9l7 7-7 7M18 6l-4 20"/></svg>
-          <h3>Open specifications you own</h3>
-          <p>Your estate becomes SQL, Python, JSON and YAML that you keep, whichever BI platform you choose next.</p>
-        </article>
-        <article class="tech-card">
-          <svg class="tech-ico" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16.5 12 23 27 8"/><circle cx="16" cy="16" r="12.5"/></svg>
-          <h3>Parity proven, not promised</h3>
-          <p>Every metric is compared between the old platform and the new one before cutover, with a stated reason for any difference.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="method" class="wrap method">
-      <div class="eyebrow">§ 03 · Method</div>
-      <h2 class="method-title">Translate <span class="serif c-teal">once.</span> Target anything.</h2>
-      <div class="steps">
-        <article class="step" style="--i:0">
-          <div class="step-art step-art-scan" id="art-scan" aria-hidden="true"></div>
-          <div class="step-num" aria-hidden="true">01</div>
-          <div class="step-body">
-            <h3>Scan</h3>
-            <p>A read-only crawl inventories every dataset, join, calculated field, chart, dashboard and permission, with usage telemetry that flags what nobody has opened in a year.</p>
-          </div>
-        </article>
-        <article class="step" style="--i:1">
-          <div class="step-art step-art-translate" aria-hidden="true">
-            <div style="display:flex;flex-direction:column;gap:9px">
-              <div style="height:9px;width:92%;border-radius:999px;background:var(--amber);opacity:.9"></div>
-              <div style="height:9px;width:64%;border-radius:999px;background:var(--amber);opacity:.7"></div>
-              <div style="height:9px;width:78%;border-radius:999px;background:var(--amber);opacity:.5"></div>
-              <div style="height:9px;width:48%;border-radius:999px;background:var(--amber);opacity:.35"></div>
-              <div style="height:9px;width:84%;border-radius:999px;border:1px solid var(--amber);opacity:.6"></div>
-            </div>
-            <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
-              <div style="width:1px;height:26px;background:var(--line2)"></div>
-              <div style="width:10px;height:10px;border-radius:999px;background:var(--ink)"></div>
-              <div style="width:1px;height:26px;background:var(--line2)"></div>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
-              <div style="aspect-ratio:1.2;border-radius:6px;background:var(--teal)"></div>
-              <div style="aspect-ratio:1.2;border-radius:6px;border:1.5px solid var(--teal)"></div>
-              <div style="aspect-ratio:1.2;border-radius:6px;border:1.5px solid var(--teal)"></div>
-              <div style="aspect-ratio:1.2;border-radius:6px;background:var(--teal)"></div>
-            </div>
-          </div>
-          <div class="step-num step-num-hot" aria-hidden="true">02</div>
-          <div class="step-body">
-            <h3>Translate <span class="serif c-teal">to open specs</span></h3>
-            <p>SQL · Airflow / Python · JSON · YAML. Models, transformations and dashboard definitions become plain text in your repository, reviewed like any other code.</p>
-          </div>
-        </article>
-        <article class="step" style="--i:2">
-          <div class="step-art step-art-gen" id="art-gen" aria-hidden="true"></div>
-          <div class="step-num" aria-hidden="true">03</div>
-          <div class="step-body">
-            <h3>Regenerate</h3>
-            <p>Our automated migration tool emits native artifacts on the target BI platform, with calculations rewritten in its own language. Automated parity tests then compare every metric against the source before cutover.</p>
-          </div>
-        </article>
       </div>
     </section>
 
     <section id="migrations" class="wrap routes">
       <div class="routes-head">
         <div>
-          <div class="eyebrow">§ 04 · Popular migrations</div>
+          <div class="eyebrow">Popular migrations</div>
           <h2 class="routes-title">Moving to <span class="serif c-teal">Power BI?</span></h2>
         </div>
-        <p class="routes-copy">The two routes we're asked about most, Domo to Power BI and Tableau to Power BI, each with a dedicated page on what converts automatically, what needs care and how parity is proved.</p>
       </div>
       {% include routes.html %}
-    </section>
-
-    <section id="insights" class="wrap blog">
-      <div class="blog-head">
-        <div>
-          <div class="eyebrow">§ 05 · Insights</div>
-          <h2 class="blog-title">Notes from the <span class="serif c-teal">migration floor.</span></h2>
-        </div>
-        <a class="blog-all" href="{{ '/insights/' | relative_url }}">All insights <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="blog-grid">
-        {%- for post in site.posts limit: 3 %}
-        {% include post-card.html post=post featured=forloop.first %}
-        {%- endfor %}
-      </div>
     </section>
 
     <section id="scan" class="scan">
       <div class="abs scan-grid"></div>
       <div class="scan-ring"></div>
       <div class="wrap scan-inner">
-        <h2 class="scan-title">Show us your <span class="serif c-teal">estate.</span></h2>
         <div class="scan-cta">
-          <a class="btn btn-teal" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="home_scan_signup">Sign up to scan your estate <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="{{ '/contact/' | relative_url }}" data-cta="home_scan_talk">Talk to a migration lead</a>
+          <a class="btn btn-teal btn-wrap" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="home_scan_signup">Ready for a project quote? Begin your Estate Scan journey (typically a 1-hour process). <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost btn-wrap" href="{{ '/contact/' | relative_url }}" data-cta="home_scan_talk">Questions? Schedule a 20-minute consultation to learn more.</a>
         </div>
-        <p class="scan-note">A read-only metadata export is enough to start. No platform access required, mutual NDA as standard.</p>
       </div>
     </section>
   </main>
@@ -205,7 +101,7 @@ description: "Automated BI migration to Power BI and beyond. Domo, Tableau, Qlik
   {% include footer.html %}
 
   <a class="dock" id="dock" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="dock_signup" aria-hidden="true" tabindex="-1">
-    <span><strong>Sign up to scan your estate</strong><small>Read-only export · mutual NDA</small></span>
+    <span><strong>Ready for a project quote? Begin your Estate Scan journey (typically a 1-hour process).</strong></span>
     <span class="dock-arrow" aria-hidden="true">→</span>
   </a>
 </div>

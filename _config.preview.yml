@@ -1,0 +1,39 @@
+# Preview overrides, layered on top of _config.yml:
+#   JEKYLL_NO_BUNDLER_REQUIRE=1 bundle exec jekyll build --config _config.yml,_config.preview.yml -d /tmp/amy-preview-out
+# Used only to build the unindexed copy published at https://preview.bimigrations.com
+# (repo BIMigrations/preview). The live site never builds with this file.
+url: "https://preview.bimigrations.com"
+preview: true
+
+# No jekyll-sitemap: the preview must not publish a sitemap or the robots.txt line that points at it.
+# JEKYLL_NO_BUNDLER_REQUIRE=1 matters: the Gemfile lists jekyll-sitemap in the jekyll_plugins group,
+# and Bundler loads that group whatever `plugins:` says, so without the variable a sitemap is still built.
+plugins:
+  - jekyll-seo-tag
+  - jekyll-feed
+  - jekyll-redirect-from
+
+# Forms and the first-party video log are switched off. Nothing from the preview reaches Supabase.
+contact_endpoint: ""
+video_endpoint: ""
+
+# The dashboard is a separate app that signs people up against the live Supabase project, so it is
+# left out and /dashboard/ is a stub page (_preview/dashboard.html, built only here).
+include:
+  - _preview
+
+# Keep the live site's CNAME out of the preview build.
+exclude:
+  - CNAME
+  - dashboard
+  - tools
+  - docs
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - brand-assets/README.md
+  - brand-assets/email-signature/README.md
+  - supabase
+  - vendor
+  - .bundle
+  - _case_studies/example-case-study.md

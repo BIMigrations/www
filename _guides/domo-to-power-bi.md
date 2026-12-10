@@ -114,6 +114,8 @@ A parity test for security is a table: one real user for each policy, one owner,
 - [Your Domo renewal needs an exit price](/insights/domo-renewal-exit-price/): how to get the number for leaving before you sign again.
 - [How to test an automated Domo to Power BI migration before you buy one](/insights/test-an-automated-domo-migration/): what a proof of concept should hit.
 - [Domo alerts are shared. Power BI dashboard alerts are private.](/insights/domo-alerts-are-shared/): who gets notified today, and who will after cutover.
+- [The Power BI bill is set by who views, not who builds](/insights/power-bi-bill-is-set-by-who-views/): the license line that changes the business case for leaving Domo.
+- [The old dashboards keep changing while you migrate them](/insights/the-old-dashboards-keep-changing/): pick a rule for edits to the Domo estate before parity testing starts.
 - [Retire before you migrate](/insights/retire-before-you-migrate/) and [Proving parity](/insights/proving-parity/): the first and last steps of the checklist above.
 
 ## Domo to Power BI *FAQs*

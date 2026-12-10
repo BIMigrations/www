@@ -1,6 +1,6 @@
 - q: What do you need from us to start?
   a: |
-    A read-only metadata export from your current BI platform. It describes your datasets, calculations and dashboards, not the data inside them. No platform access is required for the free estate scan, and we sign a mutual NDA as standard. We'll send platform-specific instructions for producing the export.
+    A read-only metadata export from your current BI platform. It describes your datasets, calculations and dashboards, not the data inside them. No platform access is required for the free estate scan, and we sign a mutual NDA as standard ([read the template](/downloads/legal/bi-migrations-mutual-nda.docx)). We'll send platform-specific instructions for producing the export.
 
 - q: Which BI platforms do you support?
   a: |

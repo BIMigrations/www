@@ -47,3 +47,5 @@ If you are pricing a migration, [a dashboard count is the wrong basis for the es
 If a Domo renewal is coming up, [price the exit before you sign](/insights/domo-renewal-exit-price/).
 
 And whatever is left to move, move it once: [nobody should migrate twice](/insights/nobody-should-migrate-twice/).
+
+And once you know what is staying, [pick a rule for the changes people keep making in the old platform](/insights/the-old-dashboards-keep-changing/).

@@ -87,22 +87,7 @@ description: "Automated BI migration to Power BI and beyond. Domo, Tableau, Qlik
       {% include routes.html %}
     </section>
 
-    <section id="scan" class="scan">
-      <div class="abs scan-grid"></div>
-      <div class="scan-ring"></div>
-      <div class="wrap scan-inner">
-        <div class="scan-cta">
-          <div class="scan-cta-item">
-            <a class="btn btn-teal" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="home_scan_signup">Ready for a project quote? <span aria-hidden="true">→</span></a>
-            <p class="scan-cta-note">Begin your Estate Scan journey (typically a 1-hour process).</p>
-          </div>
-          <div class="scan-cta-item">
-            <a class="btn btn-ghost" href="{{ '/contact/' | relative_url }}" data-cta="home_scan_talk">Questions?</a>
-            <p class="scan-cta-note">Schedule a 20-minute consultation to learn more.</p>
-          </div>
-        </div>
-      </div>
-    </section>
+    {% include cta.html prefix="home_scan" %}
   </main>
 
   {% include footer.html %}

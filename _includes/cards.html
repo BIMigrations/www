@@ -1,8 +1,8 @@
 {%- comment -%}
-  Card grid. Usage: {% include cards.html items=page.cards numbered=true %}
+  Card grid. Usage: {% include cards.html items=page.cards numbered=true %}; accent_labels=true sets the labels in italic teal
   Each item: title, text, optional label, url, link.
 {%- endcomment -%}
-<div class="cards">
+<div class="cards{% if include.accent_labels %} cards-accent-labels{% endif %}">
 {%- for c in include.items %}
 <div class="card">
 {%- if include.numbered %}<div class="card-num" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</div>{% endif -%}

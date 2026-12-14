@@ -1226,3 +1226,24 @@ img { max-width: 100%; }
 }
 .cta-inner-solo { grid-template-columns: minmax(0, 1fr); padding-top: 80px; padding-bottom: 80px; }
 .cta-inner-solo .cta-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+/* ==========================================================================
+   Home hero lockup (Mac, 2026-12-15): brand name, slogan, one-line cycling headline.
+   The brand name takes the old headline size; the headline is a smaller single line.
+   ========================================================================== */
+.hero-brand { font-size: clamp(44px, 8vw, 128px); line-height: 1; letter-spacing: -0.04em; font-weight: 700; color: var(--ink); margin: 0 0 18px; animation: rise 1s .1s var(--ease) both; }
+.hero-slogan { font-size: clamp(22px, 3vw, 40px); line-height: 1.15; letter-spacing: -0.02em; font-weight: 500; color: var(--ink); margin: 0 0 28px; animation: rise 1s .15s var(--ease) both; }
+.hero-slogan .serif { font-size: 1.12em; letter-spacing: -0.01em; }
+.hero-title.hero-title-line { font-size: clamp(22px, 3.6vw, 52px); line-height: 1.1; letter-spacing: -0.03em; white-space: nowrap; margin-bottom: 36px; }
+.usp-pct { font-size: 1.9em; line-height: 1; letter-spacing: -0.01em; padding-right: .04em; }
+.scan-cta { flex-direction: column; align-items: flex-end; gap: 28px; }
+.scan-cta-item { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; max-width: 30em; }
+@media (min-width: 761px) { .scan-ring { right: auto; left: 8%; } }
+.scan-cta-note { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink2); text-align: right; }
+@media (max-width: 760px) {
+  .hero-brand { font-size: clamp(36px, 12vw, 84px); margin-bottom: 14px; }
+  .hero-slogan { font-size: clamp(20px, 6vw, 28px); margin-bottom: 22px; }
+  .hero-title.hero-title-line { font-size: clamp(18px, 5.4vw, 30px); white-space: normal; margin-bottom: 28px; }
+  .scan-cta, .scan-cta-item { align-items: stretch; }
+  .scan-cta-note { text-align: left; }
+}

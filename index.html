@@ -20,14 +20,15 @@ description: "Automated BI migration to Power BI and beyond. Domo, Tableau, Qlik
       <canvas id="hero-field" class="hero-field" aria-hidden="true"></canvas>
       <div class="abs hero-fade"></div>
       <div class="wrap hero-body">
-        <h1 class="hero-title" id="hero-swap" aria-label="From Domo to Power BI">
-          <span aria-hidden="true">From <span class="swap-slot c-teal" data-swap-slot>DOMO</span><br>to <span class="swap-slot c-teal" data-swap-slot>POWER BI</span></span>
+        <p class="hero-brand">BI Migrations</p>
+        <p class="hero-slogan">Translate <span class="serif c-teal">once</span>, migrate <span class="serif c-teal">anywhere</span>.</p>
+        <h1 class="hero-title hero-title-line" id="hero-swap" aria-label="From Domo to Power BI">
+          <span aria-hidden="true">From <span class="swap-slot c-teal" data-swap-slot>DOMO</span> to <span class="swap-slot c-teal" data-swap-slot>POWER BI</span></span>
         </h1>
         <div class="hero-foot">
           <p class="hero-lead">Switching BI platforms used to be time consuming and expensive. Not anymore. We move everything.</p>
           <div class="hero-ctas">
-            <a class="btn btn-teal btn-wrap" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="hero_signup">Ready for a project quote? Begin your Estate Scan journey (typically a 1-hour process). <span aria-hidden="true">→</span></a>
-            <a class="btn btn-ghost" href="#manifesto">Watch the demo</a>
+            <a class="btn btn-teal" href="#manifesto">Watch the demo</a>
           </div>
         </div>
       </div>
@@ -53,7 +54,7 @@ description: "Automated BI migration to Power BI and beyond. Domo, Tableau, Qlik
         <div class="usp-copy">
           <div class="eyebrow">Why BI Migrations</div>
           <p class="usp-lead"><strong>Efficient. Cost Effective. Parity Guaranteed.</strong></p>
-          <p class="usp-body">78% of a typical estate is converted by our proprietary technology. Subject matter experts complete the migration and confirm parity.</p>
+          <p class="usp-body"><span class="serif c-teal usp-pct">78%</span> of a typical estate is converted by our proprietary technology. Subject matter experts complete the migration and confirm parity.</p>
           <ul class="usp-facts">
             <li><strong>11 weeks</strong><span>Median, kickoff to cutover</span></li>
             <li><strong>1 : 1</strong><span>Value parity, tested before cutover</span></li>
@@ -91,8 +92,14 @@ description: "Automated BI migration to Power BI and beyond. Domo, Tableau, Qlik
       <div class="scan-ring"></div>
       <div class="wrap scan-inner">
         <div class="scan-cta">
-          <a class="btn btn-teal btn-wrap" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="home_scan_signup">Ready for a project quote? Begin your Estate Scan journey (typically a 1-hour process). <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost btn-wrap" href="{{ '/contact/' | relative_url }}" data-cta="home_scan_talk">Questions? Schedule a 20-minute consultation to learn more.</a>
+          <div class="scan-cta-item">
+            <a class="btn btn-teal" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="home_scan_signup">Ready for a project quote? <span aria-hidden="true">→</span></a>
+            <p class="scan-cta-note">Begin your Estate Scan journey (typically a 1-hour process).</p>
+          </div>
+          <div class="scan-cta-item">
+            <a class="btn btn-ghost" href="{{ '/contact/' | relative_url }}" data-cta="home_scan_talk">Questions?</a>
+            <p class="scan-cta-note">Schedule a 20-minute consultation to learn more.</p>
+          </div>
         </div>
       </div>
     </section>

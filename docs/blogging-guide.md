@@ -137,7 +137,7 @@ Every post carries **three to six** internal links:
   [/tableau-to-power-bi/](/tableau-to-power-bi/).
 - **At least one to a supporting page:** a platform page, a service page,
   [/open-specifications/](/open-specifications/) or
-  [/risk-governance/](/risk-governance/).
+  [/method/](/method/).
 - **At least one to another post**, so the blog forms a cluster rather than a
   pile. Previous/next links are automatic, but in-body links matter more.
 

@@ -110,4 +110,4 @@ A parity test for security is a table: one real user per role, the row count eac
 
 Sources: Looker's reference pages for measure `filters`, measure types, `access_filter` and persistent derived tables (docs.cloud.google.com/looker), and Microsoft Learn's pages on `CALCULATE` and row-level security.
 
-See also: [Looker](/platforms/looker/) · [Power BI](/platforms/power-bi/) · [Risk & governance](/risk-governance/)
+See also: [Looker](/platforms/looker/) · [Power BI](/platforms/power-bi/) · [Method](/method/)

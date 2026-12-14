@@ -14,7 +14,7 @@ I think of parity as a gate, and that is the mistake. A gate is something you wa
 
 ## What the sign-off really *says*
 
-[Proving parity](/insights/proving-parity/) argues that owners should approve a report showing every metric tested, at which slices, with what result. We do that for every wave of a migration, and the [risk and governance](/risk-governance/) page says business owners approve each wave against its parity report.
+[Proving parity](/insights/proving-parity/) argues that owners should approve a report showing every metric tested, at which slices, with what result. We do that for every wave of a migration, and business owners approve each wave against its parity report. The [method](/method/) shows where the parity tests sit.
 
 Read that sentence again as a promise. The finance lead did not approve "the revenue measure." They approved revenue for March, by region, equal to a specific figure. Those figures are the most carefully checked numbers in the whole estate, and most teams file them in a PDF and never look at them again.
 

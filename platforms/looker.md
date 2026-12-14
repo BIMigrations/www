@@ -12,9 +12,9 @@ related:
     url: /migration-guides/looker-to-power-bi/
     link: Read the guide
   - label: Resource
-    title: Risk & governance
-    text: How access filters and user attributes are carried across and tested.
-    url: /risk-governance/
+    title: Method
+    text: How the estate is scanned, translated into open specifications and tested for parity.
+    url: /method/
   - label: Service
     title: Rationalization
     text: Retire unused Looks and dashboards before they're migrated.

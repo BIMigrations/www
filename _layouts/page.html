@@ -12,23 +12,23 @@ layout: default
       <div class="abs sh-dots"></div>
       <div class="wrap subpage-hero-inner">
         <nav class="crumbs" aria-label="Breadcrumb">
-          <a href="{{ '/' | relative_url }}">Home</a>
-          {%- if page.parent_title and page.parent_title != "" and page.parent_url != page.url %}
+          <a href="{{ '/' | relative_url }}">{{ page.crumb_home | default: 'BI Migrations' }}</a>
+          {%- if page.parent_title and page.parent_title != "" and page.parent_url and page.parent_url != page.url %}
           <span class="crumb-sep" aria-hidden="true">/</span>
-          {%- if page.parent_url %}<a href="{{ page.parent_url | relative_url }}">{{ page.parent_title }}</a>{% else %}<span>{{ page.parent_title }}</span>{% endif %}
+          <a href="{{ page.parent_url | relative_url }}">{{ page.parent_title }}</a>
           {%- endif %}
           <span class="crumb-sep" aria-hidden="true">/</span>
           <span class="crumb-current" aria-current="page">{{ page.crumb | default: page.title }}</span>
         </nav>
         <h1 class="subpage-title">{{ page.heading | default: page.title }}</h1>
         {%- assign lead = page.lead | default: page.description %}
-        {%- if lead %}
+        {%- if lead and page.hide_lead != true %}
         <p class="subpage-lead">{{ lead }}</p>
         {%- endif %}
         {%- if page.hero_ctas %}
         <div class="subpage-ctas">
-          <a class="btn btn-teal" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="page_hero_signup">Sign up to scan your estate <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="{{ '/contact/' | relative_url }}" data-cta="page_hero_talk">Talk to a migration lead</a>
+          <a class="btn btn-teal btn-wrap" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="page_hero_signup">Ready for a project quote? Begin your Estate Scan journey (typically a 1-hour process). <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost btn-wrap" href="{{ '/contact/' | relative_url }}" data-cta="page_hero_talk">Questions? Schedule a 20-minute consultation to learn more.</a>
         </div>
         {%- endif %}
         {%- if page.collection == "posts" %}
@@ -63,7 +63,6 @@ layout: default
           </nav>
           <div class="aside-card">
             <span class="eyebrow">Free estate scan</span>
-            <p>A read-only metadata export is enough to start.</p>
             <a class="btn btn-teal btn-sm" href="{{ '/dashboard/#/signup' | relative_url }}" data-cta="post_aside_signup">Sign up <span aria-hidden="true">→</span></a>
           </div>
         </div>

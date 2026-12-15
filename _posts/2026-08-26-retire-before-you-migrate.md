@@ -49,3 +49,5 @@ If a Domo renewal is coming up, [price the exit before you sign](/insights/domo-
 And whatever is left to move, move it once: [nobody should migrate twice](/insights/nobody-should-migrate-twice/).
 
 And once you know what is staying, [pick a rule for the changes people keep making in the old platform](/insights/the-old-dashboards-keep-changing/).
+
+And if you want the whole sequence in one place, [here is the order the decisions go in](/insights/bi-migration-approach-in-order/).

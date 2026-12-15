@@ -1,9 +1,11 @@
-version=0.1.0+20261105.geb371cd
-wheel=estate_scanner-0.1.0+20261105.geb371cd-py3-none-any.whl
-sha256=5126a2a7078dba1e245f8b7a14d5577f97643743f119480f1f76f8aed5a541cd
-built=2026-11-05T07:22:29Z
+version=0.1.0+20261215.g46c43eb
+wheel=estate_scanner-0.1.0+20261215.g46c43eb-py3-none-any.whl
+sha256=1eefc2474ff81940d1bed9de03195245d59ab71aa93edebe695fb7c04f808075
+built=2026-12-15T10:06:04Z
 platform=domo|Domo|domo|available|chrome
 platform=powerbi|Power BI|powerbi|available|system
 platform=tableau|Tableau|tableau|available|token
+platform=lightdash|Lightdash|lightdash|available|token
+platform=superset|Apache Superset|superset|available|token
 platform=qlik|Qlik Sense||coming_soon|
 platform=looker|Looker||coming_soon|

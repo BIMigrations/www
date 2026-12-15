@@ -19,9 +19,9 @@
 #   ESTATE_SCANNER_SOURCE      install from this checkout (found on its own when run from one)
 #   ESTATE_SCANNER_PLATFORMS   platforms to install without asking: all, or keys like domo,powerbi
 #   ESTATE_SCANNER_BASE        where latest.txt (version, platforms) and the wheel are downloaded from
-#   ESTATE_SCANNER_HOME        install folder (default %USERPROFILE%\.estate-scanner)
+#   ESTATE_SCANNER_HOME        install folder (default %USERPROFILE%\.estate-scanner); the app keeps its scans in %USERPROFILE%\.estate-scanner whatever this says
 #   ESTATE_SCANNER_CHECK=1     install, run the self-test, do not open the app
-#   ESTATE_SCANNER_FORCE_UV=1  ignore any Python already on the machine
+#   ESTATE_SCANNER_FORCE_UV=1  ignore any Python already on the machine (an environment from an earlier run that still works is kept as it is)
 #   ESTATE_SCANNER_UV_INSTALLER  where the Python installer (uv) is fetched from if one is needed
 #   ESTATE_SCANNER_NO_LAUNCH=1 install only
 #   ESTATE_SCANNER_PLAN_ONLY=1 after choosing platforms, print what would be installed (the extras, whether
@@ -42,6 +42,7 @@ function Install-EstateScanner {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'   # progress bars make Invoke-WebRequest very slow on 5.1
     try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+    try { [Net.WebRequest]::DefaultWebProxy.Credentials = [Net.CredentialCache]::DefaultCredentials } catch { }   # 5.1 sends no proxy credentials of its own: a company proxy answers 407
 
     $onWindows = ($env:OS -eq 'Windows_NT')
     $userHome = if ($env:USERPROFILE) { $env:USERPROFILE } else { $env:HOME }
@@ -61,6 +62,9 @@ function Install-EstateScanner {
 
     # State the nested functions below can change (they cannot assign to this function's variables).
     $state = @{ Tail = $false; Cancelled = $false; CursorHidden = $false }
+    # What the installer sets for uv is for its own steps: under `irm | iex` this is the customer's own session, which keeps nothing of it afterwards.
+    $savedEnv = @{}
+    foreach ($name in 'UV_UNMANAGED_INSTALL', 'UV_PYTHON_INSTALL_DIR') { $savedEnv[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 
     # --- the terminal ------------------------------------------------------------
     # $fancy: colour, spinner and symbols. $ask: we can also read keys.
@@ -93,7 +97,8 @@ function Install-EstateScanner {
     function Warn([string]$Text) { W '   ' ; W '!' 'Yellow'; W (' ' + $Text) '' $true }
     function Note([string]$Text) { W ('     ' + $Text) 'DarkGray' $true }
     function Step([string]$Number, [string]$Title) { Write-Host ''; W ('   ' + $Number + '  ') 'DarkGray'; W $Title 'White' $true; Write-Host '' }
-    function Tilde([string]$Path) { if ($userHome -and $Path.StartsWith($userHome)) { '~' + $Path.Substring($userHome.Length) } else { $Path } }
+    # (the separator is part of the match: C:\Users\Joel\x is not under C:\Users\Jo)
+    function Tilde([string]$Path) { if ($userHome -and ($Path -eq $userHome -or $Path.StartsWith($userHome + '\') -or $Path.StartsWith($userHome + '/'))) { '~' + $Path.Substring($userHome.Length) } else { $Path } }
     function Add-Log([string]$Text) { [IO.File]::AppendAllText($log, $Text + "`n") }
     function Show-Cursor { if ($fancy) { try { [Console]::CursorVisible = $true } catch { } } }
     function Hide-Cursor { if ($fancy) { try { [Console]::CursorVisible = $false; $state.CursorHidden = $true } catch { } } }
@@ -127,7 +132,7 @@ function Install-EstateScanner {
         $null = $proc.Handle   # keeps the exit code readable once the process has ended
         Wait-Spinning $Message { -not $proc.HasExited }
         $proc.WaitForExit()
-        foreach ($f in $outFile, $errFile) { if (Test-Path $f) { [IO.File]::AppendAllText($log, [IO.File]::ReadAllText($f)) } }
+        foreach ($f in $outFile, $errFile) { if (Test-Path -LiteralPath $f) { [IO.File]::AppendAllText($log, [IO.File]::ReadAllText($f)) } }
         return ($proc.ExitCode -eq 0)
     }
 
@@ -151,7 +156,7 @@ function Install-EstateScanner {
     }
     function Test-WebView2 {
         # ESTATE_SCANNER_ASSUME_WEBVIEW2 is a test hook (present, missing, installable), so this flow can be run off Windows.
-        if ($env:ESTATE_SCANNER_ASSUME_WEBVIEW2) { return (($env:ESTATE_SCANNER_ASSUME_WEBVIEW2 -eq 'present') -or (Test-Path (Join-Path $homeDir 'webview2-installed'))) }
+        if ($env:ESTATE_SCANNER_ASSUME_WEBVIEW2) { return (($env:ESTATE_SCANNER_ASSUME_WEBVIEW2 -eq 'present') -or (Test-Path -LiteralPath (Join-Path $homeDir 'webview2-installed'))) }
         $ids = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', '{2CD8A007-E189-409D-A2C8-9AF4EF3C72AA}', '{0D50BFEC-CD6A-4F9A-964C-C7416E3ACB10}', '{65C35B14-6C1D-4122-AC46-7148CC9D6497}'
         $roots = 'HKCU:\SOFTWARE\Microsoft\EdgeUpdate\Clients', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients', 'HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients'
         foreach ($id in $ids) {
@@ -194,7 +199,7 @@ function Install-EstateScanner {
         }
     }
 
-    function Get-LogTail { if (Test-Path $log) { Get-Content $log -Tail 8 | Where-Object { $_ -and $_ -notlike '>>> *' } } }
+    function Get-LogTail { if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Tail 8 -Encoding UTF8 | Where-Object { $_ -and $_ -notlike '>>> *' } } }
 
     try {
         # --- hello -----------------------------------------------------------------
@@ -211,19 +216,19 @@ function Install-EstateScanner {
         $folder = ''
         if ($ScriptDir) {
             $repo = Split-Path -Parent $ScriptDir
-            if (-not $src -and (Test-Path (Join-Path $ScriptDir 'platforms.txt')) -and $repo `
-                    -and (Test-Path (Join-Path $repo 'pyproject.toml')) -and (Test-Path (Join-Path (Join-Path $repo 'src') 'estate_scanner'))) {
+            if (-not $src -and (Test-Path -LiteralPath (Join-Path $ScriptDir 'platforms.txt')) -and $repo `
+                    -and (Test-Path -LiteralPath (Join-Path $repo 'pyproject.toml')) -and (Test-Path -LiteralPath (Join-Path (Join-Path $repo 'src') 'estate_scanner'))) {
                 $src = $repo
-            } elseif (-not $src -and (Test-Path (Join-Path $ScriptDir 'latest.txt'))) {
-                $named = Get-Content (Join-Path $ScriptDir 'latest.txt') | Where-Object { $_ -match '^wheel=' } | Select-Object -First 1
-                if ($named -and (Test-Path (Join-Path $ScriptDir ($named -replace '^wheel=', '').Trim()))) { $folder = $ScriptDir }
+            } elseif (-not $src -and (Test-Path -LiteralPath (Join-Path $ScriptDir 'latest.txt'))) {
+                $named = Get-Content -LiteralPath (Join-Path $ScriptDir 'latest.txt') | Where-Object { $_ -match '^wheel=' } | Select-Object -First 1
+                if ($named -and (Test-Path -LiteralPath (Join-Path $ScriptDir ($named -replace '^wheel=', '').Trim()))) { $folder = $ScriptDir }
             }
         }
         if ($src) {
-            if (-not ((Test-Path (Join-Path $src 'pyproject.toml')) -and (Test-Path (Join-Path (Join-Path $src 'packaging') 'platforms.txt')))) {
+            if (-not ((Test-Path -LiteralPath (Join-Path $src 'pyproject.toml')) -and (Test-Path -LiteralPath (Join-Path (Join-Path $src 'packaging') 'platforms.txt')))) {
                 Fail "ESTATE_SCANNER_SOURCE is not a checkout of Estate Scanner: $src"
             }
-            $src = (Resolve-Path $src).Path
+            $src = (Resolve-Path -LiteralPath $src).Path
         }
 
         # latest.txt: `key=value` lines (version, wheel, sha256, built) and `platform=` lines, which are
@@ -239,8 +244,8 @@ function Install-EstateScanner {
         $info = @{}
         $platformLines = @()
         if ($src) {
-            $version = ((Get-Content (Join-Path $src 'pyproject.toml')) | Where-Object { $_ -match '^version\s*=' } | Select-Object -First 1) -replace '^version\s*=\s*"([^"]*)".*$', '$1'
-            $platformLines = @(Get-Content (Join-Path (Join-Path $src 'packaging') 'platforms.txt') | Where-Object { $_.Trim() -and -not $_.TrimStart().StartsWith('#') })
+            $version = ((Get-Content -LiteralPath (Join-Path $src 'pyproject.toml')) | Where-Object { $_ -match '^version\s*=' } | Select-Object -First 1) -replace '^version\s*=\s*"([^"]*)".*$', '$1'
+            $platformLines = @(Get-Content -LiteralPath (Join-Path (Join-Path $src 'packaging') 'platforms.txt') | Where-Object { $_.Trim() -and -not $_.TrimStart().StartsWith('#') })
             $rev = ''
             if (Get-Command git -ErrorAction SilentlyContinue) {
                 $branch = & git -C $src rev-parse --abbrev-ref HEAD 2>$null
@@ -292,8 +297,8 @@ function Install-EstateScanner {
         # What was chosen last time comes back ticked.
         $selected = @{}
         $savedFile = Join-Path $homeDir 'platforms'
-        if (Test-Path $savedFile) {
-            foreach ($k in ((Get-Content $savedFile -Raw) -split '[,\s]+')) {
+        if (Test-Path -LiteralPath $savedFile) {
+            foreach ($k in ((Get-Content -LiteralPath $savedFile -Raw) -split '[,\s]+')) {
                 if (-not $k) { continue }
                 $i = 0; foreach ($r in $rows) { if ($r.Key -eq $k -and $r.Status -eq 'available') { $selected[$i] = $true }; $i++ }
             }
@@ -372,7 +377,7 @@ function Install-EstateScanner {
         $extras = $extraList -join ','
         # (@(...).Count, not [bool](...): Domo is row 0, and a lone 0 is falsy.)
         $needBrowser = (@($chosen | Where-Object { $rows[$_].Browser -eq 'chrome' }).Count -gt 0)
-        Set-Content -Path $savedFile -Value $chosenKeys -Encoding ASCII
+        Set-Content -LiteralPath $savedFile -Value $chosenKeys -Encoding ASCII
         Ok ('Platforms: ' + $chosenNames)
         if ($env:ESTATE_SCANNER_PLAN_ONLY -eq '1') {
             Write-Host ('plan: platforms=' + $chosenKeys + ' extras=' + $extras + ' needs_browser=' + [int]$needBrowser)
@@ -384,6 +389,18 @@ function Install-EstateScanner {
         # =========================================================================
         # Step 2: Python 3.11 or newer
         # =========================================================================
+        # A re-run over a running app: pip cannot replace a library the running app has loaded ([WinError 5]) and the customer would only read "libraries failed"; when it could, a second copy of the app would start.
+        # (A process whose path cannot be read is skipped: a system one, or a 64-bit one seen from a 32-bit PowerShell.)
+        if (Test-Path -LiteralPath $venv) {
+            $venvFull = (Resolve-Path -LiteralPath $venv).Path.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
+            $running = @()
+            foreach ($proc in @(Get-Process -ErrorAction SilentlyContinue)) {
+                $procPath = $null
+                try { $procPath = $proc.Path } catch { }
+                if ($procPath -and $procPath.StartsWith($venvFull, [StringComparison]::OrdinalIgnoreCase)) { $running += $proc.ProcessName }
+            }
+            if ($running.Count -gt 0) { Fail ('Estate Scanner is running (' + (($running | Sort-Object -Unique) -join ', ') + '). Close it, then run this installer again.') }
+        }
         Step 'Step 2 of 4' 'Python'
         # 64-bit only: Playwright (Domo) has no 32-bit Windows build, so a 32-bit Python would fail to install it.
         # No double quotes in code passed to `python -c`: Windows PowerShell 5.1 strips them from native arguments.
@@ -395,9 +412,15 @@ function Install-EstateScanner {
                 return ($LASTEXITCODE -eq 0)
             } catch { return $false }
         }
+        function Test-Pip([string]$Exe) {
+            try { & $Exe -m pip --version 2>$null | Out-Null; return ($LASTEXITCODE -eq 0) } catch { return $false }
+        }
         $py = $null
-        if ($env:ESTATE_SCANNER_FORCE_UV -ne '1') {
-            $candidates = @(@('py', '-3.13'), @('py', '-3.12'), @('py', '-3.11'), @('python3.13'), @('python3.12'), @('python3.11'), @('python3'), @('python'))
+        # An environment that works is all a re-run needs: no search for a Python, no uv (a re-run with no network used to fail on a PC that has no Python of its own).
+        $venvHealthy = (Test-Path -LiteralPath $venvPy) -and (Test-Python @($venvPy)) -and (Test-Pip $venvPy)
+        if ($venvHealthy) {
+        } elseif ($env:ESTATE_SCANNER_FORCE_UV -ne '1') {
+            $candidates = @(@('py', '-3.13'), @('py', '-3.12'), @('py', '-3.11'), @('py', '-3.14'), @('python3.13'), @('python3.12'), @('python3.11'), @('python3.14'), @('python3'), @('python'))
             foreach ($c in $candidates) {
                 $found = Get-Command $c[0] -ErrorAction SilentlyContinue
                 if (-not $found) { continue }
@@ -410,7 +433,9 @@ function Install-EstateScanner {
             }
         }
         function Get-PyVersion([string]$Exe) { (& $Exe -c 'import sys; print(*sys.version_info[:3], sep=chr(46))').Trim() }
-        if ($py) {
+        if ($venvHealthy) {
+            Ok 'The environment from the last run works' ('in ' + (Tilde $venv))
+        } elseif ($py) {
             Ok ('Python ' + (Get-PyVersion $py) + ' found') ('at ' + (Tilde $py))
         } else {
             $here = if ($onWindows) { 'this PC' } else { 'this computer' }
@@ -419,11 +444,11 @@ function Install-EstateScanner {
             $env:UV_UNMANAGED_INSTALL = Join-Path $homeDir 'uv'
             $uvScript = Join-Path $tmp 'uv-install.ps1'
             try { Invoke-WebRequest -UseBasicParsing $uvInstaller -OutFile $uvScript }
-            catch { Add-Log $_.Exception.Message; Fail 'Could not download the Python installer (uv) from astral.sh.' $true }
+            catch { Add-Log $_.Exception.Message; Fail 'Could not download the Python installer (uv) from astral.sh. If your network blocks it, install Python 3.12 (64-bit) from https://www.python.org/downloads/windows/ and run this installer again.' $true }
             if (-not (Invoke-Step 'Installing Python 3.12 (a few minutes, no administrator rights needed)' $shellExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $uvScript))) { Fail 'Could not install Python 3.12.' $true }
             $uv = Join-Path $env:UV_UNMANAGED_INSTALL $uvName
             # A script that reported errors can still exit 0, so check it really put uv there.
-            if (-not (Test-Path $uv)) { Fail 'Could not install Python 3.12.' $true }
+            if (-not (Test-Path -LiteralPath $uv)) { Fail 'Could not install Python 3.12.' $true }
             $env:UV_PYTHON_INSTALL_DIR = Join-Path $homeDir 'python'
             if (-not (Invoke-Step 'Installing Python 3.12' $uv @('python', 'install', '3.12'))) { Fail 'Could not install Python 3.12.' $true }
             $py = (& $uv python find 3.12).Trim()
@@ -438,25 +463,28 @@ function Install-EstateScanner {
         # Step 3: Estate Scanner
         # =========================================================================
         Step 'Step 3 of 4' 'Install Estate Scanner'
-        if ((Test-Path $venvPy) -and -not (Test-Python @($venvPy))) { Remove-Item -Recurse -Force $venv }
-        if (-not (Test-Path $venvPy)) {
+        # pip reads the HTTPS_PROXY variable and the proxy address stored in Windows, not a proxy script (PAC) or a proxy that asks for your Windows login: the installer's own downloads can work and pip's not.
+        $pipHint = " If your network uses a proxy, pip may not find it (a proxy script or a proxy that asks for your Windows login is not read): set it in this window with  `$env:HTTPS_PROXY = 'http://proxy.example.com:8080'  and run the installer again."
+        # A first run that stopped half-way leaves a venv with python.exe and no pip (`venv` makes python.exe before `ensurepip` runs): Test-Python passes it, and every re-run said "No module named pip".
+        if ((Test-Path -LiteralPath $venvPy) -and -not $venvHealthy) { Remove-Item -Recurse -Force -LiteralPath $venv }
+        if (-not (Test-Path -LiteralPath $venvPy)) {
             if (-not (Invoke-Step 'Creating a private environment' $py @('-m', 'venv', $venv))) { Fail ('Could not create a Python environment in ' + (Tilde $venv) + '.') $true }
         }
         # The extras are part of the stamp: choosing another platform later must install its libraries.
         $stampFile = Join-Path $venv '.installed-version'
         $stamp = "$version|$extras"
-        $installed = if (Test-Path $stampFile) { (Get-Content $stampFile -Raw).Trim() } else { '' }
+        $installed = if (Test-Path -LiteralPath $stampFile) { ([string](Get-Content -LiteralPath $stampFile -Raw)).Trim() } else { '' }          # (an empty file reads as $null)
         $pipArgs = @('-m', 'pip', 'install', '--quiet', '--disable-pip-version-check', '--upgrade')
         if ($src) {
             # A checkout changes without its version changing, so it is always reinstalled, and its
             # stamp can never match a published version's.
-            if (-not (Invoke-Step "Installing Estate Scanner for $chosenNames (about a minute the first time)" $venvPy ($pipArgs + "$src[$extras]"))) { Fail 'Installing from the checkout failed.' $true }
-            Set-Content -Path $stampFile -Value "checkout|$extras" -Encoding ASCII
+            if (-not (Invoke-Step "Installing Estate Scanner for $chosenNames (about a minute the first time)" $venvPy ($pipArgs + "$src[$extras]"))) { Fail ('Installing from the checkout failed.' + $pipHint) $true }
+            Set-Content -LiteralPath $stampFile -Value "checkout|$extras" -Encoding ASCII
             Ok "Installed Estate Scanner $shortVersion" "$gDot from this checkout"
         } elseif ($installed -ne $stamp) {
             $wheel = Join-Path $tmp $info['wheel']
             if ($folder) {
-                try { Copy-Item (Join-Path $folder $info['wheel']) $wheel } catch { Fail ('Could not read ' + (Tilde $folder) + '\' + $info['wheel'] + '.') }
+                try { Copy-Item -LiteralPath (Join-Path $folder $info['wheel']) -Destination $wheel } catch { Fail ('Could not read ' + (Tilde $folder) + '\' + $info['wheel'] + '.') }
                 $gotWord = 'Checked'
             } else {
                 Show-Busy "Downloading Estate Scanner $shortVersion"
@@ -465,11 +493,11 @@ function Install-EstateScanner {
                 Clear-Busy "Downloading Estate Scanner $shortVersion"
                 $gotWord = 'Downloaded'
             }
-            $got = (Get-FileHash -Algorithm SHA256 $wheel).Hash.ToLower()
+            $got = (Get-FileHash -Algorithm SHA256 -LiteralPath $wheel).Hash.ToLower()
             if ($got -ne $info['sha256'].ToLower()) { Fail 'The file is corrupt (checksum mismatch). Download it again.' }
-            Ok "$gotWord $shortVersion" "$gDot checksum verified"
-            if (-not (Invoke-Step "Installing Estate Scanner for $chosenNames (about a minute the first time)" $venvPy ($pipArgs + "$wheel[$extras]"))) { Fail "Installing the app's libraries failed." $true }
-            Set-Content -Path $stampFile -Value $stamp -Encoding ASCII
+            Ok "$gotWord $shortVersion" "$gDot checksum matches (it catches a damaged file, not who published it)"
+            if (-not (Invoke-Step "Installing Estate Scanner for $chosenNames (about a minute the first time)" $venvPy ($pipArgs + "$wheel[$extras]"))) { Fail ("Installing the app's libraries failed." + $pipHint) $true }
+            Set-Content -LiteralPath $stampFile -Value $stamp -Encoding ASCII
             Ok "Installed Estate Scanner $shortVersion"
         } else {
             Ok "Estate Scanner $shortVersion is already installed"
@@ -478,9 +506,13 @@ function Install-EstateScanner {
         # A command for next time.
         $bin = Join-Path $homeDir 'bin'
         New-Item -ItemType Directory -Force -Path $bin | Out-Null
-        Set-Content -Path (Join-Path $bin 'estate-scanner.cmd') -Encoding ASCII -Value @(
+        # The launcher holds no path of this machine: it finds the environment beside itself (%~dp0 is its own folder). The first version wrote the absolute path as ASCII, and an accented
+        # letter in the user's folder became a '?'; an OEM-encoded one would still lose a letter the console's code page lacks (cp850 has no L with a stroke), and a '%' in a folder name expanded to nothing.
+        Set-Content -LiteralPath (Join-Path $bin 'estate-scanner.cmd') -Encoding ASCII -Value @(
             '@echo off',
-            "if ""%~1""=="""" ( ""$venvPy"" -m estate_scanner ui ) else ( ""$venvPy"" -m estate_scanner %* )")
+            'rem Starts Estate Scanner. Run the installer again to update it.',
+            'set "PY=%~dp0..\venv\Scripts\python.exe"',
+            'if "%~1"=="" ( "%PY%" -m estate_scanner ui ) else ( "%PY%" -m estate_scanner %* )')
 
         # =========================================================================
         # Step 4: the shortcut, and the sign-in browser
@@ -519,7 +551,7 @@ function Install-EstateScanner {
                 $sc.WorkingDirectory = $homeDir
                 $sc.Description = 'Inventory your BI estate'
                 $ico = Join-Path $venv 'Lib\site-packages\estate_scanner\assets\EstateScanner.ico'
-                if (Test-Path $ico) { $sc.IconLocation = $ico }
+                if (Test-Path -LiteralPath $ico) { $sc.IconLocation = $ico }
                 $sc.Save()
                 $shortcut = $lnk
                 Ok 'Estate Scanner added to the Start menu'
@@ -535,7 +567,7 @@ function Install-EstateScanner {
                 "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe",
                 "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
                 "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe")
-            $haveBrowser = [bool]($browsers | Where-Object { $_ -and (Test-Path $_) })
+            $haveBrowser = [bool]($browsers | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
             if ($haveBrowser -or -not $onWindows) { Ok 'Chrome or Edge found' 'for signing in' }
             else { Warn 'Install Google Chrome or Microsoft Edge before you sign in to your BI platform.' }
         }
@@ -547,9 +579,9 @@ function Install-EstateScanner {
         if ($shortcut) { Note 'Next time, open Estate Scanner from the Start menu.' }
         else { Note ('Next time, run  ' + (Tilde (Join-Path $bin 'estate-scanner.cmd'))) }
         Note 'Run this installer again to update, or to add another platform.'
-        Note ('Your scans are kept in ' + (Tilde $homeDir) + ', on this computer.')
+        Note ('Your scans are kept in ' + (Tilde (Join-Path $userHome '.estate-scanner')) + ', on this computer.')
         Note 'Installing downloaded Python packages from PyPI (and Python from astral.sh if you had none).'
-        Note 'Running Estate Scanner contacts only your BI platform.'
+        Note 'Running Estate Scanner contacts your BI platform and bimigrations.com (a check for a newer version, and the Dashboard if you send a scan there).'
 
         $global:LASTEXITCODE = 0
         if ($env:ESTATE_SCANNER_NO_LAUNCH -eq '1') { return }
@@ -581,7 +613,8 @@ function Install-EstateScanner {
     }
     finally {
         Show-Cursor
-        Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+        foreach ($name in $savedEnv.Keys) { [Environment]::SetEnvironmentVariable($name, $savedEnv[$name], 'Process') }
+        Remove-Item -Recurse -Force -LiteralPath $tmp -ErrorAction SilentlyContinue
     }
 }
 

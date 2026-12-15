@@ -411,7 +411,7 @@ main() {
     fi
     if have sha256sum; then GOT="$(sha256sum "$TMP/$WHEEL" | cut -d' ' -f1)"; else GOT="$(shasum -a 256 "$TMP/$WHEEL" | cut -d' ' -f1)"; fi
     [ "$GOT" = "$SHA" ] || die "The file is corrupt (checksum mismatch). Download it again."
-    ok "$got_word ${VERSION%%+*} ${DIM}${G_DOT} checksum verified${RESET}"
+    ok "$got_word ${VERSION%%+*} ${DIM}${G_DOT} checksum matches (it catches a damaged file, not who published it)${RESET}"
     run "Installing Estate Scanner for $CHOSEN_NAMES (about a minute the first time)" \
       "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check --upgrade "$TMP/$WHEEL[$EXTRAS]" \
       || die_run "Installing the app's libraries failed."

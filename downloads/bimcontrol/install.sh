@@ -5,7 +5,8 @@
 #
 # Finds Python 3.11 or newer (or installs one for you, with no administrator rights), installs
 # BIMControl into a private environment, and starts it. Run it again any time: it updates to the
-# latest version. Nothing outside ~/.bimcontrol is changed.
+# latest version. Everything is kept in ~/.bimcontrol (the downloads' caches too) except the BIMControl app (in ~/Applications unless
+# BIMCONTROL_APPS_DIR says otherwise), the app's log (~/Library/Logs/BIMControl) and the key BIMDash gives it when paired (the keychain).
 #
 # Run as a file it can also install without the website:
 #   sh install.sh             from the folder a zip unpacks to (beside latest.txt and its wheel):
@@ -16,29 +17,39 @@
 # Settings (all optional, mostly for testing and support):
 #   BIMCONTROL_SOURCE         install from this checkout (found on its own when run from one)
 #   BIMCONTROL_BASE           where latest.txt and the wheel are downloaded from
-#   BIMCONTROL_HOME           install folder (default ~/.bimcontrol; the same folder holds the app's data)
+#   BIMCONTROL_HOME           install folder (default ~/.bimcontrol; the same folder holds the app's data: the command and the
+#                             Mac app this installer writes start BIMControl with BIMCONTROL_HOME set to it). A folder that holds other
+#                             files and no install of ours is not written into; an update of a Mac app installed with a folder must name it again
 #   BIMCONTROL_CHECK=1        install, run the self-test (`ui --check`), do not open the app
 #   BIMCONTROL_FORCE_UV=1     ignore any Python already on the machine
 #   BIMCONTROL_UV_INSTALLER   where the Python installer (uv) is fetched from if one is needed
 #   BIMCONTROL_NO_LAUNCH=1    install only
+#   BIMCONTROL_APPS_DIR       macOS: where "BIMControl.app" is created (default ~/Applications)
+#   BIMCONTROL_NO_APP=1       macOS: skip creating the app
 
 # Everything lives in main() so a truncated download runs nothing at all.
 main() {
   set -eu
   BASE="${BIMCONTROL_BASE:-https://bimigrations.com/downloads/bimcontrol}"
   HOME_DIR="${BIMCONTROL_HOME:-$HOME/.bimcontrol}"
-  VENV="$HOME_DIR/venv"
+  APPS_DIR="${BIMCONTROL_APPS_DIR:-$HOME/Applications}"
   UV_INSTALLER="${BIMCONTROL_UV_INSTALLER:-https://astral.sh/uv/install.sh}"
-  EXTRAS="ui,powerbi,domo,warehouse"   # what packaging/start.py installs too
+  EXTRAS="ui,powerbi,domo,warehouse,export"   # what packaging/start.py installs too
   OS="$(uname -s)"
   TMP="$(mktemp -d)"
   mkdir -p "$HOME_DIR"
-  LOG="$HOME_DIR/install.log"   # everything the steps print, kept for support; the last run only
-  : > "$LOG"
+  HOME_DIR="$(CDPATH= cd -- "$HOME_DIR" && pwd)"   # absolute: the command written below must work from any folder (CDPATH would print the folder twice)
+  VENV="$HOME_DIR/venv"
+  # pip and uv keep what they download in the user's own cache folders (~/Library/Caches, ~/.cache) unless told: here it goes
+  # into the folder of this install, so "delete .bimcontrol" removes it too. A customer's own PIP_CACHE_DIR / UV_CACHE_DIR in the environment is kept
+  # (a `cache-dir` in a pip.conf or uv.toml is not: the variable wins over the file).
+  export PIP_CACHE_DIR="${PIP_CACHE_DIR:-$HOME_DIR/cache/pip}" UV_CACHE_DIR="${UV_CACHE_DIR:-$HOME_DIR/cache/uv}"
+  LOG="$HOME_DIR/install.log"   # everything the steps print, kept for support; the last run only (made below, once the folder is known to be ours to write in)
 
   say() { printf '%s\n' "$*"; }
   step() { printf '\n== %s\n' "$*"; }
   have() { command -v "$1" >/dev/null 2>&1; }
+  q() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }   # $1 as one word for a shell: a folder with a space or a quote in its name is pasted whole
   cleanup() { rm -rf "$TMP"; }
   trap cleanup EXIT
   die() { printf '\nBIMControl cannot be installed: %s\n\n' "$*" >&2; exit 1; }
@@ -53,6 +64,36 @@ main() {
     return 1
   }
 
+  # What this installer, or the app, made is recognised by what it left, never by a name alone: a file `-f` finds may be a link to anything.
+  regular() { [ -f "$1" ] && [ ! -L "$1" ]; }
+  VENV_MARK="environment made by the BIMControl installer"
+  marked() { regular "$1" && [ "$(head -n 1 "$1" 2>/dev/null)" = "$VENV_MARK" ]; }
+  # The environment is ours when the installer marked it, or an install of ours stamped it (this installer: "<version>|<extras>"; start.py: the wheel's file name).
+  made_here() {
+    marked "$VENV/.bimcontrol-venv" \
+      || { regular "$VENV/.installed-version" && grep -q '|' "$VENV/.installed-version"; } \
+      || { regular "$VENV/.installed-wheel" && grep -q '\.whl' "$VENV/.installed-wheel"; }
+  }
+  LOG_HEAD="BIMControl installer log"
+  made_here_home() {  # a folder with an install of ours (even one that stopped early: its log is the first thing written), or BIMControl's own data (the app made it)
+    made_here || marked_log || regular "$HOME_DIR/control.db" || { regular "$HOME_DIR/bin/bimcontrol" && grep -q '^# Starts BIMControl' "$HOME_DIR/bin/bimcontrol"; }
+  }
+  marked_log() { regular "$LOG" && [ "$(head -n 1 "$LOG" 2>/dev/null)" = "$LOG_HEAD" ]; }
+  has_files() { [ -n "$(ls -A "$1" 2>/dev/null)" ]; }
+
+  # A folder the customer chose that holds something else (a project, say) is not written into: the launcher, the log and the environment go through names that may already be theirs.
+  if [ -n "${BIMCONTROL_HOME:-}" ] && has_files "$HOME_DIR" && ! made_here_home; then
+    die "$HOME_DIR already holds other files and no install of BIMControl, so nothing was written there. Choose a new or empty folder with BIMCONTROL_HOME."
+  fi
+  # An update must not move the Mac app to another data folder: its launcher carries the folder it was installed with, and a re-run that does not name one would rebuild it without.
+  if [ "$OS" = "Darwin" ] && [ "${BIMCONTROL_NO_APP:-}" != "1" ] && [ -z "${BIMCONTROL_HOME:-}" ]; then
+    OLD_HOME="$(sed -n 's/^export BIMCONTROL_HOME=//p' "$APPS_DIR/BIMControl.app/Contents/MacOS/launch" 2>/dev/null | head -n 1 || true)"
+    if [ -n "$OLD_HOME" ]; then
+      die "the BIMControl app in $APPS_DIR was installed with the data folder $OLD_HOME, and this run names none. To update it, run again with BIMCONTROL_HOME=$OLD_HOME; to move the app to the default folder, run with BIMCONTROL_HOME=$(q "$HOME/.bimcontrol")."
+    fi
+  fi
+  rm -f "$LOG"; printf '%s\n' "$LOG_HEAD" >"$LOG"
+
   say ""
   say "BIMControl  (BI Migrations)"
   say "Migrates dashboards, data and logic to Power BI / Fabric, and checks the numbers match."
@@ -65,7 +106,7 @@ main() {
   FOLDER=""
   case "$0" in
     *install.sh)
-      d="$(cd "$(dirname "$0")" 2>/dev/null && pwd || true)"
+      d="$(CDPATH= cd -- "$(dirname "$0")" 2>/dev/null && pwd || true)"
       if [ -z "$SRC" ] && [ -n "$d" ] && [ -f "$d/start.py" ] && [ -f "$d/../pyproject.toml" ] && [ -d "$d/../src/bimcontrol" ]; then SRC="$d/.."; fi
       # A folder: the zip a customer is sent unpacks to install.sh beside latest.txt and its wheel.
       if [ -z "$SRC" ] && [ -n "$d" ] && [ -f "$d/latest.txt" ]; then
@@ -75,7 +116,7 @@ main() {
   esac
   if [ -n "$SRC" ]; then
     { [ -f "$SRC/pyproject.toml" ] && [ -d "$SRC/src/bimcontrol" ]; } || die "BIMCONTROL_SOURCE is not a checkout of BIMControl: $SRC"
-    SRC="$(cd "$SRC" && pwd)"
+    SRC="$(CDPATH= cd -- "$SRC" && pwd)"
   fi
 
   field() { sed -n "s/^$1=//p" "$TMP/latest.txt" | tr -d '\r' | head -n 1; }
@@ -103,7 +144,7 @@ main() {
   pyver() { "$1" -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])'; }
   PY=""
   if [ "${BIMCONTROL_FORCE_UV:-}" != "1" ]; then
-    for name in python3.13 python3.12 python3.11 python3; do
+    for name in python3.14 python3.13 python3.12 python3.11 python3; do
       p="$(command -v "$name" 2>/dev/null || true)"
       [ -n "$p" ] || continue
       # macOS's /usr/bin/python3 is a stub that pops up the developer tools installer.
@@ -117,9 +158,13 @@ main() {
     say "   There is no Python 3.11 or newer here, so one is being set up inside $HOME_DIR."
     say "   Nothing else on this computer is changed."
     get_python() {
+      # uv puts the Python in UV_PYTHON_INSTALL_DIR and, unless told not to, a link to it in ~/.local/bin (UV_PYTHON_INSTALL_BIN=0; UV_PYTHON_BIN_DIR is the same
+      # for a uv that does not know that): a link nobody removes, to a Python that "delete .bimcontrol" deletes.
+      export UV_PYTHON_INSTALL_DIR="$HOME_DIR/python" UV_PYTHON_INSTALL_BIN=0 UV_PYTHON_BIN_DIR="$HOME_DIR/uv/bin"
+      # A re-run on a computer that has no Python of its own: the one the first run set up still works, so nothing is fetched (this works offline).
+      if [ -x "$HOME_DIR/uv/uv" ] && "$HOME_DIR/uv/uv" python find 3.12 >"$TMP/py" 2>/dev/null && usable "$(cat "$TMP/py")"; then return 0; fi
       curl -fsSL "$UV_INSTALLER" -o "$TMP/uv-install.sh" || return 1
       UV_UNMANAGED_INSTALL="$HOME_DIR/uv" sh "$TMP/uv-install.sh" || return 1
-      export UV_PYTHON_INSTALL_DIR="$HOME_DIR/python"
       "$HOME_DIR/uv/uv" python install 3.12 || return 1
       "$HOME_DIR/uv/uv" python find 3.12 >"$TMP/py"
     }
@@ -131,19 +176,30 @@ main() {
 
   # --- BIMControl itself -----------------------------------------------------------
   step "BIMControl"
-  if [ -x "$VENV/bin/python" ] && ! usable "$VENV/bin/python"; then rm -rf "$VENV"; fi
+  # An environment an interrupted run left (no pip, a Python that no longer runs or is too old) is made again, not trusted: `usable` alone passes a venv made without pip,
+  # because `venv` and `ensurepip` are modules of the standard library whether or not the venv has pip.
+  venv_works() { [ -x "$VENV/bin/python" ] && usable "$VENV/bin/python" && "$VENV/bin/python" -m pip --version >/dev/null 2>&1; }
+  # A `venv` that is there and is not ours, working or not (a customer's own, made by `uv venv` or with packages they need), is left exactly as it is: nothing is installed into it,
+  # deleted from it or made in it. An empty folder is ours to fill; an environment of ours that does not work is made again.
+  if { [ -e "$VENV" ] || [ -L "$VENV" ]; } && { [ -L "$VENV" ] || has_files "$VENV" || [ ! -d "$VENV" ]; }; then
+    { [ ! -L "$VENV" ] && made_here; } || die "$VENV exists and was not made by this installer, so it was left alone. Move it, or choose another folder with BIMCONTROL_HOME."
+    venv_works || rm -rf "$VENV"
+  fi
   if [ ! -x "$VENV/bin/python" ]; then
+    # The marker goes in before the environment is made: a run interrupted while it is made is then recognised as ours and repaired by the next one.
+    if [ ! -e "$VENV" ] || ! has_files "$VENV"; then mkdir -p "$VENV" && printf '%s\n' "$VENV_MARK" >"$VENV/.bimcontrol-venv"; fi
     run "Creating a private environment in $VENV" "$PY" -m venv "$VENV" || die "Could not create a Python environment in $VENV. The details are in $LOG."
   fi
   # start.py writes .installed-wheel (the wheel's file name); this installer writes .installed-version.
   # Running one after the other is harmless: the other's stamp simply does not match and pip reinstalls.
   STAMP="$VERSION|$EXTRAS"
+  stamp() { rm -f "$VENV/.installed-version"; printf '%s\n' "$1" >"$VENV/.installed-version"; }   # (removed first: written through a link, the file it points at would hold the stamp)
   if [ -n "$SRC" ]; then
     # A checkout changes without its version changing, so it is always reinstalled.
     run "Installing BIMControl from the checkout (a few minutes the first time)" \
       "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check --upgrade "$SRC[$EXTRAS]" \
       || die "Installing from the checkout failed. The details are in $LOG."
-    printf '%s\n' "checkout|$EXTRAS" >"$VENV/.installed-version"
+    stamp "checkout|$EXTRAS"
   elif [ "$(cat "$VENV/.installed-version" 2>/dev/null || true)" != "$STAMP" ]; then
     if [ -n "$FOLDER" ]; then
       cp "$FOLDER/$WHEEL" "$TMP/$WHEEL" || die "Could not read $FOLDER/$WHEEL."
@@ -152,29 +208,50 @@ main() {
     fi
     if have sha256sum; then GOT="$(sha256sum "$TMP/$WHEEL" | cut -d' ' -f1)"; else GOT="$(shasum -a 256 "$TMP/$WHEEL" | cut -d' ' -f1)"; fi
     [ "$GOT" = "$SHA" ] || die "The file is corrupt (checksum mismatch). Download it again."
-    say "   Checksum verified"
+    say "   The download matches its checksum (this catches a damaged file; it does not say who published it)"
     run "Installing BIMControl ${VERSION%%+*} and its libraries (a few minutes the first time)" \
       "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check --upgrade "$TMP/$WHEEL[$EXTRAS]" \
       || die "Installing the app's libraries failed. The details are in $LOG."
-    printf '%s\n' "$STAMP" >"$VENV/.installed-version"
+    stamp "$STAMP"
   else
     say "   BIMControl ${VERSION%%+*} is already installed"
   fi
 
+  # A folder chosen now is not the one an earlier install without a choice kept its migrations in: say where the old ones are.
+  if [ -n "${BIMCONTROL_HOME:-}" ] && [ "$HOME_DIR" != "$HOME/.bimcontrol" ] && [ -f "$HOME/.bimcontrol/control.db" ]; then
+    say "   Note: an earlier BIMControl on this computer kept its migrations in $HOME/.bimcontrol. This one keeps them in $HOME_DIR (empty at first); copy the old folder's contents over to carry the earlier migrations on."
+  fi
+
   # A command for next time.
+  # A folder chosen with BIMCONTROL_HOME goes into it: the app keeps its data where that variable says (~/.bimcontrol otherwise), so without it
+  # the app would start in the default folder while this installer said "Your migrations are kept in <the folder you chose>".
   mkdir -p "$HOME_DIR/bin"
-  cat >"$HOME_DIR/bin/bimcontrol" <<LAUNCHER
-#!/bin/sh
-# Starts BIMControl. Re-run the installer to update it.
-if [ \$# -eq 0 ]; then set -- ui; fi
-exec "$VENV/bin/python" -m bimcontrol "\$@"
-LAUNCHER
+  rm -f "$HOME_DIR/bin/bimcontrol"   # (written through a link, the file it points at would be the launcher)
+  {
+    printf '%s\n' '#!/bin/sh' '# Starts BIMControl. Re-run the installer to update it.'
+    [ -z "${BIMCONTROL_HOME:-}" ] || printf 'BIMCONTROL_HOME=%s; export BIMCONTROL_HOME\n' "$(q "$HOME_DIR")"
+    printf '%s\n' 'if [ $# -eq 0 ]; then set -- ui; fi'
+    printf 'exec %s -m bimcontrol "$@"\n' "$(q "$VENV/bin/python")"
+  } >"$HOME_DIR/bin/bimcontrol"
   chmod +x "$HOME_DIR/bin/bimcontrol"
 
-  printf '\nAll set. Next time, run  %s/bin/bimcontrol\n' "$HOME_DIR"
+  if [ "$OS" = "Darwin" ] && [ "${BIMCONTROL_NO_APP:-}" != "1" ]; then
+    # Created here from the Python just installed, never downloaded: a file a browser fetches carries
+    # macOS's quarantine flag and, being unsigned, is then refused, whereas one assembled by this script
+    # is an ordinary local file. A thin view over the environment above; see src/bimcontrol/macos_app.py.
+    set -- mac-app --dest "$APPS_DIR"
+    [ -z "${BIMCONTROL_HOME:-}" ] || set -- "$@" --home "$HOME_DIR"          # (the app's launcher carries a chosen folder as the command above does)
+    if run "Adding the BIMControl app to $APPS_DIR" "$VENV/bin/python" -m bimcontrol "$@"; then
+      say "   BIMControl app added in $APPS_DIR (its own Dock icon and name)"
+    else
+      say "   The BIMControl app could not be created. It still starts with $(q "$HOME_DIR/bin/bimcontrol")"
+    fi
+  fi
+
+  printf '\nAll set. Next time, run  %s\n' "$(q "$HOME_DIR/bin/bimcontrol")"
   say "Your migrations are kept in $HOME_DIR, on this computer."
   say "Installing downloaded Python packages from PyPI (and Python from astral.sh if you had none)."
-  say "Running BIMControl contacts only your BI platforms, your warehouse and the converter service."
+  say "Running BIMControl contacts your BI platforms, your warehouse, the converter service and bimigrations.com (a check for a newer version, and BIMDash for the pairing and your journeys)."
   say "BIMControl reads the scan EstateScanner made (~/.estate-scanner/estate.db)."
 
   [ "${BIMCONTROL_NO_LAUNCH:-}" = "1" ] && exit 0

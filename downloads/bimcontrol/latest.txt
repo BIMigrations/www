@@ -1,4 +1,4 @@
-version=0.1.0+20261031.g4f71727
-wheel=bimcontrol-0.1.0+20261031.g4f71727-py3-none-any.whl
-sha256=6b510cb88897385e7bfc0505294bcfaeb3cd93dde64ce1b2b2fdba1d85f8f8b0
-built=2026-10-31T04:07:07Z
+version=0.1.0+20261215.g1af2a7e6
+wheel=bimcontrol-0.1.0+20261215.g1af2a7e6-py3-none-any.whl
+sha256=522606c65ebeba6b92d8f31cbdf6907a73b9b89d8b450e28b8acf522a73a6714
+built=2026-12-15T10:05:55Z

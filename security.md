@@ -28,7 +28,7 @@ When a migration needs access to a source or target platform, that access is:
 
 ## Confidentiality
 
-A mutual NDA is standard for every engagement, starting before the first metadata export is shared. You can read our current template first: [BI Migrations Mutual NDA (Word document)](/downloads/legal/bi-migrations-mutual-nda.docx).
+A mutual NDA is standard for every engagement, starting before the first metadata export is shared. You can read our current template first: [BI Migrations Mutual NDA (PDF)](/downloads/legal/bi-migrations-mutual-nda.pdf).
 
 ## Reporting a *security issue*
 

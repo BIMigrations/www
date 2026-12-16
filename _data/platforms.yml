@@ -16,7 +16,7 @@
   slug: power-bi
   mono: Pb
   tint: teal
-  roles: [Target, Source]
+  roles: [Source, Target]
   summary: Semantic models, DAX measures, Power Query and reports generated natively, with row-level security mapped from the source.
 - name: Looker
   slug: looker

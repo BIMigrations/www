@@ -48,3 +48,5 @@ If the answer is a name, ask what happens when that person is unavailable. If th
 It is also worth knowing that models can change between waves. A team can start with a delivered wave to get moving and bring its own people in for the next, so the understanding moves across as the project goes. That is cheaper than discovering in month six that you rented the knowledge.
 
 The cheapest migration is the one you never have to explain twice.
+
+This question is step four of [a BI migration approach, in the order that works](/insights/bi-migration-approach-in-order/), and it is cheaper to settle before the first translation than after.

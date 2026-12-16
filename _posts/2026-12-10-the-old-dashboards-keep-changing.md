@@ -59,3 +59,5 @@ That is the whole artifact. It will fit on a card on someone's desk. Keep it nex
 If you do not yet have an inventory, the [estate assessment](/services/estate-assessment/) starts with a free scan from a read-only metadata export: what you have, and how much of it anyone still opens. It will give you a date to put at the top of the page.
 
 The estate you are migrating is not a building. It is a conversation that is still going. The migration works when you decide which part of the conversation moves to the new room, and when.
+
+The seven steps this rule sits next to are in [a BI migration approach, in the order that works](/insights/bi-migration-approach-in-order/).

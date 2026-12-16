@@ -41,3 +41,5 @@ If you can see those objects in advance, you can plan for them, split them into 
 Whoever quotes your migration, ask what the number is based on. If the answer is a dashboard count, ask what happens to the price when it turns out half of them are copies, and what happens when the security rules turn out to be more complicated than the layouts. A good answer names the inputs above and says which ones were measured and which were assumed.
 
 That is how we approach it at BI Migrations: the [estate assessment](/services/estate-assessment/) measures the inventory, the usage, and the complexity of each object before anyone writes a plan, and the free scan gives you the headline numbers from a read-only metadata export. You can use the method with or without us. The point is to put a budget against something measured.
+
+Sizing is the first of seven decisions in [a BI migration approach, in the order that works](/insights/bi-migration-approach-in-order/).

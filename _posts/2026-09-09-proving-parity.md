@@ -41,3 +41,5 @@ Parity reports work best as the basis for business sign-off. Instead of "does th
 Parity testing is built into every [full migration](/services/full-migration/). Read more about [risk and governance](/risk-governance/). If you are comparing vendors, [here is a checklist for testing a Domo migration](/insights/test-an-automated-domo-migration/) before you commit.
 
 And once the old platform is switched off, the signed-off numbers need a home too: [the parity report should outlive the migration](/insights/parity-report-should-outlive-migration/).
+
+Parity is step six of [a BI migration approach, in the order that works](/insights/bi-migration-approach-in-order/).

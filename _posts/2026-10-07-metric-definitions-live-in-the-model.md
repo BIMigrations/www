@@ -45,3 +45,5 @@ When we migrate an estate, the definitions are the part we capture first. For th
 Ask each team a short question before cutover: if this number changed tomorrow, who would be told? If the answer is a shrug, you have found a definition that has been living without an owner. [Power BI](/platforms/power-bi/) will happily host it. It won't give it one. Whether that owner will still be around in month six is the question in [who inherits your BI migration](/insights/who-inherits-the-migration/).
 
 A definition with an owner also deserves a test: [freeze the signed-off numbers and keep checking them](/insights/parity-report-should-outlive-migration/) after the old platform is gone.
+
+Choosing where each metric lives is step three of [a BI migration approach, in the order that works](/insights/bi-migration-approach-in-order/).

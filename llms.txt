@@ -22,6 +22,7 @@ Figures published on this site: around 78% of a typical estate is converted by t
 - [Tableau to Power BI concept mapping]({{ '/migration-guides/tableau-to-power-bi/' | absolute_url }})
 - [Qlik to Power BI concept mapping]({{ '/migration-guides/qlik-to-power-bi/' | absolute_url }})
 - [Looker to Power BI concept mapping]({{ '/migration-guides/looker-to-power-bi/' | absolute_url }})
+- [A BI migration approach: the decisions, in the order that works]({{ '/insights/bi-migration-approach-in-order/' | absolute_url }}): seven steps from sizing the estate by usage to cutover, each linking to the post that covers it.
 
 ## Services
 

@@ -1241,12 +1241,12 @@ img { max-width: 100%; }
 .usp-pct { font-size: 1.9em; line-height: 1; letter-spacing: -0.01em; padding-right: .04em; font-weight: 700; }
 .scan-cta { flex-direction: column; align-items: flex-start; gap: 28px; }
 .scan-cta-item { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 30em; }
-/* Band height set on the 64px grid (Mac, 2026-12-15): top edge half a square above the circle, bottom edge one full square below it. The circle is three squares across. */
-.scan-compact { min-height: 288px; }
+/* Band height set on the 64px grid (Mac, 2026-12-15, trimmed 2026-12-16): four squares tall, half a square above the circle, half a square below it. The circle is three squares across. */
+.scan-compact { min-height: 256px; }
 .scan-compact .scan-cta { gap: 16px; }
 .scan-compact .scan-cta-item { gap: 10px; }
 .scan-compact .scan-ring { top: 32px; width: 192px; }
-.scan-compact .scan-inner { padding-top: 32px; padding-bottom: 64px; }
+.scan-compact .scan-inner { padding-top: 32px; padding-bottom: 32px; }
 .scan-cta-note { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink2); text-align: left; }
 @media (max-width: 760px) {
   .hero-body { padding-bottom: 32px; }

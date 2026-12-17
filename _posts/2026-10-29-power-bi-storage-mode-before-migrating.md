@@ -53,3 +53,5 @@ Then build one prototype. Microsoft recommends a proof of concept before committ
 ## Where this *fits*
 
 The reason an [estate assessment](/services/estate-assessment/) inventories transformations and permissions alongside dashboards is that those are the inputs to this decision. Our [Domo to Power BI migration](/domo-to-power-bi/) turns DataFlows into SQL models and pipelines, usually in your warehouse, or into Power Query where that is the better fit, and the choice between those two is one to make deliberately with your own data team. Whichever way it goes, write it down in an [open specification](/open-specifications/) so the next platform change starts from a documented estate instead of a guess. The [Power BI platform page](/platforms/power-bi/) has the target-side detail.
+
+One more input to this choice: if you are leaving Domo, [name the warehouse before you plan the waves](/insights/domo-was-your-warehouse/).

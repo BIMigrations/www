@@ -1,11 +1,12 @@
 {%- comment -%}
   Card grid. Usage: {% include cards.html items=page.cards numbered=true %}; accent_labels=true sets the labels in italic teal
-  Each item: title, text, optional label, url, link.
+  Each item: title, text, optional label, url, link, art (scan, translate or gen: a step graphic above the title).
 {%- endcomment -%}
 <div class="cards{% if include.accent_labels %} cards-accent-labels{% endif %}">
 {%- for c in include.items %}
 <div class="card">
 {%- if include.numbered %}<div class="card-num" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</div>{% endif -%}
+{%- if c.art %}{% include step-art.html kind=c.art %}{% endif -%}
 {%- if c.label %}<div class="card-label">{{ c.label }}</div>{% endif %}
 <h3 class="card-title">{{ c.title }}</h3>
 <p class="card-text">{{ c.text }}</p>

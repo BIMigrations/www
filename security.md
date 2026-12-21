@@ -34,4 +34,4 @@ A mutual NDA is standard for every engagement, starting before the first metadat
 
 If you believe you've found a security issue affecting BI Migrations, please tell us through our [contact page](/contact/) and choose "Something else". We'll follow up directly.
 
-See also: [privacy](/privacy/) and [risk & governance](/risk-governance/).
+See also: [privacy](/privacy/) and the [method](/method/).

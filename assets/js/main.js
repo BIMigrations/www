@@ -791,6 +791,46 @@
     video.addEventListener('ended', function () { video.controls = false; btn.hidden = false; video.currentTime = 0; });
   }
 
+  /* ---------- Home headline: "From X to Y" ----------
+     Two slots cycle through the platform names, one after the other, and are never the same.
+     Still text (the server-rendered "From DOMO to POWER BI") when motion is reduced or script is off. */
+  function wireSwap() {
+    var slots = document.querySelectorAll('[data-swap-slot]');
+    if (slots.length !== 2) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var names = ['DOMO', 'POWER BI', 'TABLEAU', 'METABASE', 'QLIK SENSE', 'LOOKER', 'LIGHTDASH', 'SUPERSET'];
+    // Hold the first slot at the width of the widest name so "to" and the second slot never move.
+    function holdWidth() {
+      var probe = document.createElement('span');
+      probe.className = 'swap-slot';
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:-9999px;top:0';
+      slots[0].parentNode.appendChild(probe);
+      var widest = 0;
+      names.forEach(function (n) { probe.textContent = n; widest = Math.max(widest, probe.getBoundingClientRect().width); });
+      slots[0].parentNode.removeChild(probe);
+      slots[0].style.minWidth = Math.ceil(widest) + 'px';
+    }
+    holdWidth();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(holdWidth);
+    window.addEventListener('resize', holdWidth);
+    function pick(i) {
+      var other = slots[1 - i].textContent, mine = slots[i].textContent, pool = [];
+      names.forEach(function (n) { if (n !== other && n !== mine) pool.push(n); });
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    function swap(i) {
+      if (document.hidden) return;
+      slots[i].classList.add('is-out');
+      setTimeout(function () {
+        slots[i].textContent = pick(i);
+        slots[i].classList.remove('is-out');
+      }, 1300);
+    }
+    setInterval(function () { swap(0); }, 5200);
+    setTimeout(function () { setInterval(function () { swap(1); }, 5200); }, 2600);
+  }
+
   /* ---------- Init ---------- */
   function init() {
     buildToc();
@@ -808,6 +848,7 @@
     wireDemoVideo();
     wireCtaTracking();
     startField();
+    wireSwap();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

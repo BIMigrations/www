@@ -1,0 +1,28 @@
+{%- comment -%}
+  Step graphic for the method cards. Usage: {% include step-art.html kind="scan" %} (scan, translate or gen).
+  The scan and gen grids are filled by assets/js/main.js (ids art-scan, art-gen), so use each once per page.
+{%- endcomment -%}
+{%- if include.kind == "translate" -%}
+<div class="step-art step-art-translate" aria-hidden="true">
+  <div style="display:flex;flex-direction:column;gap:9px">
+    <div style="height:9px;width:92%;border-radius:999px;background:var(--amber);opacity:.9"></div>
+    <div style="height:9px;width:64%;border-radius:999px;background:var(--amber);opacity:.7"></div>
+    <div style="height:9px;width:78%;border-radius:999px;background:var(--amber);opacity:.5"></div>
+    <div style="height:9px;width:48%;border-radius:999px;background:var(--amber);opacity:.35"></div>
+    <div style="height:9px;width:84%;border-radius:999px;border:1px solid var(--amber);opacity:.6"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+    <div style="width:1px;height:26px;background:var(--line2)"></div>
+    <div style="width:10px;height:10px;border-radius:999px;background:var(--ink)"></div>
+    <div style="width:1px;height:26px;background:var(--line2)"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+    <div style="aspect-ratio:1.2;border-radius:6px;background:var(--teal)"></div>
+    <div style="aspect-ratio:1.2;border-radius:6px;border:1.5px solid var(--teal)"></div>
+    <div style="aspect-ratio:1.2;border-radius:6px;border:1.5px solid var(--teal)"></div>
+    <div style="aspect-ratio:1.2;border-radius:6px;background:var(--teal)"></div>
+  </div>
+</div>
+{%- else -%}
+<div class="step-art step-art-{{ include.kind }}" id="art-{{ include.kind }}" aria-hidden="true"></div>
+{%- endif -%}

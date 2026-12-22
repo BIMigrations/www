@@ -116,3 +116,9 @@ Teams usually move to consolidate onto the Microsoft data platform they already 
 - [Tableau to Power BI migration](/tableau-to-power-bi/): the other route we're asked about most
 - [Estate assessment](/services/estate-assessment/) and [rationalization](/services/rationalization/): size and shrink the estate first
 - [Price the exit before you renew Domo](/insights/domo-renewal-exit-price/): the inventory to run before the renewal date
+- [Domo gives you 30 days to export, if you ask first](/insights/domo-export-window-ask-first/): the agreement's two dates and what a CSV cannot hold
+- [Domo was your data warehouse. Name the new one first.](/insights/domo-was-your-warehouse/): decide where the data and transforms live before you move a card
+- [Who skips your Domo row policies?](/insights/who-skips-pdp/): map the people who see every row before you write a role
+- [Domo alerts are shared. Power BI dashboard alerts are private.](/insights/domo-alerts-are-shared/): inventory them before you migrate, because Power BI alerts are private
+- [Domo runs when the data arrives. Power BI runs on a clock.](/insights/domo-triggers-vs-power-bi-clock/): decide freshness per dashboard
+- [Magic ETL never told you which duplicate it kept](/insights/magic-etl-dedupe-tiebreaker/): the tiebreaker a SQL rebuild has to state

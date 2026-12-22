@@ -42,3 +42,5 @@ It is not July 23, when Progress posted its announcement, or September 22, when 
 If you want the inventory without building it yourself, the [estate assessment](/services/estate-assessment/) starts with a free scan that works from a read-only metadata export: what you have, and how much of it anyone still opens. The [Domo to Power BI page](/domo-to-power-bi/) shows what the move involves if the number comes back low enough to be an option, and the [Superset](/domo-to-superset/) and [Lightdash](/domo-to-lightdash/) pages show the open-source destinations.
 
 The Power BI side of that comparison has a price too, and [it is set by who views](/insights/power-bi-bill-is-set-by-who-views/), not by who builds.
+
+The agreement also sets a second date, after the contract ends: a 30 day window to export your data that only exists if you ask for it in writing first. I covered it in [Domo gives you 30 days to export, if you ask first](/insights/domo-export-window-ask-first/).

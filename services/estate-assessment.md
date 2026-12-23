@@ -16,6 +16,7 @@ covers:
     text: How your estate maps onto the BI platforms you're considering, and where each would need extra work.
   - title: Plan and estimate
     text: A wave-by-wave migration plan with timeline and effort, based on your actual inventory.
+last_modified_at: 2026-11-23 16:01:33 -0500
 ---
 
 Most migration estimates are guesses: a count of dashboards, multiplied by a number of days. [A dashboard count mostly measures how often the same logic was copied](/insights/dashboard-count-is-the-wrong-estimate/). An estate assessment replaces the guess with a measured inventory of your whole estate, whether you're planning a [Domo to Power BI migration](/domo-to-power-bi/), a [Tableau to Power BI migration](/tableau-to-power-bi/) or something else.

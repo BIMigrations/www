@@ -12,6 +12,7 @@ types:
     text: Help customers arrive on your platform with a clean, native, well-modeled estate, not a lookalike rebuilt by hand.
   - title: Data platform partners
     text: Land migrated models and pipelines on the warehouse or lakehouse your customer has chosen, as open SQL and Python.
+last_modified_at: 2026-10-18 07:32:32 -0400
 ---
 
 ## Who we *partner* with

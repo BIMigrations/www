@@ -4,6 +4,7 @@ heading: "Pick who runs the migration by who <em>keeps</em> it."
 description: "Cost and speed decide most BI migration vendor choices. The better question is who will understand the result in six months, and where that is written down."
 author: amy-loomis
 image: /assets/img/og/who-inherits-the-migration.png
+last_modified_at: 2026-12-16 09:02:11 -0500
 ---
 
 Most people choose who will run their BI migration the way they choose a contractor for a kitchen. Price, speed, references. Those matter. But a migration is not a kitchen. When the kitchen is finished, it works whether or not you ever meet the builder again.

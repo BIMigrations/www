@@ -4,6 +4,7 @@ heading: "A Domo flow keeps one row. The <em>rule</em> was never written down."
 description: "Magic ETL's Remove Duplicates, Rank & Window and Group By first/last each pick one row. Domo's docs don't say how ties resolve, and a SQL rebuild has to."
 author: amy-loomis
 image: /assets/img/og/magic-etl-dedupe-tiebreaker.png
+last_modified_at: 2026-12-04 08:56:43 -0500
 ---
 
 Most Domo estates of any age have a dataflow that says "keep the latest record per customer." The usual build is three tiles: rank by date, filter to rank 1, move on. It runs every night, and the numbers look right, so nobody opens it.

@@ -17,6 +17,7 @@ phases:
     text: Parity tests compare every metric against the source.
   - title: Cut over
     text: Wave by wave, with sign-off and the source kept live until sign-off.
+last_modified_at: 2026-12-23 04:24:17 -0500
 ---
 
 A full migration takes your estate from the platform you're leaving to the one you've chosen, with the numbers proved to match before anyone switches over. The routes we run most often are [Domo to Power BI](/domo-to-power-bi/) and [Tableau to Power BI](/tableau-to-power-bi/).

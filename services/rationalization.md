@@ -16,6 +16,7 @@ finds:
     text: Several definitions of "revenue" or "active customer" producing different answers.
   - title: Orphaned data
     text: Datasets and pipelines that no longer feed anything anyone looks at.
+last_modified_at: 2026-10-18 07:32:32 -0400
 ---
 
 The cheapest dashboard to migrate is the one nobody opens: in a [Tableau to Power BI migration](/tableau-to-power-bi/) that's often stale workbooks; in a [Domo to Power BI migration](/domo-to-power-bi/), unused cards and duplicated Beast Modes. Rationalization uses evidence from your own estate to decide what makes the trip.

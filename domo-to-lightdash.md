@@ -51,6 +51,7 @@ faqs:
     a: The tool asks Lightdash the same question each Domo card asks and compares the figures. When they differ, the report gives a possible cause, such as a source table that changed after it was read.
   - q: Do you need access to our Domo instance?
     a: Not to start. The free estate scan works from a read-only metadata export, with a mutual NDA as standard. Scoped, read-only access is only needed later, and it is agreed in writing.
+last_modified_at: 2026-12-07 08:01:57 -0500
 ---
 
 Lightdash suits teams that already keep their data models in code. The hard part of getting there from Domo is the years of cards and Beast Modes that nobody wants to retype as YAML. We do that part by machine: **the Domo estate is read, translated once into open specifications, and written out as a Lightdash project**, uploaded and compared against Domo.

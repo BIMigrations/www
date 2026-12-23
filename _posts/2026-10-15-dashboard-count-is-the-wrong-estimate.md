@@ -4,6 +4,7 @@ heading: "Dashboards are the <em>cheap</em> part of a migration."
 description: "A dashboard count mostly measures how often the same logic was copied. Estimate migration effort from calculations, security and sources instead."
 author: amy-loomis
 image: /assets/img/og/dashboard-count-is-the-wrong-estimate.png
+last_modified_at: 2026-12-16 09:02:11 -0500
 ---
 
 The usual first question in a BI migration is "how many dashboards do we have?" It is a reasonable thing to ask, because it is the number someone can get in a minute. The answer then gets multiplied by a number of days, and the result goes into a budget.

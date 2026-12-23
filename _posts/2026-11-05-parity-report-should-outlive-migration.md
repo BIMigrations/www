@@ -4,6 +4,7 @@ heading: "Parity is not a gate. It is a <em>contract.</em>"
 description: "A parity test compares the new BI platform to the old one, then the old one is switched off. Freeze the signed-off numbers and keep testing them."
 author: amy-loomis
 image: /assets/img/og/parity-report-should-outlive-migration.png
+last_modified_at: 2026-12-10 08:09:24 -0500
 ---
 
 A parity test has a strange property. It works by comparing the new platform to the old one, and then the old one is switched off.

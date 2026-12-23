@@ -20,6 +20,7 @@ related:
     title: Risk & governance
     text: How Section Access becomes tested row-level security.
     url: /risk-governance/
+last_modified_at: 2026-12-08 16:02:03 -0500
 ---
 
 A lot of the business logic in a Qlik estate lives in load scripts, so it's hidden from anyone who only looks at the sheets. A migration that starts from the screens misses it. We start from the scripts.

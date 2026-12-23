@@ -4,6 +4,7 @@ heading: "Domo runs when the data <em>arrives</em>. Power BI runs on a clock."
 description: "A Domo DataFlow can start when its input data lands. A scheduled Power BI refresh starts at a slot, capped per day. Decide each dashboard's freshness first."
 author: amy-loomis
 image: /assets/img/og/domo-triggers-vs-power-bi-clock.png
+last_modified_at: 2026-11-23 10:02:37 -0500
 ---
 
 A Domo DataFlow does not have to run at 6 a.m. It can run when the data it needs shows up. Nobody mentions this in a migration plan, because nobody thinks of it as a feature. It is just how the dashboard has always been fresh.

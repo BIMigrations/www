@@ -20,6 +20,7 @@ related:
     text: From load scripts and set analysis to star schemas and DAX.
     url: /migration-guides/qlik-to-power-bi/
     link: Read the guide
+last_modified_at: 2026-10-18 07:32:32 -0400
 ---
 
 Power BI is the most common destination we see, and the routes we're asked about most are **[Domo to Power BI](/domo-to-power-bi/)** and **[Tableau to Power BI](/tableau-to-power-bi/)**. We also migrate [Qlik to Power BI](/migration-guides/qlik-to-power-bi/) and [Looker to Power BI](/migration-guides/looker-to-power-bi/). The goal is not a copy that looks right on the first screen. It's a model your team would have built themselves: a clean star schema, measures written in idiomatic DAX, and security that behaves the way it did before.

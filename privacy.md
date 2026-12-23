@@ -7,6 +7,7 @@ lead: What we collect through this website, why, and what you can ask us to do w
 permalink: /privacy/
 parent_title: Legal
 draft_notice: "Draft: this notice is pending legal review and its wording may change."
+last_modified_at: 2026-12-23 12:02:56 -0500
 ---
 
 ## Who we *are*

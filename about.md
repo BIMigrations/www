@@ -12,6 +12,7 @@ beliefs:
     text: Every metric is parity-tested against the source before cutover. If the numbers don't match, it doesn't ship.
   - title: Read-only by default
     text: We start from a metadata export. Any access to your platforms is scoped, minimal and agreed up front.
+last_modified_at: 2026-11-18 11:55:38 -0500
 ---
 
 ## Why we *exist*

@@ -20,6 +20,7 @@ related:
     title: Estate assessment
     text: Find out what's in your Domo instance, and what's still used, before you plan the move.
     url: /services/estate-assessment/
+last_modified_at: 2026-12-07 08:01:57 -0500
 ---
 
 Moving to Power BI? See our dedicated page on **[Domo to Power BI migration](/domo-to-power-bi/)**. Prefer an open-source destination? See [Domo to Superset](/domo-to-superset/) and [Domo to Lightdash](/domo-to-lightdash/).

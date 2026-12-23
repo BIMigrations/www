@@ -13,6 +13,7 @@ controls:
     text: Every field is traceable from dashboard to source column.
   - title: Controlled cutover
     text: Waves, sign-off, and the source kept live until sign-off.
+last_modified_at: 2026-10-18 07:32:32 -0400
 ---
 
 {% include cards.html items=page.controls %}

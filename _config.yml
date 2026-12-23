@@ -57,6 +57,11 @@ defaults:
       path: "dashboard"
     values:
       sitemap: false
+  # Static files report the build time as lastmod, so keep them out.
+  - scope:
+      path: "downloads"
+    values:
+      sitemap: false
   - scope:
       path: ""
     values:

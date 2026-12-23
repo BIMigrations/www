@@ -13,6 +13,7 @@ people:
     text: People who can run a wave, keep business owners informed and get a sign-off without surprises.
   - title: Tooling engineers
     text: Engineers who want to push the share of every estate that converts with no analyst in the loop.
+last_modified_at: 2026-10-18 07:32:32 -0400
 ---
 
 ## Who we look *for*

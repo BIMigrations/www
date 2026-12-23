@@ -6,6 +6,7 @@ description: "Answers on BI migration with us: what we need to start, Domo and T
 lead: The things people most often ask before starting a BI migration with us. Can't find yours? Get in touch.
 permalink: /faqs/
 parent_title: Resources
+last_modified_at: 2026-12-23 12:02:56 -0500
 ---
 
 {% include faq.html items=site.data.faqs %}

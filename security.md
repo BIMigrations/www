@@ -5,6 +5,7 @@ description: "How we handle access, metadata and data during an engagement: star
 permalink: /security/
 parent_title: Legal
 draft_notice: "Draft: this page is pending review and its wording may change."
+last_modified_at: 2026-12-14 19:07:23 -0500
 ---
 
 ## Starting with *metadata*

@@ -17,6 +17,7 @@ kinds:
   - label: Lineage
     title: Field-level graph
     text: Every dashboard field traced back through each transformation to its source columns.
+last_modified_at: 2026-11-04 16:02:41 -0500
 ---
 
 A migration has two halves. The first, working out what the estate is and what every number means, is the expensive half. Open specifications capture that work in a form you own, so it only has to be done once.

@@ -4,6 +4,7 @@ heading: "The exit has a <em>price.</em>"
 description: "Progress has bought Domo and has not said what changes for customers. Before your renewal, find out what leaving would cost. Here is how to get that number."
 author: amy-loomis
 image: /assets/img/og/domo-renewal-exit-price.png
+last_modified_at: 2026-12-22 09:07:12 -0500
 ---
 
 If your company runs on Domo, someone has probably asked you by now whether you should be worried about Progress. It is a fair question and the wrong first one.

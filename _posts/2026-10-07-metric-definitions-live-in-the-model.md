@@ -4,6 +4,7 @@ heading: "Metrics belong <em>below</em> the dashboard."
 description: "Most BI estates define the same metric many times, once per card. A migration is the cheapest moment to decide where definitions live, and to stop copying them."
 author: amy-loomis
 image: /assets/img/og/metric-definitions-live-in-the-model.png
+last_modified_at: 2026-12-16 09:02:11 -0500
 ---
 
 Ask three people in a company for last quarter's revenue and you can get three numbers. Nobody is lying. Each of them opened a different dashboard, and each dashboard carries its own idea of what "revenue" means: gross or net, with or without the refunds, booked or recognized.

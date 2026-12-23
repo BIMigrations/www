@@ -152,7 +152,7 @@ Links are root-relative (`/faqs/`), never absolute to the domain.
 
 - **Never invent a statistic, client, quote or case study.**
 - The only performance figures we publish are the ones already on the site:
-  ~**78%** of a typical estate converted by tooling, **11 weeks** median kickoff
+  ~**78%** of a typical BI estate, including data models and dashboards, converted by tooling, **11 weeks** median kickoff
   to cutover, **1:1** value parity. Reuse them sparingly; don't inflate them.
 - Vendor facts (function names, feature availability, pricing models) must be
   checked against current vendor documentation before publishing. Features move.

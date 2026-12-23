@@ -24,7 +24,7 @@
 
 - q: How much of the migration is automated?
   a: |
-    In a typical estate, around 78% is converted by our automated migration tool with no analyst in the loop. The rest (unusual calculations, undocumented business logic, platform-specific features) is handled by our engineers, and every item is tracked in the same backlog.
+    Around 78% of a typical BI estate, including data models and dashboards, is converted by our automated migration tool with no analyst in the loop. The rest (unusual calculations, undocumented business logic, platform-specific features) is handled by our engineers, and every item is tracked in the same backlog.
 
 - q: How do you prove the numbers still match?
   a: |

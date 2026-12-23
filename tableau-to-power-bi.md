@@ -15,7 +15,7 @@ service:
 glance:
   - label: Automated
     title: Around 78% converted by tooling
-    text: In a typical estate, most of the work is done by our automated migration tool, with no analyst in the loop.
+    text: Around 78% of a typical BI estate, including data models and dashboards, is converted by our automated migration tool, with no analyst in the loop.
   - label: Parity
     title: Every metric tested
     text: LOD expressions and table calculations are compared between Tableau and Power BI before cutover.

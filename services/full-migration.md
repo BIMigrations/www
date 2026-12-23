@@ -33,7 +33,7 @@ Changes made on the source during the migration are picked up by a re-scan and c
 
 ## Where people *matter*
 
-In a typical estate, around 78% is converted by our automated migration tool with no analyst in the loop. Our engineers spend their time on the rest: unusual calculations, business logic nobody wrote down, and the conversations about what a metric should mean. Everything is tracked in one backlog, so you can always see what's automated, what's in progress and what's proved.
+Around 78% of a typical BI estate, including data models and dashboards, is converted by our automated migration tool with no analyst in the loop. Our engineers spend their time on the rest: unusual calculations, business logic nobody wrote down, and the conversations about what a metric should mean. Everything is tracked in one backlog, so you can always see what's automated, what's in progress and what's proved.
 
 ## What you *keep*
 

@@ -16,7 +16,7 @@ service:
 glance:
   - label: Automated
     title: Around 78% converted by tooling
-    text: In a typical estate, most of the work is done by our automated migration tool, with no analyst in the loop.
+    text: Around 78% of a typical BI estate, including data models and dashboards, is converted by our automated migration tool, with no analyst in the loop.
   - label: Parity
     title: Every metric tested
     text: Each Beast Mode and card total is compared between Domo and Power BI before cutover.

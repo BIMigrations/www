@@ -32,6 +32,6 @@ Also watch the ratio. Ask how much of your sample converted without a person tou
 
 ## Where we stand against this list
 
-I work with BI Migrations, so judge this section accordingly. Our [Domo to Power BI migration](/domo-to-power-bi/) starts from a read-only metadata export that inventories every DataSet, DataFlow, Beast Mode, card, page and permission policy with usage, which is item 1. Every translated Beast Mode is parity-tested against the original card, which is item 5. Engineers handle what the tooling can't convert, which is the beginning of item 6. And the estate lands in [open specifications](/open-specifications/) you keep, which is item 7. Around 78% of an estate is converted by tooling.
+I work with BI Migrations, so judge this section accordingly. Our [Domo to Power BI migration](/domo-to-power-bi/) starts from a read-only metadata export that inventories every DataSet, DataFlow, Beast Mode, card, page and permission policy with usage, which is item 1. Every translated Beast Mode is parity-tested against the original card, which is item 5. Engineers handle what the tooling can't convert, which is the beginning of item 6. And the estate lands in [open specifications](/open-specifications/) you keep, which is item 7. Around 78% of a typical BI estate, including data models and dashboards, is converted by tooling.
 
 Hold us to the list the same way. The [free estate scan](/services/estate-assessment/) is the cheapest place to start, and your hardest ten dashboards are the right test.

@@ -2,7 +2,8 @@
 title: Privacy notice
 crumb: Privacy
 heading: "Privacy, <em>plainly.</em>"
-description: What we collect through this website, why, and what you can ask us to do with it.
+description: "Privacy notice for bimigrations.com: what we collect through this website, why we collect it, and what you can ask us to do with your information."
+lead: What we collect through this website, why, and what you can ask us to do with it.
 permalink: /privacy/
 parent_title: Legal
 draft_notice: "Draft: this notice is pending legal review and its wording may change."

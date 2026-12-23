@@ -6,6 +6,8 @@
 # BIMControl into a private environment, and starts it. Run it again any time: it updates to the
 # latest version. Everything is kept in %USERPROFILE%\.bimcontrol except the Start menu shortcut, the app's log
 # (%LOCALAPPDATA%\BIMControl) and the key BIMDash gives it when paired (the Windows credential store).
+# One more entry outside it, only when you say yes to the question it asks (or BIMCONTROL_ADD_TO_PATH=yes): the folder of the `bimcontrol` command is
+# added to YOUR PATH (the list of folders Windows looks in for a command; no administrator rights, nobody else's PATH).
 #
 # Run as a file it can also install without the website:
 #   powershell -ExecutionPolicy Bypass -File install.ps1  
@@ -24,12 +26,26 @@
 #   BIMCONTROL_UV_INSTALLER   where the Python installer (uv) is fetched from if one is needed
 #   BIMCONTROL_NO_LAUNCH=1    install only
 #   BIMCONTROL_NO_APP=1       skip the Start menu shortcut
+#   BIMCONTROL_ADD_TO_PATH    yes: add the command's folder to your PATH without asking; no: never (and do not ask). Not set: asked in the console, when there is one (a no is kept; no answer is asked again next run);
+#                             with none, the line to run is printed
 #
 # This file is plain ASCII on purpose: `irm` decodes what it downloads, and a stray character
 # in the wrong encoding would break the script. It also runs under PowerShell 7 on a Mac or Linux
 # box (the paths that differ are the $onWindows lines), which is how its logic is tested.
 
-# A function, so `exit` never closes the user's terminal, nothing leaks into their session,
+# What the user's PATH becomes with `dir` in it, or $null when it is there already (an entry is the same when it names the same folder: case and a closing slash do not
+# matter, and %VAR% in an entry is read as it expands). Never reorders or drops what is there. A top-level function so a test can load it alone.
+function Add-ToPathValue([string]$Current, [string]$Dir, [string]$Sep = ';') {
+    $want = $Dir.TrimEnd('\', '/')
+    foreach ($entry in $Current.Split($Sep)) {
+        $e = [Environment]::ExpandEnvironmentVariables($entry.Trim().Trim('"')).TrimEnd('\', '/')
+        if ($e -and ($e -ieq $want)) { return $null }
+    }
+    if (-not $Current.Trim()) { return $Dir }
+    return $Current.TrimEnd($Sep) + $Sep + $Dir
+}
+
+# A function, so `exit` never closes the user's terminal, nothing but this function, `Add-ToPathValue` and `$global:LASTEXITCODE` stays in their session (they stay until the window is closed), and two process-wide settings of the web client that the downloads need (TLS 1.2 and the credentials of the proxy, set below and not put back),
 # and a truncated download runs nothing at all.
 function Install-BIMControl {
     param([string]$ScriptDir = '')
@@ -54,7 +70,7 @@ function Install-BIMControl {
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ('bimcontrol-' + [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force -Path $homeDir, $tmp | Out-Null
     $log = Join-Path $homeDir 'install.log'   # everything the steps print, kept for support; the last run only
-    [IO.File]::WriteAllText($log, '')
+    [IO.File]::WriteAllText($log, "The log of the last run of the installer. It may hold folder names, addresses and your Windows user name (your PATH is written here before it is changed, so that it can be put back): read it before you send it to anyone.`n")
 
     $state = @{ Tail = $false }
     # What the installer sets for uv is for its own steps: under `irm | iex` this is the customer's own session, which keeps nothing of it afterwards.
@@ -63,6 +79,8 @@ function Install-BIMControl {
 
     function Say([string]$Text = '') { Write-Host $Text }
     function Step([string]$Title) { Write-Host ''; Write-Host ('== ' + $Title) }
+    # A path as PowerShell takes it when pasted: bare when it is plain, else `& 'path'` (the call operator, with every quote doubled: PowerShell also reads U+2018, U+2019, U+201A and U+201B as a single quote, so `O'Brien` written with a curly one ends the string; the \u escapes keep this file ASCII).
+    function Show-Command([string]$Path) { if ($Path -match '^[A-Za-z0-9_.:\\/\-]+$') { $Path } else { "& '" + [regex]::Replace($Path, '[\u0027\u2018\u2019\u201A\u201B]', '$0$0') + "'" } }
     function Add-Log([string]$Text) { [IO.File]::AppendAllText($log, $Text + "`n") }
     # Fail "what went wrong" [$true]: stops the install; $true also shows the failed step's last output.
     function Fail([string]$Message, [bool]$WithTail = $false) { $state.Tail = $WithTail; throw $Message }
@@ -268,6 +286,85 @@ function Install-BIMControl {
             Set-Content -LiteralPath (Join-Path $binDir 'bimcontrol.cmd') -Encoding ASCII -Value $cmdLines
         }
 
+        # --- the command on the PATH -------------------------------------------------------
+        # `bimcontrol` is typed in a terminal by the steps the docs and the messages name (warehouse, domo --login, resume), so it has to be a command. The folder goes onto the
+        # user's own PATH (the registry key of the user, never the machine's: no administrator rights), never without asking and never without saying so: a question in the console
+        # (asked until it is answered yes or no: a no is kept), no console and the line to run is printed. The value is read and written as it is stored (an entry with %USERPROFILE% in it stays one: the .NET call
+        # would write it expanded) and the system is told, so that a new window sees it. Off Windows (how this file is tested) the "user PATH" is the file BIMCONTROL_USER_PATH_FILE, if set.
+        $pathState = ''   # on = typing it works now; user = it will in a new window; none = the customer was told what to run
+        $declined = Join-Path $homeDir '.path-declined'
+        $inSession = Add-ToPathValue ([string]$env:PATH) $binDir ([string][IO.Path]::PathSeparator)
+        $userPathFile = $env:BIMCONTROL_USER_PATH_FILE
+        $canEdit = $onWindows -or $userPathFile
+        function Get-UserPath {
+            if ($onWindows) {
+                $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment')
+                try { if ($k) { return [string]$k.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames) } else { return '' } } finally { if ($k) { $k.Close() } }
+            }
+            if (Test-Path -LiteralPath $userPathFile) { return [IO.File]::ReadAllText($userPathFile).Trim() }
+            return ''
+        }
+        function Set-UserPath([string]$Value) {
+            if ($onWindows) {
+                $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
+                try { $k.SetValue('Path', $Value, [Microsoft.Win32.RegistryValueKind]::ExpandString) } finally { $k.Close() }
+                try { [Environment]::SetEnvironmentVariable('BIMCONTROL_PATH_CHANGED', $null, 'User') } catch { Add-Log $_.Exception.Message }   # (deleting a variable that is not there still tells the system the environment changed)
+            } else {
+                [IO.File]::WriteAllText($userPathFile, $Value)
+            }
+        }
+        if ($null -eq $inSession) {
+            $pathState = 'on'
+        } elseif ($binDir.Contains(';') -or $binDir.Contains('%')) {
+            $pathState = 'refused'
+            $bad = if ($binDir.Contains(';')) { ';' } else { '%' }          # (`%` would be read as a variable in a value that expands: `100%a%b` is a name Windows replaces)
+            Say "   The folder $binDir has a $bad in its name, and this installer writes your PATH as one expanding value, in which ';' ends an entry and '%' starts a variable, so such a folder is not added to it."
+        } elseif ($canEdit) {
+            $userPath = $null
+            try { $userPath = Get-UserPath } catch { Add-Log $_.Exception.Message; Say '   Your PATH could not be read, so it is not changed.' }
+            if ($null -eq $userPath) {
+                # (nothing more to say: what to do by hand is told below)
+            } elseif ($null -eq (Add-ToPathValue $userPath $binDir)) {
+                $pathState = 'user'
+                Say '   Your PATH already has the BIMControl command.'
+            } else {
+                $answer = ([string]$env:BIMCONTROL_ADD_TO_PATH).Trim().ToLower()
+                switch -regex ($answer) {
+                    '^$' { }
+                    '^(yes|y|true|1|on)$' { $answer = 'yes' }
+                    '^(no|n|false|0|off)$' { $answer = 'no' }
+                    default { Say "   BIMCONTROL_ADD_TO_PATH=$($env:BIMCONTROL_ADD_TO_PATH) is not yes or no, so it is ignored."; $answer = '' }
+                }
+                $console = $false
+                try { $console = ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected) } catch { }
+                if (-not $answer -and $console -and -not (Test-Path -LiteralPath $declined)) {
+                    for ($try = 1; $try -le 2 -and -not $answer; $try++) {
+                        $reply = $null
+                        # (Read-Host throws where there is no one to ask, `powershell -NonInteractive` in a console: that is no answer, not a failed install)
+                        try { $reply = Read-Host ("To start BIMControl by typing  bimcontrol  in a terminal, its folder is added to your PATH (the list of folders Windows looks in; only yours, no administrator rights): $binDir" + [Environment]::NewLine + 'Add it? [Y/n]') } catch { Add-Log $_.Exception.Message }
+                        if ($null -eq $reply) { $answer = 'later' }
+                        elseif ($reply -match '^\s*(|y|yes)\s*$') { $answer = 'yes' }
+                        elseif ($reply -match '^\s*(n|no)\s*$') { $answer = 'no'; [IO.File]::WriteAllText($declined, '') }   # (a no is asked once: an update does not ask again)
+                        elseif ($try -lt 2) { Say 'Please answer yes or no.' }
+                    }
+                    if (-not $answer -or $answer -eq 'later') { $answer = 'later'; Say '   Not changed: there was no answer. The installer asks again next time.' }
+                }
+                if ($answer -eq 'yes') {
+                    try {
+                        $new = Add-ToPathValue $userPath $binDir
+                        Add-Log ('User PATH before: ' + $userPath)          # (what it was, for support: the value is written back as one string)
+                        Set-UserPath $new
+                        $pathState = 'user'
+                        if (Test-Path -LiteralPath $declined) { Remove-Item -LiteralPath $declined -Force -ErrorAction SilentlyContinue }
+                        Say "   Added $binDir to your PATH, so that a new terminal window finds  bimcontrol (to undo it: Start menu, 'Edit environment variables for your account', Path, remove that folder)"
+                    } catch {
+                        Add-Log $_.Exception.Message
+                        Say '   Your PATH could not be changed.'
+                    }
+                }
+            }
+        }
+
         $shortcut = ''
         if ($onWindows -and $env:BIMCONTROL_NO_APP -ne '1') {
             # A Start menu shortcut to the windowless Python, with the app's icon, so the app has its own
@@ -294,7 +391,13 @@ function Install-BIMControl {
         Say ''
         Say 'All set.'
         if ($shortcut) { Say 'Next time, open BIMControl from the Start menu.' }
-        else { Say "Next time, run  $(Join-Path $binDir 'bimcontrol')" }
+        elseif ($pathState -eq 'on') { Say 'Next time, run  bimcontrol' }
+        elseif ($pathState -eq 'user') { Say 'Next time, open a new terminal window and run  bimcontrol' }
+        else { Say "Next time, run  $(Show-Command (Join-Path $binDir 'bimcontrol'))" }
+        if ($shortcut -and $pathState -eq 'user') { Say '   In a new terminal window, typing  bimcontrol  works too.' }
+        if ($shortcut -and $pathState -eq 'on') { Say '   In a terminal, typing  bimcontrol  works too.' }
+        if ($pathState -eq 'user' -or $pathState -eq 'on') { Say "   (In this window: $(Show-Command (Join-Path $binDir 'bimcontrol')))" }
+        elseif ($canEdit -and $pathState -ne 'refused') { Say "To type just  bimcontrol  in a terminal: Start menu, search 'Edit environment variables for your account', choose Path, Edit, New, paste  $binDir  and OK; then open a new terminal window." }
         Say "Your migrations are kept in $homeDir, on this computer."
         if ($env:BIMCONTROL_HOME -and $shortcut) { Say "   The Start menu shortcut cannot carry the folder you chose: it opens BIMControl with its default data folder. To use $homeDir from it, set the environment variable BIMCONTROL_HOME to that folder for your Windows user (the bimcontrol command already does)." }
         Say 'Installing downloaded Python packages from PyPI (and Python from astral.sh if you had none).'

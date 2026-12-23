@@ -7,6 +7,8 @@
 # BIMControl into a private environment, and starts it. Run it again any time: it updates to the
 # latest version. Everything is kept in ~/.bimcontrol (the downloads' caches too) except the BIMControl app (in ~/Applications unless
 # BIMCONTROL_APPS_DIR says otherwise), the app's log (~/Library/Logs/BIMControl) and the key BIMDash gives it when paired (the keychain).
+# One more line outside it, only when you say yes to the question it asks (or BIMCONTROL_ADD_TO_PATH=yes): two lines in your shell's startup file
+# (~/.zshrc, ~/.bashrc or ~/.bash_profile) that put the folder of the `bimcontrol` command on the PATH. It names the file; it never edits one without asking.
 #
 # Run as a file it can also install without the website:
 #   sh install.sh             from the folder a zip unpacks to (beside latest.txt and its wheel):
@@ -26,6 +28,9 @@
 #   BIMCONTROL_NO_LAUNCH=1    install only
 #   BIMCONTROL_APPS_DIR       macOS: where "BIMControl.app" is created (default ~/Applications)
 #   BIMCONTROL_NO_APP=1       macOS: skip creating the app
+#   BIMCONTROL_ADD_TO_PATH    yes: add the command's folder to the PATH in your shell's startup file without asking; no: never (and do not ask).
+#                             Not set: asked on the terminal, when there is one (a no is kept, and an update does not ask again; no answer at all, Ctrl-D or two typos, is asked again next run);
+#                             with none, the line to add is printed
 
 # Everything lives in main() so a truncated download runs nothing at all.
 main() {
@@ -248,7 +253,100 @@ main() {
     fi
   fi
 
-  printf '\nAll set. Next time, run  %s\n' "$(q "$HOME_DIR/bin/bimcontrol")"
+  # --- the command on the PATH -----------------------------------------------------
+  # `bimcontrol` is typed in a terminal by the steps the docs and the messages name (warehouse, domo --login, resume), so it has to be a command. The folder goes onto the PATH
+  # in the customer's own shell startup file, never without asking and never without saying which file: a question on the terminal (not on stdin, which under `curl | sh` is
+  # this script), asked until it is answered yes or no (a no is kept); no terminal, or a shell this installer does not know, and the line to add is printed instead. BIMCONTROL_ADD_TO_PATH=yes|no answers for a script.
+  BIN_DIR="$HOME_DIR/bin"
+  PATH_MARK="# BIMControl: the command that starts it (put here by its installer; delete these two lines to undo)"
+  PATH_LINE="export PATH=$(q "$BIN_DIR"):\"\$PATH\""
+  profile_for() {  # the startup file of the shell the customer runs ($SHELL), or nothing for a shell whose syntax is not known here
+    case "${SHELL:-}" in
+      */zsh|zsh)
+        ZD="${ZDOTDIR:-}"
+        if [ -z "$ZD" ]; then   # (zsh may set ZDOTDIR in ~/.zshenv without exporting it, which no child sees: ask zsh, which reads that file for every command it runs)
+          ZD="$("$SHELL" -c 'print -r -- ${ZDOTDIR:-$HOME}' 2>/dev/null </dev/null | tail -n 1)" || ZD=""
+          [ -d "$ZD" ] || ZD="$HOME"
+        fi
+        printf '%s\n' "$ZD/.zshrc" ;;
+      */bash|bash)
+        if [ "$OS" != "Darwin" ]; then printf '%s\n' "$HOME/.bashrc"; return 0; fi
+        for f in .bash_profile .bash_login .profile; do   # (Terminal on a Mac starts a login shell, which reads the first of these that exists)
+          if [ -e "$HOME/$f" ]; then printf '%s\n' "$HOME/$f"; return 0; fi
+        done
+        printf '%s\n' "$HOME/.bash_profile" ;;
+    esac
+  }
+  PATH_STATE=""   # on = typing it works now; profile = it will in a new terminal window; none = the customer was told what to add
+  case ":$PATH:" in
+    *":$BIN_DIR:"*) PATH_STATE=on ;;
+    *)
+      PROFILE="$(profile_for)"
+      if [ -n "$PROFILE" ] && [ -f "$PROFILE" ] && grep -qxF -- "$PATH_LINE" "$PROFILE" 2>/dev/null; then   # (the whole line: a copy of it commented out is not the command on the PATH)
+        PATH_STATE=profile
+        say "   $PROFILE already puts the BIMControl command on the PATH."
+      else
+        ANSWER="$(printf '%s' "${BIMCONTROL_ADD_TO_PATH:-}" | tr 'A-Z' 'a-z')"
+        case "$ANSWER" in
+          ""|yes|no) ;;
+          y|true|1|on) ANSWER=yes ;;
+          n|false|0|off) ANSWER=no ;;
+          *) say "   BIMCONTROL_ADD_TO_PATH=${BIMCONTROL_ADD_TO_PATH} is not yes or no, so it is ignored."; ANSWER="" ;;
+        esac
+        if [ -z "$ANSWER" ] && [ -n "$PROFILE" ] && [ ! -e "$HOME_DIR/.path-declined" ] && ( : </dev/tty ) 2>/dev/null; then
+          TRIES=0
+          while [ -z "$ANSWER" ] && [ "$TRIES" -lt 2 ]; do
+            TRIES=$((TRIES + 1))
+            printf '\nTo start BIMControl by typing  bimcontrol  in a terminal, two lines are added to %s\n(the file your shell reads when it starts). Add them? [Y/n] ' "$PROFILE" >/dev/tty
+            REPLY=""
+            if ! read -r REPLY </dev/tty; then ANSWER=later; break; fi   # (the end of the input, Ctrl-D: not an answer)
+            case "$REPLY" in
+              ""|[Yy]|[Yy][Ee][Ss]) ANSWER=yes ;;
+              [Nn]|[Nn][Oo]) ANSWER=no; : >"$HOME_DIR/.path-declined" ;;   # (a no is asked once: an update does not ask again)
+              *) if [ "$TRIES" -lt 2 ]; then printf 'Please answer yes or no.\n' >/dev/tty; fi ;;
+            esac
+          done
+          if [ -z "$ANSWER" ] || [ "$ANSWER" = "later" ]; then
+            ANSWER=later
+            say "   Not changed: there was no answer. The installer asks again next time."
+          fi
+        fi
+        if [ "$ANSWER" = "yes" ] && [ -n "$PROFILE" ]; then
+          if { printf '\n%s\n%s\n' "$PATH_MARK" "$PATH_LINE" >>"$PROFILE"; } 2>/dev/null; then   # (the group: a shell reports a redirection it cannot open before a `2>` on the same command takes effect)
+            PATH_STATE=profile
+            rm -f "$HOME_DIR/.path-declined"
+            say "   Added two lines to $PROFILE so that a new terminal window finds  bimcontrol (to undo it, delete those two lines)"
+            if [ "$OS" != "Darwin" ]; then   # (a login shell, ssh or WSL, reads the first of these that exists, not .bashrc: unless it names .bashrc the command is not there)
+              case "${SHELL:-}" in
+                */bash|bash)
+                  for f in .bash_profile .bash_login .profile; do
+                    [ -e "$HOME/$f" ] || continue
+                    grep -q 'bashrc' "$HOME/$f" 2>/dev/null || say "   Note: a login shell (ssh, WSL) reads ~/$f and not .bashrc, and ~/$f does not mention .bashrc: add the same line to ~/$f to have the command there too."
+                    break
+                  done ;;
+              esac
+            fi
+          else
+            say "   $PROFILE could not be written to."
+          fi
+        fi
+      fi ;;
+  esac
+
+  if [ "$PATH_STATE" = "on" ]; then
+    printf '\nAll set. Next time, run  bimcontrol\n'
+  elif [ "$PATH_STATE" = "profile" ]; then
+    printf '\nAll set. Next time, open a new terminal window and run  bimcontrol\n(In this window: %s)\n' "$(q "$BIN_DIR/bimcontrol")"
+  else
+    printf '\nAll set. Next time, run  %s\n' "$(q "$BIN_DIR/bimcontrol")"
+    case "${SHELL:-}" in
+      */fish|fish) say "To type just  bimcontrol  in a terminal, run once:  fish_add_path $(q "$BIN_DIR")" ;;
+      ""|*/zsh|*/bash|*/sh|*/dash|*/ash|*/ksh|*/mksh|zsh|bash|sh|dash|ash|ksh|mksh)
+        say "To type just  bimcontrol  in a terminal, add this line to ${PROFILE:-the file your shell reads when it starts} and open a new terminal window:"
+        say "  $PATH_LINE" ;;
+      *) say "To type just  bimcontrol  in a terminal, put this folder on your PATH the way your shell does it, and open a new terminal window:  $(q "$BIN_DIR")" ;;
+    esac
+  fi
   say "Your migrations are kept in $HOME_DIR, on this computer."
   say "Installing downloaded Python packages from PyPI (and Python from astral.sh if you had none)."
   say "Running BIMControl contacts your BI platforms, your warehouse, the converter service and bimigrations.com (a check for a newer version, and BIMDash for the pairing and your journeys)."

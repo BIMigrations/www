@@ -53,6 +53,32 @@
       if (m && t === 'dark') m.setAttribute('content', '#05070A');
     })();
   </script>
+  <script>
+    // Signed-in visitors: the dashboard app (same origin, /dashboard/)
+    // persists its Supabase session in localStorage under
+    // 'sb-<project-ref>-auth-token'. A well-formed record there — the same
+    // validity rule the dashboard's own client applies (access_token +
+    // refresh_token + expires_at present) — means the visitor is signed in;
+    // the app refreshes an expired access token when opened, so presence,
+    // not a future expires_at, is the signal. Set before paint (like the
+    // theme script above) so the header renders its Dashboard button instead
+    // of the Sign up split button with no flash; main.css consumes the
+    // attribute.
+    (function () {
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (!k || !/^sb-.+-auth-token$/.test(k)) continue;
+          var s = null;
+          try { s = JSON.parse(localStorage.getItem(k) || ''); } catch (e) { s = null; }
+          if (s && typeof s === 'object' && s.access_token && s.refresh_token && s.expires_at) {
+            document.documentElement.setAttribute('data-auth', 'in');
+            return;
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   {{ content }}

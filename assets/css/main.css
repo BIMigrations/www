@@ -271,6 +271,17 @@ img { max-width: 100%; }
 @keyframes authIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .auth-menu { animation: none; } .theme-btn svg, .nav-cta-caret svg { transition: none; } }
 
+/* Signed-in visitors: the Dashboard button replaces the Sign up split
+   button (desktop) and the mobile menu's Sign in / Sign up links. data-auth
+   is set pre-paint by the head script in _layouts/default.html, read from
+   the dashboard app's session in the shared localStorage (same origin). */
+#auth-dash, #menu-dash { display: none; }
+:root[data-auth="in"] #auth-dash { display: inline-block; }
+:root[data-auth="in"] #menu-dash { display: inline-flex; }
+:root[data-auth="in"] #auth-signup, :root[data-auth="in"] #auth-toggle,
+:root[data-auth="in"] #auth-menu, :root[data-auth="in"] #menu-signin,
+:root[data-auth="in"] #menu-signup { display: none; }
+
 .menu {
   position: fixed; inset: 0; z-index: 55; background: var(--bg); color: var(--ink);
   overflow-y: auto; overscroll-behavior: contain;

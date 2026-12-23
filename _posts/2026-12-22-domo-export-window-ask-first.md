@@ -5,6 +5,7 @@ description: "Domo's standard agreement gives 30 days to export after the term e
 author: amy-loomis
 image: /assets/img/og/domo-export-window-ask-first.png
 date: 2026-12-22 07:30:00 -0500
+last_modified_at: 2026-12-23 13:00:00 -0500
 ---
 
 Domo's standard agreement gives you 30 days after your contract ends to download your data. It does not come automatically. The agreement says Domo will open the instance for that window "if requested by you in writing prior to the effective date of termination."
@@ -21,7 +22,13 @@ Section 6.1 covers renewal. Unless your order form says otherwise, each Service 
 
 Section 6.3 covers what happens when the agreement or an order is terminated. The sentence about the export window is there. That is the second date: before the termination takes effect, in writing, ask for the 30 days.
 
-Two caveats, both real. This is the standard public agreement, and the one you signed may differ, because 6.1 itself starts with "unless otherwise specified." And 6.3 says "terminated for any reason," which reads as covering the end of a term, but I am not a lawyer and the page does not spell out whether a non-renewal counts. The safe version costs one email: ask Domo to confirm in writing that your export window applies to a non-renewal, and what the last day is. The page also carries a banner about Progress completing its acquisition of the Domo business, so check which entity holds your contract today.
+Two caveats, both real. This is the standard public agreement, and the one you signed may differ, because 6.1 itself starts with "unless otherwise specified." And 6.3 says "terminated for any reason," which reads as covering the end of a term, but I am not a lawyer and the page does not spell out whether a non-renewal counts. The safe version costs one more paragraph in the same letter: ask Domo to confirm in writing that your export window applies to a non-renewal, and what the last day is. The page also carries a banner about Progress completing its acquisition of the Domo business, so check which entity holds your contract today.
+
+## How to send it
+
+An email may not be enough. Section 14.11 says a notice or consent under the agreement "will be effective if it is in writing and sent by certified or registered mail, or nationally-recognized overnight courier, return receipt requested and postage prepaid." Notices to Domo go to its Chief Legal Officer at the address printed in that section. The two public versions I read, commercial and government, print different addresses, so use the one in your own agreement.
+
+Email gets a narrower door. The parties "may agree, with respect to routine notices and approvals, to accept email delivery," provided the recipient replies to acknowledge it, and an automatic reply does not count. I would not bet a year's subscription on a non-renewal being routine. Send the non-renewal and the export request by courier, then email a copy to your account team so nobody is surprised.
 
 ## What the 30 days actually buys
 
@@ -46,7 +53,7 @@ My position: the 30 days is not a backup window. Most of the rows can be pulled 
 ## A checklist with dates on it
 
 1. Find the term end date and the non-renewal date, 30 days earlier unless your order form says otherwise.
-2. Before the end date, send the written request for the 30 day access window. Ask Domo to confirm receipt, to confirm it covers non-renewal, and to state the last day.
+2. Before the end date, send the written request for the 30 day access window the way section 14.11 describes, ideally in the same courier envelope as the non-renewal notice. Ask Domo to confirm receipt, to confirm it covers non-renewal, and to state the last day.
 3. Decide which DataSets matter by which cards people still open, not by how many exist. A [dashboard count is the wrong estimate](/insights/dashboard-count-is-the-wrong-estimate/) of everything, including this.
 4. Export those from an account that sees all rows. Set `includeHeader` and keep a note of each column's intended type.
 5. List the Beast Modes and what they are linked to. Copy out the Magic ETL logic for the flows behind the cards you kept.
@@ -58,3 +65,5 @@ Your renewal is also a price conversation, and the [exit price post](/insights/d
 If you want the inventory without building it yourself, the [estate assessment](/services/estate-assessment/) starts with a free scan that works from a read-only metadata export. The [Domo to Power BI page](/domo-to-power-bi/) shows what the move involves afterward.
 
 Most exit plans start with the new tool. This one starts with a sentence the old vendor already wrote, and the day it stops applying.
+
+*Updated 2026-12-23: added how the agreement says notices are sent (section 14.11). An earlier version suggested that one email would settle the export question.*

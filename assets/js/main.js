@@ -691,7 +691,8 @@
     var fired = {}, watched = 0, lastT = null, maxPos = 0;
     var plays = 0, started = false, completed = false, lastSummary = -1;
 
-    function dur() { return isFinite(video.duration) && video.duration > 0 ? video.duration : 0; }
+    // The attribute covers video_start, which fires before metadata arrives with preload="none".
+    function dur() { return isFinite(video.duration) && video.duration > 0 ? video.duration : +video.getAttribute('data-video-duration') || 0; }
     // Seconds of the film actually played, counted once however often they were replayed (from the
     // browser's own played ranges, so seeking and fast playback cannot inflate it).
     function playedSeconds() {

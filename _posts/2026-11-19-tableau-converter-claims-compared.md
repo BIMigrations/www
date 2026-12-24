@@ -51,7 +51,7 @@ Start with the free assessments. Two of the eight (MAQ Software and KPI Partners
 
 ## Where does BI Migrations fit?
 
-Not in the table. Our Tableau work is a service that starts with a free scan of your estate, and I am not claiming our tooling automates Tableau. The questions above are the ones I would put to us, too. The [Tableau to Power BI guide](/migration-guides/tableau-to-power-bi/) walks through the steps in the order a project runs them.
+Not in the table. Our Tableau work is a service that starts with a free scan of your estate, and I am not claiming our tooling automates Tableau. The questions above are the ones I would put to us, too. The [Tableau to Power BI guide](/migration-guides/tableau-to-power-bi/) walks through the steps in the order a project runs them. On Domo, the vendors cannot agree that a converter exists at all, so I [laid their claims next to each other](/insights/domo-converter-claims-compared/).
 
 An honest tool is one that tells you where it stops. The best sentence on any of these pages is "flags conversion edge cases." It is also the least quoted.
 

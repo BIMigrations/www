@@ -76,7 +76,7 @@ SUM(SUM(`Total Sales`) FIXED (BY `Region` FILTER DENY `State`))
 
 `FILTER NONE` applies no card filters, `FILTER ALLOW` applies none except the fields you name, and `FILTER DENY` applies all except the fields you name. A bare `FIXED (BY ...)` is a fourth behavior: group at that level, but keep every filter.
 
-DAX has its own pair of filter-removing functions, and neither matches any of the four. Microsoft says `ALLEXCEPT` "removes all context filters in the table except filters that have been applied to the specified columns", and that `ALLSELECTED` ignores filters applied inside the query while keeping filters that come from outside. So `ALLEXCEPT(Sales, Sales[Region])` is closer to `FILTER NONE` than to the default, and still not the same, because it keeps a filter on Region itself and only touches filters on that one table. For each FIXED Beast Mode, write down which of the four behaviors it had, then test it with a filter on one dimension at a time. The longer version is in [Beast Mode FIXED to DAX](/insights/beast-mode-fixed-to-dax/).
+DAX has its own pair of filter-removing functions, and neither matches any of the four. Microsoft says `ALLEXCEPT` "removes all context filters in the table except filters that have been applied to the specified columns", and that `ALLSELECTED` ignores filters applied inside the query while keeping filters that come from outside. So `ALLEXCEPT(Sales, Sales[Region])` is closer to `FILTER NONE` than to the default, and still not the same, because it keeps a filter on Region itself and clears filters on Sales and on the tables Sales looks up to through ordinary relationships. For each FIXED Beast Mode, write down which of the four behaviors it had, then test it with a filter on one dimension at a time. The longer version is in [Beast Mode FIXED to DAX](/insights/beast-mode-fixed-to-dax/).
 
 Domo also lists three limits: FIXED works only on non-federated DataSets, it can't share a calculation with window functions, and a calculation containing it can't be used as a card or dashboard filter. Check which of your cards were built around those limits before you copy their shape.
 
@@ -125,6 +125,6 @@ A parity test for security is a table: one real user for each policy, one owner,
 
 {% include faq.html items=page.faqs %}
 
-Sources: Domo's Knowledge Base pages on Personalized Data Permissions and Beast Mode FIXED Functions, and Microsoft Learn's pages on row-level security, object-level security, `ALLEXCEPT` and `ALLSELECTED`, all read on 18 October 2026. Confirm each behavior in your own instance before you rely on it.
+Sources: Domo's Knowledge Base pages on Personalized Data Permissions and Beast Mode FIXED Functions, and Microsoft Learn's pages on row-level security, object-level security, `ALLEXCEPT` and `ALLSELECTED`, all read on 18 October 2026. The note on related tables was checked against Microsoft's relationships page on 23 December 2026. Confirm each behavior in your own instance before you rely on it.
 
 See also: [Domo to Power BI migration](/domo-to-power-bi/) · [Domo](/platforms/domo/) · [Power BI](/platforms/power-bi/) · [Full migration](/services/full-migration/) · [Risk & governance](/risk-governance/)

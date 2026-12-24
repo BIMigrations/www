@@ -23,7 +23,7 @@ Read that sentence again as a promise. The finance lead did not approve "the rev
 
 The cheap move is to freeze the agreed values for closed periods and run them as tests every time the model changes.
 
-If your warehouse work lives in dbt, the machinery already exists. dbt's documentation describes a data test as an assertion about your models: a query that looks for failing rows, and if it "returns zero failing rows, it passes." Seeds are CSV files in the project that dbt loads into the warehouse, which makes a small table of signed-off values version controlled and reviewable. The seeds page is explicit that they suit static data that changes infrequently, which is exactly what a closed month is.
+If your warehouse work lives in dbt, the machinery already exists. [dbt's documentation describes a data test](https://docs.getdbt.com/docs/build/data-tests) as an assertion about your models: a query that looks for failing rows, and if it "returns zero failing rows, it passes." Seeds are CSV files in the project that dbt loads into the warehouse, which makes a small table of signed-off values version controlled and reviewable. The seeds page is explicit that they suit static data that changes infrequently, which is exactly what a closed month is.
 
 A singular test over that table is a few lines:
 
@@ -51,7 +51,7 @@ Two rules keep it honest. Freeze closed periods only, because open ones are supp
 
 ## While both platforms are still *alive*
 
-One more place the warehouse helps, and it is before cutover. The dbt-audit-helper package exists for exactly this comparison: its documentation frames it for checking that a refactored model matches the original, including when moving off a legacy system, and its classify macros report added, removed, identical and modified rows rather than a bare pass or fail. Use it while the old tool is still running to find the rows that differ. Then freeze the result you agreed on.
+One more place the warehouse helps, and it is before cutover. [The dbt-audit-helper package exists for exactly this comparison](https://github.com/dbt-labs/dbt-audit-helper): its documentation frames it for checking that a refactored model matches the original, including when moving off a legacy system, and its classify macros report added, removed, identical and modified rows rather than a bare pass or fail. Use it while the old tool is still running to find the rows that differ. Then freeze the result you agreed on.
 
 ## Where this sits in a *migration*
 

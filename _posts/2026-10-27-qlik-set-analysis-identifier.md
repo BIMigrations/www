@@ -7,9 +7,9 @@ image: /assets/img/og/qlik-set-analysis-identifier.png
 last_modified_at: 2026-12-01 08:40:48 -0500
 ---
 
-Here is a Qlik measure that migrates badly while looking like the easiest thing in the app: `Sum({1} Sales)`. Put it in a chart by region and it returns each region's sales, ignoring whatever the user has selected. Qlik's documentation puts it as total sales "disregarding selections but not the dimension."
+Here is a Qlik measure that migrates badly while looking like the easiest thing in the app: `Sum({1} Sales)`. Put it in a chart by region and it returns each region's sales, ignoring whatever the user has selected. Qlik's documentation puts it as total sales "[disregarding selections but not the dimension](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/SetAnalysis/set-identifiers.htm)."
 
-Port it the way most checklists say to, as `CALCULATE(SUM(Sales[Amount]), ALL(Sales))`, and the visual may show the grand total on every row. Or it may show the right regional figures. Which one you get depends on where the Region column lives in the model, and nothing in the Qlik expression tells you.
+Port it the way most checklists say to, as `CALCULATE(SUM(Sales[Amount]), ALL(Sales))`, and the visual shows the grand total on every row, even when Region sits in its own table with an ordinary relationship to Sales. Nothing in the Qlik expression warns you.
 
 ## What does a set expression actually have?
 
@@ -25,9 +25,9 @@ That is the whole migration problem in one sentence. Qlik lets you say "ignore t
 
 Three places, none of them exotic.
 
-**`{1}` under an axis.** Qlik drops the selections and keeps the axis. `ALL` on a table drops every filter on that table's columns, axis included, if the axis column is one of them. If Region sits in a separate dimension table that is related to Sales, `ALL(Sales)` leaves the axis filter alone and the result looks right. Rearrange the model, move the column, or put a different field on the axis, and it silently changes. The safe version names what to clear: `REMOVEFILTERS` on the columns the slicers use, or `ALLEXCEPT` with the columns the visual groups by. Both need someone to decide which columns those are.
+**`{1}` under an axis.** Qlik drops the selections and keeps the axis. `ALL(Sales)` drops both. It clears Sales and every table Sales looks up to through ordinary relationships, so moving Region into its own dimension table does not save you. The safe version names what to clear: `REMOVEFILTERS` on the columns the slicers use, or `ALLEXCEPT` with the columns the visual groups by. Both need someone to decide which columns those are.
 
-**A plain modifier under an axis.** `{$<Year={2021}>}` replaces the Year selection. The direct DAX translation, `CALCULATE(SUM(Sales[Amount]), 'Date'[Year] = 2021)`, replaces the Year filter too, and Microsoft's documentation says that when the column is already in the filter context, the existing filters "are overwritten by the new filters." Put Year on the axis and every row shows 2021. If the Qlik chart behaves the other way for your measure, the one that respects the axis, the DAX that matches it is `KEEPFILTERS('Date'[Year] = 2021)`. I have only Qlik's sentence about `{1}` to go on, so run this case against your own app and compare before you pick.
+**A plain modifier under an axis.** `{$<Year={2021}>}` replaces the Year selection. The direct DAX translation, `CALCULATE(SUM(Sales[Amount]), 'Date'[Year] = 2021)`, replaces the Year filter too, and Microsoft's documentation says that when the column is already in the filter context, the existing filters "[are overwritten by the new filters](https://learn.microsoft.com/en-us/dax/calculate-function-dax)." Put Year on the axis and every row shows 2021. If the Qlik chart behaves the other way for your measure, the one that respects the axis, the DAX that matches it is `KEEPFILTERS('Date'[Year] = 2021)`. I have only Qlik's sentence about `{1}` to go on, so run this case against your own app and compare before you pick.
 
 **`ALLSELECTED` as a stand-in.** It is the function people reach for, because the name sounds like selections. Microsoft's definition is close to the reverse of `{1}`: it ignores filters applied inside the query (the rows and columns of the visual) and keeps filters that come from outside it, such as slicers. Qlik's `{1}` drops the selections and keeps the axis. `ALLSELECTED` drops the axis and keeps the slicers. It has a proper use, visual totals and percent of visible total. It is not the translation of `{1}`.
 
@@ -49,3 +49,5 @@ That is the argument in [proving parity after a BI migration](/insights/proving-
 Our [Qlik to Power BI guide](/migration-guides/qlik-to-power-bi/) says simple set expressions translate directly to `CALCULATE`, and for the modifier that is true. The identifier and the axis are the part that is not direct, and they are the part to put in the plan. The [Qlik platform page](/platforms/qlik/) lists what else needs care.
 
 Qlik's model lets a user say "ignore my selections." Power BI makes you name the columns. The names are the work. The data layer under the app is the other half of a Qlik move: [Power BI has no QVD](/insights/power-bi-has-no-qvd/), so decide who owns it first.
+
+*Updated 2026-12-23: an earlier version said ALL(Sales) leaves a filter on a related Region table alone. It does not. With an ordinary relationship every row shows the grand total.*

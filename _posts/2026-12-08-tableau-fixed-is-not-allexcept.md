@@ -10,7 +10,7 @@ last_modified_at: 2026-12-09 12:01:25 -0500
 
 Ask anyone who has moved a Tableau workbook to Power BI how they translated a FIXED level of detail expression and you will hear the same answer. CALCULATE with ALLEXCEPT. It is a good answer. It is also right often enough that people stop checking it.
 
-Here is the Tableau side. `{ FIXED [Region] : SUM([Sales]) }` computes sales per region "without reference to the view level of detail", in Tableau's words. It ignores most of what you do to the view. Tableau's documentation says FIXED expressions "ignore all the filters in the view other than context filters, data source filters, and extract filters."
+Here is the Tableau side. `{ FIXED [Region] : SUM([Sales]) }` computes sales per region "[without reference to the view level of detail](https://help.tableau.com/current/pro/desktop/en-us/calculations_calculatedfields_lod.htm)", in Tableau's words. It ignores most of what you do to the view. Tableau's documentation says FIXED expressions "ignore all the filters in the view other than context filters, data source filters, and extract filters."
 
 And here is the usual DAX:
 
@@ -19,21 +19,23 @@ Region Sales =
 CALCULATE ( SUM ( Sales[Amount] ), ALLEXCEPT ( Sales, Sales[Region] ) )
 ```
 
-ALLEXCEPT, per Microsoft, "removes all context filters in the table except filters that have been applied to the specified columns." Read the two descriptions side by side. They are not the same sentence.
+ALLEXCEPT, per Microsoft, "[removes all context filters in the table](https://learn.microsoft.com/en-us/dax/allexcept-function-dax) except filters that have been applied to the specified columns." Read the two descriptions side by side. They are not the same sentence.
 
 ## FIXED has a list of filters it keeps. ALLEXCEPT has a table it clears.
 
 Tableau's rule is a list: context filters, data source filters, extract filters survive, everything else goes. It does not care which field a filter is on.
 
-DAX has no view and no filter types. Everything is a filter on a column, whether it came from a slicer, a visual, a row, or the report page. ALLEXCEPT clears the filters on one table, the one you name as its first argument. It does not say anything about the others.
+DAX has no view and no filter types. Everything is a filter on a column, whether it came from a slicer, a visual, a row, or the report page. ALLEXCEPT clears the filters on the table you name, and that table is bigger than it looks. Microsoft's relationships page describes how a table is [expanded](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand) to take in the tables it looks up to through ordinary relationships. ALLEXCEPT clears all of that, then keeps the columns you listed.
 
-So take a model where `Sales` relates to a `Product` table and the report has a slicer on `Product[Category]`. In the Tableau workbook that was a regular dimension filter, so FIXED ignored it. In Power BI, the slicer filters `Product`, which in turn filters `Sales` through the relationship. `ALLEXCEPT ( Sales, Sales[Region] )` clears filters on `Sales` columns. I read the documentation to mean the slicer on `Product` is still there, and so the measure that was supposed to ignore it does not. That is my reading, not a quoted statement, which is the reason to test it.
+So take a model where `Sales` relates many-to-one to a `Product` table and the report has a slicer on `Product[Category]`. In the Tableau workbook that was a regular dimension filter, so FIXED ignored it. In Power BI, `ALLEXCEPT ( Sales, Sales[Region] )` clears it too, because `Product` is part of the expanded `Sales` table. So far the two agree.
+
+Now make that Category filter a context filter in Tableau. FIXED honors it. ALLEXCEPT still throws it away. The Tableau number moved because someone promoted a filter, and nothing in your measure knows that happened.
 
 ## Two places the numbers drift
 
-**A slicer on another table.** As above. The fix is to name what you want ignored. `REMOVEFILTERS ( Product )` inside the same CALCULATE clears the product table's filters. Microsoft's CALCULATE page recommends REMOVEFILTERS over the ALL family when your tool supports it.
+**A filter Tableau treated as context.** FIXED honors it, so the measure has to keep it. You can add the column to the list you keep, `ALLEXCEPT ( Sales, Sales[Region], 'Product'[Category] )`, or you can drop ALLEXCEPT and name only what you want gone with REMOVEFILTERS. Microsoft's CALCULATE page says to use REMOVEFILTERS for removing filters if your tool supports it. Before you translate anything, list which filters in the workbook are context filters. Each one needs its own decision in DAX.
 
-**A filter Tableau treated as context.** If the workbook uses context filters, FIXED honors them, so the measure must keep a matching filter in DAX. Before you translate anything, list which filters in the workbook are context filters. Each one needs its own decision in DAX.
+**A filter that arrives across a limited relationship.** Many-to-many relationships, and relationships that cross source groups in a composite model, are limited, and Microsoft says table expansion never happens for them. A filter that reaches `Sales` that way survives `ALLEXCEPT ( Sales, ... )`. In Tableau, FIXED would have ignored it if it was a regular dimension filter. Name that table in REMOVEFILTERS.
 
 
 ## How I would test it
@@ -51,3 +53,5 @@ Do it in Tableau, then in Power BI, and compare the five rows. A migration that 
 If your workbooks are headed for Power BI, the [Tableau calculations to DAX guide](/migration-guides/tableau-to-power-bi/) maps the functions and our [Tableau to Power BI migration](/tableau-to-power-bi/) page describes how we handle the rest. The same trap exists on the Domo side, and I wrote it up in [Beast Mode FIXED to DAX: where it bites](/insights/beast-mode-fixed-to-dax/).
 
 The translation is one line. The decision about which filters count is the work.
+
+*Updated 2026-12-23: an earlier version said ALLEXCEPT on Sales leaves a filter on a related Product table in place. It clears it when the relationship is an ordinary many-to-one. The drift to watch first is Tableau's context filters.*

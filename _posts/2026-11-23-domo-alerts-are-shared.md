@@ -14,13 +14,13 @@ The difference is who owns the alert and who hears it.
 
 When someone sets an alert on a Domo card, they pick a metric, a condition and a value. The condition can be a threshold, or a change: "changes by", "increases by", "decreases by". They pick how often Domo checks: every time the data updates, hourly, daily, weekly or monthly. Then comes the part that matters for a migration. They share it.
 
-Domo's documentation says an alert can be shared with users, with groups and with Buzz conversations, and that those people get a notification every time it triggers. Sharing also gives them access to the card the alert hangs on. The alert can carry an action too: a webhook to a third-party system, a task in Projects & Tasks, a workflow, or a scheduled report.
+[Domo's documentation says an alert can be shared](https://www.domo.com/docs/s/article/360043430513) with users, with groups and with Buzz conversations, and that those people get a notification every time it triggers. Sharing also gives them access to the card the alert hangs on. The alert can carry an action too: a webhook to a third-party system, a task in Projects & Tasks, a workflow, or a scheduled report.
 
 So one alert can mean "the whole collections team gets an email when overdue balance passes a number, and a task lands in the finance project". Nobody calls that an integration. It is just something a person set up one afternoon.
 
 ## A Power BI dashboard alert is private
 
-Microsoft's documentation for dashboard alerts is equally plain: "Only you can see the alerts you set, even if you share your dashboard." The dashboard owner cannot see the alerts you set on your view of their dashboard.
+[Microsoft's documentation for dashboard alerts](https://learn.microsoft.com/en-us/power-bi/create-reports/service-set-data-alerts) is equally plain: "Only you can see the alerts you set, even if you share your dashboard." The dashboard owner cannot see the alerts you set on your view of their dashboard.
 
 The list of other limits is short and specific. You can only set alerts on tiles pinned from report visuals, and only on gauges, KPIs and cards. They work on numeric data, not on card tiles with date or time measures, and only on refreshed data. Notifications go to your Notification center and, optionally, email. You can create up to 250 alerts across all your models. They are not available in Power BI Desktop. And they do not support co-ownership: to hand one to someone else, you create a new alert, and if it feeds a Power Automate flow, you recreate the flow.
 

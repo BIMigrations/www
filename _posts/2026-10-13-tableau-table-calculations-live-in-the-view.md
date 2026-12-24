@@ -13,7 +13,7 @@ That is the whole difficulty of migrating table calculations to Power BI. The fo
 
 ## Where the meaning hides
 
-Tableau's documentation splits every table calculation into two jobs. Partitioning fields define the scope of the data: the view is cut into groups, and the calculation runs separately inside each one. Addressing fields set the direction, the path the calculation takes through the marks in each partition.
+Tableau's documentation splits every table calculation into two jobs. [Partitioning fields define the scope of the data](https://help.tableau.com/current/pro/desktop/en-us/calculations_tablecalculations.htm): the view is cut into groups, and the calculation runs separately inside each one. Addressing fields set the direction, the path the calculation takes through the marks in each partition.
 
 You can choose these yourself with Specific Dimensions. Most people don't. They pick Compute Using, and Tableau, in its own words, identifies some dimensions as addressing and others as partitioning automatically. It decides from what is currently in the visualization.
 
@@ -23,7 +23,7 @@ So the same calculated field can mean "running total per region, in date order" 
 
 A DAX measure has no sheet to borrow from. It sits in the model and gets evaluated in whatever filter context a report throws at it. So the things Tableau worked out from layout have to be written down.
 
-Microsoft's `WINDOW` function shows what that looks like. It takes the start and end of the window, a relation, an `ORDERBY` clause for how each partition is sorted, and a `PARTITIONBY` clause for how the relation is split. Microsoft's own running-sum example restarts every fiscal year because the measure says so: `PARTITIONBY ( 'Date'[Fiscal Year] )`. Nothing is inferred from a visual.
+Microsoft's `WINDOW` function shows what that looks like. It takes the start and end of the window, a relation, an `ORDERBY` clause for how each partition is sorted, and a `PARTITIONBY` clause for how the relation is split. [Microsoft's own running-sum example](https://learn.microsoft.com/en-us/dax/window-function-dax) restarts every fiscal year because the measure says so: `PARTITIONBY ( 'Date'[Fiscal Year] )`. Nothing is inferred from a visual.
 
 Written out, the old running total becomes something like this:
 
@@ -34,6 +34,7 @@ SUMX (
         1, ABS,
         0, REL,
         ALLSELECTED ( 'Date'[Fiscal Year], 'Date'[Month Number Of Year] ),
+        ORDERBY ( 'Date'[Month Number Of Year] ),
         PARTITIONBY ( 'Date'[Fiscal Year] )
     ),
     [Total Sales]
@@ -48,7 +49,7 @@ There is a middle route. Visual calculations in Power BI work on the shape of th
 
 **One field, many meanings.** Count how many sheets use each table calculation and how each one is configured. A field that is set up three different ways is three measures, and the translation work is mostly in deciding which of the three people actually meant.
 
-**Order.** `WINDOW` sorts each partition by `ORDERBY`. If you leave it out and it can't tell rows apart, it appends columns on its own to make rows unique, or returns an error. Tableau sorted by whatever was on the axis. Say what the order is, in the measure.
+**Order.** `WINDOW` sorts each partition by `ORDERBY`. If you leave it out, `WINDOW` orders by every column in the relation that is not already in `PARTITIONBY`. If your `ORDERBY` cannot tell rows apart, it appends columns on its own or returns an error. Tableau sorted by whatever was on the axis. Say what the order is, in the measure.
 
 **Gaps.** Microsoft's three-day average example is blunt about it: the window is three days on which the product had sales, not three consecutive calendar days. A Tableau moving average over a view with missing dates may or may not have behaved the same way. Test it on a product with a sales gap.
 
@@ -59,3 +60,5 @@ None of this is exotic. All of it is the kind of difference that survives a quic
 The temptation is to test the calculation once and call it done. The calculation was never the unit. The sheet was. Compare the output for each place it's used, for the same slices, and keep the Tableau numbers until each sheet matches. That is the approach in [proving parity after a BI migration](/insights/proving-parity/), and table calculations are where it earns its keep. The same logic applies to the Domo functions in [Beast Mode FIXED to DAX](/insights/beast-mode-fixed-to-dax/): a formula that looks portable usually has a context attached. Looker has its own version, a protection against fan-out joins that disappears when the model moves, covered in [what symmetric aggregates did](/insights/looker-symmetric-aggregates/).
 
 Its sibling problem is the `FIXED` expression, which reads like "ignore the view" and does not translate to `ALLEXCEPT` as cleanly as it looks: [Tableau's FIXED is not ALLEXCEPT](/insights/tableau-fixed-is-not-allexcept/). If you're planning a move, the [Tableau calculations to DAX guide](/migration-guides/tableau-to-power-bi/) maps the functions, and our [Tableau to Power BI migration](/tableau-to-power-bi/) page describes how we handle it. If you are comparing converters first, [what the automation percentages actually measure](/insights/tableau-converter-claims-compared/) is the place to start. Either way, begin the inventory with the sheets. The formulas will look innocent. The layouts will tell you what they meant.
+
+*Updated 2026-12-23: corrected what WINDOW does when ORDERBY is left out, and added ORDERBY to the example.*

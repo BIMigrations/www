@@ -9,7 +9,7 @@ date: 2026-12-03 06:30:00 -0500
 
 Every business case for leaving a BI platform has a column labeled "Power BI" with one number in it. That number is the weakest figure on the page, and it is usually the one the decision rests on.
 
-It is weak because Power BI is not priced like one thing. There are per-person licenses and there are capacities, and Microsoft's own licensing page draws the line between them in one sentence. I am quoting it because the whole post depends on it: "On F SKUs smaller than F64, each user viewing Power BI content must have Pro, PPU, or an individual trial. On F64 or larger, users with only a Free license and a viewer role can view Power BI content."
+It is weak because Power BI is not priced like one thing. There are per-person licenses and there are capacities, and [Microsoft's own licensing page](https://learn.microsoft.com/en-us/fabric/enterprise/licenses) draws the line between them in one sentence. I am quoting it because the whole post depends on it: "On F SKUs smaller than F64, each user viewing Power BI content must have Pro, PPU, or an individual trial. On F64 or larger, users with only a Free license and a viewer role can view Power BI content."
 
 Read that twice. Below a certain size of capacity, everyone who looks at a report needs a paid license. At or above it, the people who only look can have a free one.
 
@@ -29,9 +29,9 @@ The usual order is: pick the tool, migrate, receive the first invoice, discover 
 
 The order should be the other way, because the answer changes what you build.
 
-If the plan is per-seat licensing, a dashboard that goes to 400 people costs 400 seats, and the sensible move is to ask whether those 400 need the interactive report or a scheduled summary. If the plan is a large capacity, the opposite holds: broad viewing is cheap, and the thing to ration is compute, so heavy models and frequent refreshes become the cost to watch. Same estate, different design.
+If the plan is per-seat licensing, a dashboard that goes to 400 people costs 400 seats, and the sensible move is to ask whether those 400 need the interactive report or a scheduled summary. A Power BI email subscription does not get you out of the seat: Microsoft says recipients generally need Pro or PPU unless the content sits on qualifying capacity. If the plan is a large capacity, the opposite holds: broad viewing is cheap, and the thing to ration is compute, so heavy models and frequent refreshes become the cost to watch. Same estate, different design.
 
-There is a second effect. Microsoft's page says the non-Power BI Fabric items (lakehouses, warehouses, notebooks) need an F capacity, and that PPU "doesn't provision a Fabric capacity." Direct Lake needs one too. If the data preparation that Domo did for you is going to live in Fabric, [the storage mode decision](/insights/power-bi-storage-mode-before-migrating/) has already put you on the capacity path. Then the question of what else that capacity could carry, viewers included, is worth asking before anyone buys a bundle of Pro seats on top of it.
+There is a second effect. Microsoft's page says the non-Power BI Fabric items (lakehouses, warehouses, notebooks) need an F capacity, and that PPU "doesn't provision a Fabric capacity." [Direct Lake needs one too](https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview). If the data preparation that Domo did for you is going to live in Fabric, [the storage mode decision](/insights/power-bi-storage-mode-before-migrating/) has already put you on the capacity path. Then the question of what else that capacity could carry, viewers included, is worth asking before anyone buys a bundle of Pro seats on top of it.
 
 One more note, since it will come up in the vendor call. The same page says Microsoft is consolidating purchase options and retiring the Power BI Premium per-capacity SKUs, and that new and existing customers should consider F SKUs instead. If a quote is built on a capacity type that is on its way out, ask what the plan is at renewal.
 
@@ -53,3 +53,5 @@ It can cut either way, and that is the point. A company with a large viewer popu
 The same discipline applies on the other side of the comparison. I wrote [earlier](/insights/domo-renewal-exit-price/) that the exit has a price and you should know it before the renewal. The Power BI side of that comparison has a price too, and it is a formula, not a figure.
 
 If you want the first inputs without assembling them by hand, the [estate assessment](/services/estate-assessment/) starts with a free scan that works from a read-only metadata export: what you have, and how much of it anyone still opens. The viewer count is yours to bring, and it is the number I would ask for first.
+
+*Updated 2026-12-23: added that email subscription recipients generally need a paid license too.*

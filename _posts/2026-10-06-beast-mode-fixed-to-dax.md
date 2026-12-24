@@ -13,7 +13,7 @@ The reason is that FIXED and DAX describe the same idea from opposite ends. FIXE
 
 ## What FIXED actually *says*
 
-Domo's documentation describes FIXED functions as level of detail expressions: they calculate against the DataSet rather than row by row, and they need two aggregations, because you are aggregating over an aggregated expression. The documented forms are:
+Domo's documentation describes [FIXED functions as level of detail expressions](https://www.domo.com/docs/s/article/4408174643607): they calculate against the DataSet rather than row by row, and they need two aggregations, because you are aggregating over an aggregated expression. The documented forms are:
 
 ```
 SUM(SUM(`Total Sales`) FIXED ())                 total for the whole DataSet
@@ -36,7 +36,7 @@ DIVIDE(
 )
 ```
 
-`ALL(Sales)` removes every filter on the Sales table, including the ones a report reader sets in a slicer. Whether the Domo card did the same is written in the Beast Mode itself, if you know where to look. Domo's FIXED functions take an optional filter argument: `FILTER NONE` ignores every filter on the card, `FILTER ALLOW` ignores all but the fields you list, and `FILTER DENY` applies all but the fields you list. Domo's documentation says that when you do not set the filter logic, all filters are applied.
+`ALL(Sales)` removes every filter on the Sales table and on the tables it looks up to, including the ones a report reader sets in a slicer. Whether the Domo card did the same is written in the Beast Mode itself, if you know where to look. Domo's FIXED functions take an optional filter argument: `FILTER NONE` ignores every filter on the card, `FILTER ALLOW` ignores all but the fields you list, and `FILTER DENY` applies all but the fields you list. Domo's documentation says that when you do not set the filter logic, all filters are applied.
 
 So the check is per card. A FIXED expression with no filter argument computed its denominator from the filtered data, and `ALL` will make the new denominator the unfiltered total. Every share in the report is now too small. Nothing errors. The percentages simply stop adding up to 100. A FIXED expression with `FILTER NONE` is the opposite case: `ALL` is the faithful translation there, and `ALLSELECTED` would be the mistake.
 
@@ -44,7 +44,7 @@ The fix is usually `ALLSELECTED` or `ALLEXCEPT`, and the choice is a decision ab
 
 ## Two smaller ways it goes *wrong*
 
-**Division by zero.** `DIVIDE(numerator, denominator)` returns BLANK when the denominator is zero, and you can pass an alternate result as a third argument, though it has to be a constant. If the old Beast Mode produced a zero or an error in that case, the card now shows an empty cell instead. Check what the source returns for empty groups, then choose the alternate result on purpose.
+**Division by zero.** `DIVIDE(numerator, denominator)` [returns BLANK when the denominator is zero](https://learn.microsoft.com/en-us/dax/divide-function-dax), and you can pass an alternate result as a third argument, though it has to be a constant. If the old Beast Mode produced a zero or an error in that case, the card now shows an empty cell instead. Check what the source returns for empty groups, then choose the alternate result on purpose.
 
 **ADD and REMOVE.** These are relative to the card's own grain, so the same Beast Mode means different things on different cards. DAX measures have no card grain to be relative to. The honest translation is one measure per distinct grain, which is why a Domo estate with one shared Beast Mode can become several measures.
 
@@ -54,4 +54,4 @@ Don't review these by eye. Pick the slices the card is actually used with: the d
 
 The [Beast Mode to DAX mapping guide](/migration-guides/domo-to-power-bi/) covers how the rest of a Domo estate maps. Tableau has a FIXED of its own, and its usual DAX translation ignores a different set of filters: see [FIXED is not ALLEXCEPT](/insights/tableau-fixed-is-not-allexcept/). This is the same approach behind [proving parity](/insights/proving-parity/) after any migration, and it is where a [Domo to Power BI migration](/domo-to-power-bi/) spends more of its time than the formula count suggests. Our automated migration tool converts the bulk of an estate. The cards that need a human decision, like these, are worth writing down in [open specifications](/open-specifications/) so the intent survives the next platform change.
 
-*Updated 2026-10-28: added the FILTER NONE, FILTER ALLOW and FILTER DENY arguments, which are where a FIXED expression records how it treats card filters.*
+*Updated 2026-10-28: added the FILTER NONE, FILTER ALLOW and FILTER DENY arguments, which are where a FIXED expression records how it treats card filters. Updated 2026-12-23: ALL(Sales) also clears filters on the tables Sales looks up to.*

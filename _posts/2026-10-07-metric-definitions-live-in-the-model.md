@@ -13,7 +13,7 @@ That is the quiet cost of building metrics inside the dashboard layer. The defin
 
 ## Where definitions *hide*
 
-In most BI tools a metric is whatever the person building the card typed into a calculation box. Domo calls it a Beast Mode. Tableau calls it a calculated field. Power BI calls it a measure, but a measure can sit in a model one report uses or in a model built for a single report.
+In most BI tools a metric is whatever the person building the card typed into a calculation box. Domo calls it a Beast Mode. Tableau calls it a calculated field. Power BI calls it a measure, but a measure can sit in a shared model, in a model built for a single report, or in the report itself.
 
 Picture an estate with 400 dashboards. Revenue is defined in the shared model, again in a card someone cloned two years ago, and once more in a spreadsheet export that finance trusts more than either. The three agree most of the time. When they stop agreeing, nobody can say which one was right, because none of them was ever written down as the answer.
 
@@ -21,11 +21,11 @@ Moving that estate tool to tool, one card at a time, carries every copy across. 
 
 ## What Microsoft's model layer *offers*
 
-Power BI gives you a place to put a definition once. Microsoft's documentation describes a semantic model as a source of data that is ready for reporting, built on Analysis Services tabular technology, with relationships, calculations and row-level security attached to the model rather than to any one report.
+Power BI gives you a place to put a definition once. [Microsoft's documentation describes a semantic model](https://learn.microsoft.com/en-us/power-bi/connect-data/service-datasets-understand) as a source of data that is ready for reporting, built on Analysis Services tabular technology, with relationships, calculations and row-level security attached to the model rather than to any one report.
 
 That matters because the definition and the permissions travel together. A measure defined in the model is the same measure for every report that connects to it. A report that wants a different revenue has to say so out loud, in a different measure with a different name.
 
-The warehouse side has its own version of the argument. dbt's documentation on MetricFlow describes the problem plainly: analysts working on the same data, each with their own query, produce confusion and inconsistency. Its answer is to define metrics once in YAML and commit them to git, so the people who own the numbers can see and approve them. Whether you use that tool or not, the principle is the useful part. A definition that lives in version control can be reviewed. A definition that lives in a card cannot.
+The warehouse side has its own version of the argument. [dbt's documentation on MetricFlow](https://docs.getdbt.com/docs/build/about-metricflow) describes the problem plainly: analysts working on the same data, each with their own query, produce confusion and inconsistency. Its answer is to define metrics once in YAML and commit them to git, so the people who own the numbers can see and approve them. Whether you use that tool or not, the principle is the useful part. A definition that lives in version control can be reviewed. A definition that lives in a card cannot.
 
 ## The question to ask *during* the move
 

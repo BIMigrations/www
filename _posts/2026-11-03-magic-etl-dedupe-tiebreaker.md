@@ -13,7 +13,7 @@ Here is the question to ask of it. If two rows for the same customer carry the s
 
 ## Three ways Magic ETL keeps one row
 
-**Remove Duplicates.** You pick the columns that define a duplicate. Domo's article says a row is removed only if all the selected columns match, and that key columns are case-sensitive by default. It does not say which of the matching rows is kept. A community thread I read says you cannot control it, which fits the article's silence, but I haven't tested it and neither should you take my word for it.
+**Remove Duplicates.** You pick the columns that define a duplicate. [Domo's article says a row is removed](https://www.domo.com/docs/s/article/360044876614) only if all the selected columns match, and that key columns are case-sensitive by default. It does not say which of the matching rows is kept. A [separate Domo article](https://www.domo.com/docs/s/article/4405337525783) says the tile "doesn't give control over which record is retained and which are filtered out". I haven't tested it.
 
 **Rank & Window, then Filter.** The tile ranks by one column, with an optional partition. Row Number gives each row in the partition a number. If two rows tie on the ordering column, the documentation does not describe a tiebreaker. Rank gives both the same number, which means a filter on rank 1 keeps both. Row Number gives them different numbers, so the filter keeps one and drops the other, for reasons you cannot see.
 
@@ -23,7 +23,7 @@ Each of these works because the flow's author never had to specify the rule. The
 
 ## What SQL makes you say
 
-Microsoft's `ROW_NUMBER` documentation is plain about it. The `ORDER BY` clause is required. Without unique values in the ordering columns, there is "no guarantee" the rows come back in the same order on each run, and the function is described as nondeterministic. A rebuilt flow that orders by `modified_date` alone has copied the ambiguity, not removed it. It just fails in a different place: Tuesday's load might keep one row and Wednesday's might keep the other.
+Microsoft's `ROW_NUMBER` documentation is plain about it. The `ORDER BY` clause is required. Without unique values in the ordering columns, there is "no guarantee" the rows come back in the same order on each run, and [the function is described as nondeterministic](https://learn.microsoft.com/en-us/sql/t-sql/functions/row-number-transact-sql). A rebuilt flow that orders by `modified_date` alone has copied the ambiguity, not removed it. It just fails in a different place: Tuesday's load might keep one row and Wednesday's might keep the other.
 
 So the rewrite has a decision in it. Add a second ordering column that is unique, such as a record ID or load timestamp. Decide what "latest" means when two rows tie, and write that choice where the next person can read it. That is a business rule that used to live in nobody's head.
 
@@ -44,3 +44,5 @@ Picture a customer table where the same account arrives in two spellings from tw
 This is the same point I made in the [checklist for testing an automated migration](/insights/test-an-automated-domo-migration/): ask what happens to Magic ETL, and ask for the reasoning, not only the output. And it is why [parity has to be proven on cases, not on totals](/insights/proving-parity/). A matching row count today says the tie did not happen today.
 
 If your estate is Domo, our [Domo to Power BI migration](/domo-to-power-bi/) page describes how Magic ETL is handled, and the [mapping guide](/migration-guides/domo-to-power-bi/) shows where flows land in Power BI. Whoever rebuilds your flows, tool or person, should be able to show you the list of rules they had to invent. If the list is empty, the rules were not found. They were guessed.
+
+*Updated 2026-12-23: replaced a community report about which row survives with Domo's own statement.*

@@ -9,7 +9,7 @@ last_modified_at: 2026-12-22 09:07:12 -0500
 
 If your company runs on Domo, someone has probably asked you by now whether you should be worried about Progress. It is a fair question and the wrong first one.
 
-Here is what is actually on the record. Progress's own announcement says it "has completed its acquisition of substantially all of the assets of Domo," with a note on the page saying it was updated on September 22, 2026 to reflect completion. That is all it says about the deal's status. It speaks of customers only in general terms. It says nothing about contracts, pricing, support or the product roadmap. Its search snippet still says Progress "announces its intent to acquire," and at least one vendor comparison article I found still describes the deal as pending, with a close expected by November 30. Check the date on anything you read.
+Here is what is actually on the record. [Progress's own announcement](https://www.progress.com/blogs/progress-software-acquires-domo-to-strengthen-its-ai-data-platform) says it "has completed its acquisition of substantially all of the assets of Domo," with a note on the page saying it was updated on September 22, 2026 to reflect completion. That is all it says about the deal's status. It speaks of customers only in general terms. It says nothing about contracts, pricing, support or the product roadmap. Its search snippet still says Progress "announces its intent to acquire," and at least one vendor comparison article I found still describes the deal as pending, with a close expected by November 30. Check the date on anything you read.
 
 So nobody outside Progress knows what changes for you. Anyone who tells you prices will jump or the product will be retired is guessing. I would be guessing too, so I won't.
 
@@ -44,4 +44,4 @@ If you want the inventory without building it yourself, the [estate assessment](
 
 The Power BI side of that comparison has a price too, and [it is set by who views](/insights/power-bi-bill-is-set-by-who-views/), not by who builds.
 
-The agreement also sets a second date, after the contract ends: a 30 day window to export your data that only exists if you ask for it in writing first. I covered it in [Domo gives you 30 days to export, if you ask first](/insights/domo-export-window-ask-first/).
+The agreement also sets a second date, after the contract ends: [a 30 day window to export your data](https://www.domo.com/company/service-terms) that only exists if you ask for it in writing first. I covered it in [Domo gives you 30 days to export, if you ask first](/insights/domo-export-window-ask-first/).

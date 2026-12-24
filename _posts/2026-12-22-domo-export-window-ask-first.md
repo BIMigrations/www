@@ -16,13 +16,13 @@ That is the whole post, really. Everything below is how to use it.
 
 ## Two dates in the agreement
 
-I read the public Domo Software as a Service Agreement at domo.com on December 8 and again on December 10. Domo posts it at two addresses, and sections 6.1 and 6.3 read the same on both (I read the second through a web archive copy from January). Two sections matter for an exit.
+I read the [public Domo Software as a Service Agreement](https://www.domo.com/company/service-terms) at domo.com on December 8 and again on December 10. Domo posts it at two addresses, and sections 6.1 and 6.3 read the same on both (I read the second through a web archive copy from January). Two sections matter for an exit.
 
 Section 6.1 covers renewal. Unless your order form says otherwise, each Service Order "will automatically renew for additional successive one-year terms unless at least 30 days before the end of the then-current term either party provides written notice to the other party of non-renewal." That is the first date: 30 days before the term ends, in writing.
 
 Section 6.3 covers what happens when the agreement or an order is terminated. The sentence about the export window is there. That is the second date: before the termination takes effect, in writing, ask for the 30 days.
 
-Two caveats, both real. This is the standard public agreement, and the one you signed may differ, because 6.1 itself starts with "unless otherwise specified." And 6.3 says "terminated for any reason," which reads as covering the end of a term, but I am not a lawyer and the page does not spell out whether a non-renewal counts. The safe version costs one more paragraph in the same letter: ask Domo to confirm in writing that your export window applies to a non-renewal, and what the last day is. The page also carries a banner about Progress completing its acquisition of the Domo business, so check which entity holds your contract today.
+Two caveats, both real. This is the standard public agreement, and the one you signed may differ, because the renewal sentence in 6.1 starts with "unless otherwise specified." And 6.3 says "terminated for any reason," which reads as covering the end of a term, but I am not a lawyer and the page does not spell out whether a non-renewal counts. The safe version costs one more paragraph in the same letter: ask Domo to confirm in writing that your export window applies to a non-renewal, and what the last day is. The page also carries a banner about Progress completing its acquisition of the Domo business, so check which entity holds your contract today.
 
 ## How to send it
 
@@ -36,9 +36,9 @@ Access to your own instance, with your own login, to run exports. That is useful
 
 Domo's developer documentation for exporting a DataSet says "the only supported export type is CSV," and that data types "will be exported as they are currently stored in the dataset." Two small catches sit in the same page. The header row is off by default, so a script that skips `includeHeader` writes files with no column names. And a CSV does not carry a type system, so a date that Domo stores as a date arrives as text that your next tool has to parse.
 
-The bigger catch is in the Export to S3 documentation. It says the person exporting "must have at least read access to the DataSet" and that "any PDP policies applied will be enforced during the export." Read that as an exit planner. If a Personalized Data Permission policy filters the account running the export, the file is a filtered copy. The export looks complete, has the right columns, and is missing every row that person was never allowed to see. Run the exports as an account the policies pass all rows to, and write down which one. (I wrote about who gets skipped by those policies in [who skips your Domo row policies](/insights/who-skips-pdp/).)
+The bigger catch is in [the Export to S3 documentation](https://www.domo.com/docs/portal/948e6067198db-export-to-s3). It says the person exporting "must have at least read access to the DataSet" and that "any PDP policies applied will be enforced during the export." Read that as an exit planner. If a Personalized Data Permission policy filters the account running the export, the file is a filtered copy. The export looks complete, has the right columns, and is missing every row that person was never allowed to see. Run the exports as an account the policies pass all rows to, and write down which one. (I wrote about who gets skipped by those policies in [who skips your Domo row policies](/insights/who-skips-pdp/).)
 
-Also: only one active export can run per DataSet at a time, and each is asynchronous. A few hundred DataSets is a week of queued exports, not an afternoon.
+Also: only one active export can run per DataSet at a time, and each is asynchronous. With a few hundred DataSets, script the queue and test the timing early.
 
 ## What a CSV cannot hold
 
@@ -46,7 +46,7 @@ A DataSet export is rows. It is not the work around the rows.
 
 The Beast Mode that defines your margin is not in it. Neither is the Magic ETL flow that built the DataSet, the card that charts it, the filter that every card on a page obeys, or the alert that tells a regional manager their number dropped. Those are the parts a migration has to rebuild, and they are the parts that disappear with the instance.
 
-Domo has a Beast Modes API that lists every Beast Mode in an instance. Its example response shows each one's name, owner, dates and the cards and DataSets it is linked to, which is a usable inventory of what depends on what. I did not see the formula in the example, so confirm on your instance whether the response carries it. For Magic ETL flows I found no official Domo page that documents exporting a flow definition as a file. There is a smaller route. Domo's own page on Magic ETL enhancements shows a Copy to Clipboard item in the tile menu, and a community thread says pasting the result into a text editor gives you the JSON definition of those tiles. That is a community report, not documentation, and I have not run it, so try it on one flow before you rely on it. Then ask Domo support whether there is a supported export, in the same email as the window request, so the answer arrives before the clock matters.
+Domo has a Beast Modes API that lists every Beast Mode in an instance. Its example response shows each one's name, owner, dates and the cards and DataSets it is linked to, which is a usable inventory of what depends on what. The list example does not show the formula, but the Get Beast Mode by Id example on [the same page](https://www.domo.com/docs/portal/bff3ab39f7a6b-beast-modes) returns it in an expression field, so list them first and then fetch each one. For Magic ETL flows I found no official Domo page that documents exporting a flow definition as a file. There is a smaller route. Domo's own page on Magic ETL enhancements shows a Copy to Clipboard item in the tile menu, and a community thread says pasting the result into a text editor gives you the JSON definition of those tiles. That is a community report, not documentation, and I have not run it, so try it on one flow before you rely on it. Then ask Domo support whether there is a supported export, in the same email as the window request, so the answer arrives before the clock matters.
 
 My position: the 30 days is not a backup window. Most of the rows can be pulled again from wherever they came from. What exists only in the instance is the knowledge of how it worked. Spend the window reading that, while you can still click.
 
@@ -66,4 +66,4 @@ If you want the inventory without building it yourself, the [estate assessment](
 
 Most exit plans start with the new tool. This one starts with a sentence the old vendor already wrote, and the day it stops applying.
 
-*Updated 2026-12-23: added how the agreement says notices are sent (section 14.11). An earlier version suggested that one email would settle the export question.*
+*Updated 2026-12-23: added how the agreement says notices are sent (section 14.11). An earlier version suggested that one email would settle the export question. Also added that the Beast Modes API returns the formula when you fetch one by ID, and removed an estimate of export time that nothing supported.*

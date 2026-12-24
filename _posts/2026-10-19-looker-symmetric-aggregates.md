@@ -8,7 +8,7 @@ image: /assets/img/og/looker-symmetric-aggregates.png
 
 Here is a sum that is wrong in a way nobody sees. An `orders` table has one row per order and a `total` column. An `order_items` table has one row per line. Join them, group by anything on the items side, and sum `total`. Every order is now repeated once per line item, so every order is counted that many times.
 
-Looker's own documentation uses exactly this case. In its example, the naive join returns 223.44 where the correct figure is 124.84. The documentation notes that an analyst can make that mistake without realizing it. In Looker, they mostly can't. That protection has a name, symmetric aggregates, and it is the thing most Looker to Power BI plans forget they are about to lose.
+[Looker's own documentation uses exactly this case](https://docs.cloud.google.com/looker/docs/best-practices/understanding-symmetric-aggregates). In its example, the naive join returns 223.44 where the correct figure is 124.84. The documentation notes that an analyst can make that mistake without realizing it. In Looker, they mostly can't. That protection has a name, symmetric aggregates, and it is the thing most Looker to Power BI plans forget they are about to lose.
 
 ## What Looker was *doing*
 
@@ -34,9 +34,9 @@ Quiet failures cluster in three places.
 
 **Measures on the one side, read by many-side dimensions.** Order totals, account balances, anything that lives on the parent. Count these first. They are the cases symmetric aggregates were silently fixing.
 
-**Primary keys that were never really unique.** Looker's protection hangs on a declared key. If two rows share one, the distinct sum counts them once, and the figure comes out low without an error. Power BI treats the same fault differently: Microsoft says that if a refresh tries to load duplicates into a "one" side column, the whole refresh fails. The Looker version is quiet and the Power BI version is loud. Moving between them can surface data problems that were always there, which is useful, but you want to meet them in testing rather than on a Monday.
+**Primary keys that were never really unique.** Looker's protection hangs on a declared key. Rows that share a key and a value can be counted once, so the figure comes out low. [Looker's documentation](https://docs.cloud.google.com/looker/docs/working-with-joins) says that when a query exposes a non-unique key in other ways, it returns an error. Power BI treats the same fault differently: Microsoft says that if a refresh tries to load duplicates into a "one" side column, the whole refresh fails. The Looker version can wait for the query that exposes it. The Power BI version fails at refresh. Moving between them can surface data problems that were always there, which is useful, but you want to meet them in testing rather than on a Monday.
 
-**Relationships that don't enforce anything.** Microsoft is explicit that model relationships don't enforce data integrity. A fact row with no matching dimension row shows up under a blank member in the report. Check every grouped report for a blank row before you call a total a match.
+**Relationships that don't enforce anything.** Microsoft is explicit that [model relationships don't enforce data integrity](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand). A fact row with no matching dimension row shows up under a blank member in the report. Check every grouped report for a blank row before you call a total a match.
 
 ## Do this before you model anything
 
@@ -49,3 +49,5 @@ Then test the way the numbers will be used. Take the same grouped results from a
 ## The part that isn't in the *code*
 
 LookML is code, so it reads well. It still doesn't say why a join was written the way it was, or which numbers people trusted because Looker was quietly correcting them. Our [Looker to Power BI guide](/migration-guides/looker-to-power-bi/) maps the concepts and lists symmetric aggregates as a care point, and the [Looker platform page](/platforms/looker/) describes what we read from a LookML estate. If you are sizing a move, an [estate assessment](/services/estate-assessment/) is where the fan-out inventory gets built, alongside a count of what anyone actually opens. The same sheet-by-sheet testing sits behind our [Tableau to Power BI migration](/tableau-to-power-bi/) work. Start with the joins. The measures will tell you which ones mattered.
+
+*Updated 2026-12-23: a duplicate key in Looker is not always silent. Some queries return an error.*

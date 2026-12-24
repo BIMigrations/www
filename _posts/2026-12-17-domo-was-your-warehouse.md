@@ -7,9 +7,9 @@ image: /assets/img/og/domo-was-your-warehouse.png
 date: 2026-12-17 07:30:00 -0500
 ---
 
-Ask a Domo customer where their data warehouse is and you may get a pause. There isn't a separate one. The data comes in through connectors, gets reshaped in Magic ETL, sits in DataSets, and feeds the cards, all in one product. That was the appeal.
+Ask a Domo customer where their data warehouse is and you may get a pause. Often there isn't a separate one. The data comes in through connectors, gets reshaped in Magic ETL, sits in DataSets, and feeds the cards, all in one product. That was the appeal.
 
-Domo's own ETL page says so in a customer's words. It quotes a CTO saying they "didn't have to go find a visualization tool, an ETL tool, a cloud data warehouse, and spend all that money and effort integrating it all together." The quote is marketing, and it is also accurate about how the product feels to use: three jobs, one login.
+[Domo's own ETL page says so](https://www.domo.com/data-integration/etl) in a customer's words. It quotes a CTO saying they "didn't have to go find a visualization tool, an ETL tool, a cloud data warehouse, and spend all that money and effort integrating it all together." The quote is marketing, and it is also accurate about how the product feels to use: three jobs, one login.
 
 My position: that bundling is the thing you are really migrating away from, and it is the part most migration plans do not mention. Power BI is built for the last job. The first two need a home, and you have to name it.
 
@@ -17,9 +17,9 @@ My position: that bundling is the thing you are really migrating away from, and 
 
 In Domo, nobody had to decide where transformed data would live or which engine would run the transformation. Those decisions were made by buying the product. In a Power BI estate, they are open.
 
-A Power BI semantic model has to get its data from somewhere. Inside the model, the transformation tool is Power Query. Microsoft is blunt about where that stops working. In its star schema guidance, a boxed warning says you must use Power Query to prepare the source data, "which might be challenging when you have large data volumes or you need to implement advanced concepts like slowly changing dimensions." Then the recommendation: "first develop a data warehouse and Extract, Transform, and Load (ETL) processes to periodically load the data warehouse. Your semantic model can then connect to the data warehouse."
+A Power BI semantic model has to get its data from somewhere. Inside the model, the transformation tool is Power Query. Microsoft is blunt about where that stops working. [In its star schema guidance](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema), a box marked Important says you must use Power Query to prepare the source data, "which might be challenging when you have large data volumes or you need to implement advanced concepts like slowly changing dimensions." Then the recommendation for when you hit those challenges: "first develop a data warehouse and Extract, Transform, and Load (ETL) processes to periodically load the data warehouse. Your semantic model can then connect to the data warehouse."
 
-Read that as a migration planner. Microsoft is telling you that a serious Power BI estate sits on top of a warehouse. If you came from Domo, you may not have one.
+Read that as a migration planner. Microsoft is telling you that once volumes or history get serious, a Power BI estate should sit on top of a warehouse. If you came from Domo, you may not have one.
 
 ## What this does to the plan
 
@@ -51,3 +51,5 @@ In Fabric, Microsoft says Warehouse and Lakehouse both keep data in Delta format
 The fourth question needs an inventory. The [estate assessment](/services/estate-assessment/) starts with a free scan from a read-only metadata export, which inventories every DataSet, DataFlow, Beast Mode, card and page, with usage.
 
 Domo hid the warehouse by making it part of the furniture. Migration is the day you have to carry it out of the room and decide where it goes.
+
+*Updated 2026-12-23: narrowed two statements. Microsoft's warehouse recommendation is for large volumes and advanced needs, not every model.*

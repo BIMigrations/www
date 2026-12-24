@@ -13,7 +13,7 @@ The fastest way to lose trust in a new BI platform is for someone to spot a numb
 
 A rebuilt dashboard can look identical and still be wrong. Common causes:
 
-- A calculation evaluated in a different context: per row instead of per group, or across a join that fans out (Looker corrects for that automatically and Power BI does not, see [what symmetric aggregates did](/insights/looker-symmetric-aggregates/)). Tableau LOD expressions rewritten in DAX are a classic case (see [Tableau to Power BI migration](/tableau-to-power-bi/) and [FIXED is not ALLEXCEPT](/insights/tableau-fixed-is-not-allexcept/)), as are Domo Beast Modes (see [FIXED functions in Beast Modes](/insights/beast-mode-fixed-to-dax/) and [Domo to Power BI migration](/domo-to-power-bi/)). Qlik set expressions under a chart axis are another (see [Qlik's {1} ignores selections, not the axis](/insights/qlik-set-analysis-identifier/)).
+- A calculation evaluated in a different context: per row instead of per group, or across a join that fans out ([Looker corrects for that automatically](https://docs.cloud.google.com/looker/docs/reference/param-explore-symmetric-aggregates) and Power BI does not, see [what symmetric aggregates did](/insights/looker-symmetric-aggregates/)). Tableau LOD expressions rewritten in DAX are a classic case (see [Tableau to Power BI migration](/tableau-to-power-bi/) and [FIXED is not ALLEXCEPT](/insights/tableau-fixed-is-not-allexcept/)), as are Domo Beast Modes (see [FIXED functions in Beast Modes](/insights/beast-mode-fixed-to-dax/) and [Domo to Power BI migration](/domo-to-power-bi/)). Qlik set expressions under a chart axis are another (see [Qlik's {1} ignores selections, not the axis](/insights/qlik-set-analysis-identifier/)).
 - A filter applied at a different stage.
 - Nulls, rounding or time zones handled differently.
 - Row-level security that's slightly more or less permissive than before.
@@ -33,7 +33,7 @@ Because the tests are automated, they can be run after every change, not just on
 
 ## Test the *permissions* too
 
-Parity isn't only about values. For each security role, check that a user in that role sees the same rows on both platforms. A migration that shows the right numbers to the wrong people isn't a success. The storage mode you pick changes how that security behaves, which is why [it is worth settling before the build](/insights/power-bi-storage-mode-before-migrating/).
+Parity isn't only about values. [For each security role, check](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security) that a user in that role sees the same rows on both platforms. A migration that shows the right numbers to the wrong people isn't a success. The storage mode you pick changes how that security behaves, which is why [it is worth settling before the build](/insights/power-bi-storage-mode-before-migrating/).
 
 ## Make it part of *sign-off*
 

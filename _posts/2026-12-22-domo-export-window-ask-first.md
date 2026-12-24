@@ -5,7 +5,7 @@ description: "Domo's standard agreement gives 30 days to export after the term e
 author: amy-loomis
 image: /assets/img/og/domo-export-window-ask-first.png
 date: 2026-12-22 07:30:00 -0500
-last_modified_at: 2026-12-23 13:00:00 -0500
+last_modified_at: 2026-12-24 14:05:00 -0500
 ---
 
 Domo's standard agreement gives you 30 days after your contract ends to download your data. It does not come automatically. The agreement says Domo will open the instance for that window "if requested by you in writing prior to the effective date of termination."
@@ -38,7 +38,7 @@ Domo's developer documentation for exporting a DataSet says "the only supported 
 
 The bigger catch is in [the Export to S3 documentation](https://www.domo.com/docs/portal/948e6067198db-export-to-s3). It says the person exporting "must have at least read access to the DataSet" and that "any PDP policies applied will be enforced during the export." Read that as an exit planner. If a Personalized Data Permission policy filters the account running the export, the file is a filtered copy. The export looks complete, has the right columns, and is missing every row that person was never allowed to see. Run the exports as an account the policies pass all rows to, and write down which one. (I wrote about who gets skipped by those policies in [who skips your Domo row policies](/insights/who-skips-pdp/).)
 
-Also: only one active export can run per DataSet at a time, and each is asynchronous. With a few hundred DataSets, script the queue and test the timing early.
+Also: only one active export can run per DataSet at a time, and each is asynchronous. If the data has not changed since the last export, the same page says you get the earlier export's details back instead of a new file, so if a filtered account went first, check that your second run really replaced it. With a few hundred DataSets, script the queue and test the timing early.
 
 ## What a CSV cannot hold
 
@@ -46,9 +46,9 @@ A DataSet export is rows. It is not the work around the rows.
 
 The Beast Mode that defines your margin is not in it. Neither is the Magic ETL flow that built the DataSet, the card that charts it, the filter that every card on a page obeys, or the alert that tells a regional manager their number dropped. Those are the parts a migration has to rebuild, and they are the parts that disappear with the instance.
 
-Domo has a Beast Modes API that lists every Beast Mode in an instance. Its example response shows each one's name, owner, dates and the cards and DataSets it is linked to, which is a usable inventory of what depends on what. The list example does not show the formula, but the Get Beast Mode by Id example on [the same page](https://www.domo.com/docs/portal/bff3ab39f7a6b-beast-modes) returns it in an expression field, so list them first and then fetch each one. For Magic ETL flows I found no official Domo page that documents exporting a flow definition as a file. There is a smaller route. Domo's own page on Magic ETL enhancements shows a Copy to Clipboard item in the tile menu, and a community thread says pasting the result into a text editor gives you the JSON definition of those tiles. That is a community report, not documentation, and I have not run it, so try it on one flow before you rely on it. Then ask Domo support whether there is a supported export, in the same email as the window request, so the answer arrives before the clock matters.
+Domo has a Beast Modes API that lists every Beast Mode in an instance. Its example response shows each one's name, owner, dates and the cards and DataSets it is linked to, which is a usable inventory of what depends on what. The list example does not show the formula, but the Get Beast Mode by Id example on [the same page](https://www.domo.com/docs/portal/bff3ab39f7a6b-beast-modes) returns it in an expression field, so list them first and then fetch each one. For Magic ETL flows I found no official Domo page that documents exporting a flow definition as a file. There is a smaller route. Domo's own [page on Magic ETL enhancements](https://www.domo.com/product/new-features/magic-etl-enhancements-9td6d) shows a Copy to Clipboard item in the tile menu, and a community thread says pasting the result into a text editor gives you the JSON definition of those tiles. That is a community report, not documentation, and I have not run it, so try it on one flow before you rely on it. Then ask Domo support whether there is a supported export, in the same email as the window request, so the answer arrives before the clock matters.
 
-My position: the 30 days is not a backup window. Most of the rows can be pulled again from wherever they came from. What exists only in the instance is the knowledge of how it worked. Spend the window reading that, while you can still click.
+My position: the 30 days is a bad time to start your backup. Many rows can be pulled again from the system they came from. Some cannot. Rows typed into a [Domo Webform](https://www.domo.com/docs/portal/Apps/App-Framework/Tutorials/javascript/DynamicInfographic), or uploaded from a spreadsheet nobody kept, may exist nowhere else, so find those DataSets and export them first. The other thing that lives only in the instance is the knowledge of how it all worked. Read that while you can still click.
 
 ## A checklist with dates on it
 
@@ -67,3 +67,5 @@ If you want the inventory without building it yourself, the [estate assessment](
 Most exit plans start with the new tool. This one starts with a sentence the old vendor already wrote, and the day it stops applying.
 
 *Updated 2026-12-23: added how the agreement says notices are sent (section 14.11). An earlier version suggested that one email would settle the export question. Also added that the Beast Modes API returns the formula when you fetch one by ID, and removed an estimate of export time that nothing supported.*
+
+*Updated 2026-12-24: an earlier version said most rows could be pulled again from their sources. Data typed or uploaded straight into Domo may have no other copy. Also added that an unchanged DataSet can return the previous export.*

@@ -4,7 +4,7 @@ heading: "A migration tool says <em>80%.</em> Of what?"
 description: Tableau to Power BI tools quote 60 to 90 percent automation. What eight vendor pages say, what they leave out, and the questions that make numbers comparable.
 author: amy-loomis
 image: /assets/img/og/tableau-converter-claims.png
-last_modified_at: 2026-12-24 08:03:59 -0500
+last_modified_at: 2026-12-24 14:05:00 -0500
 ---
 
 Open three Tableau to Power BI migration listings in three tabs and you will see three numbers. One promises "75–90% migration." One "automates 60-80% of the migration process." One "automates 80% of the conversion work." They look comparable. They are not, because none of them says what the percentage is a percentage of.
@@ -32,7 +32,7 @@ Two things stand out. The percentages measure different things: steps automated,
 
 Because the hard 20% is not spread evenly. [A Microsoft community blog guide](https://techcommunity.microsoft.com/blog/analyticsonazure/tableau-to-power-bi-migration-semantic-layer-first-approach-for-cloud-architects/4481009) rates calculations such as LOD expressions and window functions as the complex end of the work, and says Tableau to Power BI "is not a one-click effort." Microsoft's lessons-from-customers page admits that "[not every individual report could be faithfully replicated](https://learn.microsoft.com/en-us/power-bi/guidance/powerbi-migration-learn-from-customers)."
 
-If a tool converts 80% of your calculated fields and the other 20% are the ones your CFO's dashboard depends on, the project is not 80% done. It is done on the easy part. A table calculation that works on whatever is in the view has no one-line DAX twin, which is the argument in [Tableau table calculations live in the view](/insights/tableau-table-calculations-live-in-the-view/).
+If a tool converts 80% of your calculated fields and the other 20% are the ones your CFO's dashboard depends on, the project is not 80% done. It is done on the easy part. A table calculation that works on whatever is in the view has no one-line twin as a DAX measure, which is the argument in [Tableau table calculations live in the view](/insights/tableau-table-calculations-live-in-the-view/).
 
 One of the eight, Inforiver, sells visuals rather than a converter, and its own page says that "a direct, automated conversion of Tableau reports and dashboards to Power BI is generally not possible." That is the other end of the range, and it is also unquantified.
 

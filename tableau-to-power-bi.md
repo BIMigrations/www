@@ -69,12 +69,13 @@ Every part of a Tableau site has a native home in Power BI. The [Tableau calcula
 | Published data sources | Shared semantic models |
 | Embedded data sources | Tables in a semantic model |
 | Extracts (.hyper) | Import-mode tables, or warehouse tables |
-| Live connections | DirectQuery |
-| Relationships, joins and blends | Model relationships |
+| Live connections | DirectQuery where the source supports it, otherwise Import |
+| Relationships and blends | Model relationships |
+| Joins | Merged in SQL or Power Query, or remodelled as relationships |
 | Calculated fields | DAX measures and calculated columns |
 | LOD expressions | DAX measures using CALCULATE |
 | Table calculations | DAX window functions or visual calculations |
-| Parameters | Field parameters and what-if parameters |
+| Parameters | Field parameters, what-if parameters or disconnected tables |
 | Sets and groups | Groups, calculated tables or measure filters |
 | Worksheets and dashboards | Report visuals and pages |
 | Dashboard actions | Cross-filtering, drill-through and bookmarks |

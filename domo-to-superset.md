@@ -15,7 +15,7 @@ service:
 glance:
   - label: Open source
     title: No per-seat BI license
-    text: Superset is open source, so the destination does not charge by viewer. You run it yourself or use a hosted service.
+    text: Superset is open source, with no license fee per viewer. You run it yourself or use a hosted service, which may charge per user.
   - label: Parity
     title: Figures compared
     text: Each chart's figures are compared between Domo and Superset, and every difference is listed with a possible cause.
@@ -80,7 +80,7 @@ The [Domo to Power BI concept guide](/migration-guides/domo-to-power-bi/) goes d
 
 ## What to know *before you start*
 
-Superset has no semantic model, so datasets are not related to each other. A Domo card that reads several DataSets is not built, and the report says so for that card, so you can decide whether to join the data first. Time grains and top-N settings that Superset draws differently are listed, not guessed. These are the questions a good migration answers in writing, and the report does.
+Superset's semantic layer is light. It defines metrics and columns on one dataset and does not relate datasets to each other. A Domo card that reads several DataSets is not built, and the report says so for that card, so you can decide whether to join the data first. Time grains and top-N settings that Superset draws differently are listed, not guessed. These are the questions a good migration answers in writing, and the report does.
 
 ## Who this is *for*
 

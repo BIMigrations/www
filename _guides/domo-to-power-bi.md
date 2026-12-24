@@ -44,7 +44,7 @@ This guide is the detailed companion to our [Domo to Power BI migration](/domo-t
 
 ### Beast Modes and filter context
 
-Beast Modes are evaluated in the context of a single card. DAX measures are evaluated in the model's filter context, which spans related tables. A formula that looks identical can give a different answer. Every translated Beast Mode is parity-tested against the original card's results.
+Beast Modes are calculated in the query of each card that uses them, including those [saved to the DataSet](https://domo.com/docs/s/article/360043429913) and shared by many cards. DAX measures are evaluated in the model's filter context, which spans related tables. A formula that looks identical can give a different answer. Every translated Beast Mode is parity-tested against the original card's results.
 
 ### Near-duplicate calculations
 

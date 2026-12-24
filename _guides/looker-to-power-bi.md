@@ -8,15 +8,15 @@ to: Power BI
 order: 4
 faqs:
   - q: What does a Looker explore become in Power BI?
-    a: "Join logic in an explore becomes relationships within a semantic model, a view becomes a table, and a measure becomes a DAX measure. Wide explores with many optional joins may become several focused semantic models, or one model with carefully chosen relationship directions."
+    a: "Simple key joins in an explore become relationships within a semantic model, a view becomes a table, and a measure becomes a DAX measure. Wide explores with many optional joins may become several focused semantic models, or one model with carefully chosen relationship directions."
   - q: Does Power BI have symmetric aggregates like Looker?
-    a: "No. Looker automatically protects measures from double-counting when joins fan out, and Power BI doesn't. Relationships and grain have to be modeled so that measures aggregate correctly, and parity tests confirm they do."
+    a: "No. Looker protects measures from double-counting when joins fan out, as long as each view declares a unique primary key and each join declares the right relationship. Power BI has no symmetric aggregates. Relationships and grain have to be modeled so that measures aggregate correctly, and parity tests confirm they do."
   - q: What replaces a Looker persistent derived table (PDT) in Power BI?
-    a: "Power BI has no equivalent object, because the storage layer is not the BI tool's job. Each PDT becomes a table or view in the warehouse, and its trigger becomes a pipeline schedule or a dependency on the upstream load. Write the trigger down before migrating, since it is often the only record of when the business expects that number to refresh."
+    a: "The nearest thing in Power BI is a calculated table, which lives inside one model and recalculates when its source tables refresh. Each PDT is better rebuilt as a table or view in the warehouse, and its trigger becomes a pipeline schedule or a dependency on the upstream load. Write the trigger down before migrating, since it is often the only record of when the business expects that number to refresh."
   - q: How do Looker access filters map to Power BI row-level security?
     a: "A user attribute that drives row-level access maps to a row-level security role, a DAX expression that returns true or false per row, such as `[UserEmail] = USERPRINCIPALNAME()`. Microsoft documents that RLS applies only to workspace Viewers, so test with one real user per role and compare row counts on both platforms."
   - q: How do I translate a Looker measure with a filter into DAX?
-    a: "A Looker measure with `filters: [is_contractor: \"yes\"]` becomes a measure that changes the filter context with `CALCULATE`. Keep layered Looker `type: number` measures as separate DAX measures and combine them, rather than flattening them into one long expression."
+    a: "A Looker measure with `filters: [is_contractor: \"yes\"]` becomes a measure that filters with `CALCULATE` and `KEEPFILTERS`, so the report's own filters still apply. Keep layered Looker `type: number` measures as separate DAX measures and combine them, rather than flattening them into one long expression."
 last_modified_at: 2026-12-01 08:40:48 -0500
 ---
 
@@ -27,25 +27,25 @@ Looker and Power BI both put a semantic layer at the center, which makes this on
 | Looker | Power BI | Notes |
 |---|---|---|
 | Model | Semantic model | Often several models consolidate into fewer. |
-| Explore | Relationships within a semantic model | Join logic becomes relationships. |
+| Explore | Relationships within a semantic model | Single-column key joins map directly. Composite or conditional joins need reshaping. |
 | View | Table | |
 | Dimension | Column or calculated column | Compute upstream where possible. |
-| Dimension group (time) | Date table | Shared across facts. |
+| Dimension group (time) | Date table, plus time columns | Time-of-day timeframes do not fit a date table. |
 | Measure | DAX measure | |
 | Derived table (SQL or native) | SQL view or table | |
 | Persistent derived table | Scheduled warehouse table | Rebuilt by a pipeline instead of the BI tool. |
-| Parameter / templated filter | Field parameter or what-if parameter | Liquid is resolved into explicit logic. |
+| Parameter / templated filter | Slicer, or a field or what-if parameter | Liquid is resolved into explicit logic. |
 | `sql_always_where` | Filter in the model, or row-level security | |
 | Access filter / user attribute | Row-level security role | Tested role by role. |
 | LookML or user-defined dashboard | Report | |
 | Look | Report page or visual | |
-| Schedule | Subscription | |
+| Schedule | Subscription | Subscriptions send email. Webhook, S3 and SFTP deliveries need separate automation. |
 
 ## Where to take *care*
 
 ### Symmetric aggregates
 
-Looker automatically protects measures from double-counting when joins fan out. Power BI doesn't. Relationships and grain must be modeled so that measures aggregate correctly, and parity tests confirm they do. The long version, with where the protection goes in the model, is in [what symmetric aggregates did](/insights/looker-symmetric-aggregates/).
+Looker [protects measures from double-counting](https://docs.cloud.google.com/looker/docs/best-practices/understanding-symmetric-aggregates) when joins fan out, as long as each view declares a unique primary key and each join declares the right relationship. Power BI has no symmetric aggregates. Relationships and grain must be modeled so that measures aggregate correctly, and parity tests confirm they do. The long version, with where the protection goes in the model, is in [what symmetric aggregates did](/insights/looker-symmetric-aggregates/).
 
 ### Liquid templating
 
@@ -72,18 +72,18 @@ measure: contractor_count {
 }
 ```
 
-The Power BI equivalent is a measure that changes the filter context with `CALCULATE`:
+The Power BI equivalent is a measure that filters with `CALCULATE`. Wrap the condition in [`KEEPFILTERS`](https://learn.microsoft.com/en-us/dax/keepfilters-function-dax), because a plain filter argument replaces whatever the report has already filtered on that column:
 
 ```dax
 Contractor Count =
-CALCULATE ( COUNTROWS ( Staff ), Staff[Is Contractor] = TRUE () )
+CALCULATE ( COUNTROWS ( Staff ), KEEPFILTERS ( Staff[Is Contractor] = TRUE () ) )
 ```
 
 The catch is the `type: number` rule. A Looker measure that divides two filtered measures is a `number` measure built on top of them. In DAX you keep that layering by writing each piece as its own measure, then combining them. Flattening them into one long expression is how parity bugs get in.
 
 ### Persistent derived tables
 
-Looker defines a persistent derived table (PDT) as a derived table written into a scratch schema on your database, rebuilt by a trigger: `datagroup_trigger`, `sql_trigger_value`, or time-based `persist_for`. Power BI has no equivalent object, because the storage layer is not the BI tool's job. Each PDT becomes a table or view in the warehouse, and its trigger becomes a pipeline schedule or a dependency on the upstream load. Write the trigger down before migrating. It is often the only record of when the business expects that number to refresh.
+Looker defines a persistent derived table (PDT) as a derived table written into a scratch schema on your database, [kept according to a persistence strategy](https://docs.cloud.google.com/looker/docs/derived-tables). `datagroup_trigger`, `sql_trigger_value` and `interval_trigger` rebuild it on a trigger. A `persist_for` table expires instead, and is rebuilt the next time someone queries it. The nearest thing in Power BI is a [calculated table](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-calculated-tables), which lives inside one model and recalculates when its source tables refresh. Each PDT is better rebuilt as a table or view in the warehouse, and its trigger becomes a pipeline schedule or a dependency on the upstream load. Write the trigger down before migrating. It is often the only record of when the business expects that number to refresh.
 
 ### Access filters and who sees what
 

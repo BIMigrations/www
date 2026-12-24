@@ -48,7 +48,7 @@ Tableau estates spread fast: a workbook per question, an extract per workbook, a
 | Prep flow | SQL, Airflow and Python | Warehouse pipeline or Power Query |
 | Calculated field / LOD | Metric definition (YAML) | DAX measure |
 | Table calculation | Metric definition (YAML) | DAX window function or visual calculation |
-| Parameter | Parameter definition | Field or what-if parameter |
+| Parameter | Parameter definition | Field parameter, what-if parameter or disconnected table |
 | Worksheet and dashboard | Dashboard definition (JSON) | Report visuals and pages |
 | User filter | Access policy (YAML) | Row-level security role |
 

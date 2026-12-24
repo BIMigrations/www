@@ -48,14 +48,14 @@ Both **Qlik Sense** apps and **QlikView** documents are supported.
 | Master measure / set analysis | Metric definition (YAML) | DAX measure |
 | Variable | Parameter or metric definition | Measure or parameter |
 | Sheet and objects | Dashboard definition (JSON) | Report page and visuals |
-| Section Access | Access policy (YAML) | Row-level security role |
+| Section Access | Access policy (YAML) | Row-level security role (object-level security for `OMIT` fields) |
 
 ## Where the *care* goes
 
 - **Associative behavior.** Qlik's green, white and gray selection states have no direct equivalent elsewhere. We model the questions people actually ask with them.
 - **Synthetic keys and link tables.** These are reshaped into a star schema with clear grain.
 - **QVDs.** A QVD is Qlik's shared data layer, and Power BI has no single file that replaces it. [Decide who owns that layer first](/insights/power-bi-has-no-qvd/).
-- **Complex set analysis.** Modifiers such as `P()`, `E()` and nested sets are translated into explicit filter logic and parity-tested. [What `{1}` ignores, and what it does not](/insights/qlik-set-analysis-identifier/).
+- **Complex set analysis.** Element functions such as `P()` and `E()`, and nested sets, are translated into explicit filter logic and parity-tested. [What `{1}` ignores, and what it does not](/insights/qlik-set-analysis-identifier/).
 - **Alternate states.** Comparison analyses are rebuilt with the target's own patterns.
 
 {% include cards.html items=page.related %}

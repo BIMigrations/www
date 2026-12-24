@@ -74,7 +74,7 @@ Every part of a Domo instance has a native home in Power BI. The [concept mappin
 | Cards | Native report visuals |
 | Pages and dashboards | Report pages |
 | Drill paths | Hierarchies and drill-through |
-| Variables | Parameters and field parameters |
+| Variables | Numeric range parameters, field parameters or disconnected tables |
 | PDP policies | Row-level security roles |
 | Alerts | Data alerts and subscriptions |
 
@@ -86,7 +86,7 @@ Every part of a Domo instance has a native home in Power BI. The [concept mappin
 
 ### Beast Modes to DAX
 
-A Beast Mode is evaluated inside a single card. A DAX measure is evaluated in the semantic model's filter context, across related tables. The same formula can give a different answer, which is why every translated Beast Mode is parity-tested, not just converted. Evaluating vendors? Here is [how to test an automated Domo migration](/insights/test-an-automated-domo-migration/) before you buy one.
+A Beast Mode is calculated in the query of each card that uses it, including one [saved to the DataSet](https://domo.com/docs/s/article/360043429913) and shared by many cards. A DAX measure is evaluated in the semantic model's filter context, across related tables. The same formula can give a different answer, which is why every translated Beast Mode is parity-tested, not just converted. Evaluating vendors? Here is [how to test an automated Domo migration](/insights/test-an-automated-domo-migration/) before you buy one.
 
 ### Duplicated calculations
 
@@ -120,6 +120,6 @@ Teams usually move to consolidate onto the Microsoft data platform they already 
 - [Domo gives you 30 days to export, if you ask first](/insights/domo-export-window-ask-first/): the agreement's two dates and what a CSV cannot hold
 - [Domo was your data warehouse. Name the new one first.](/insights/domo-was-your-warehouse/): decide where the data and transforms live before you move a card
 - [Who skips your Domo row policies?](/insights/who-skips-pdp/): map the people who see every row before you write a role
-- [Domo alerts are shared. Power BI dashboard alerts are private.](/insights/domo-alerts-are-shared/): inventory them before you migrate, because Power BI alerts are private
+- [Domo alerts are shared. Power BI dashboard alerts are private.](/insights/domo-alerts-are-shared/): inventory them before you migrate, because Power BI dashboard alerts are private
 - [Domo runs when the data arrives. Power BI runs on a clock.](/insights/domo-triggers-vs-power-bi-clock/): decide freshness per dashboard
 - [Magic ETL never told you which duplicate it kept](/insights/magic-etl-dedupe-tiebreaker/): the tiebreaker a SQL rebuild has to state

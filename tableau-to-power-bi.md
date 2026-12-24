@@ -51,7 +51,7 @@ faqs:
     a: User filters, and calculations that use USERNAME() or ISMEMBEROF(), are read into access policies and rebuilt as Power BI row-level security roles. Each role is tested on both platforms.
   - q: Do we have to rebuild dashboards by hand?
     a: No. Dashboards, worksheets and actions are described as dashboard definitions and generated as native Power BI report pages, visuals, cross-filtering and drill-through.
-last_modified_at: 2026-12-23 04:24:17 -0500
+last_modified_at: 2026-12-24 09:09:24 -0500
 ---
 
 Most Tableau to Power BI migrations are hand rebuilds. Someone opens each workbook, reverse-engineers the calculated fields and LOD expressions, and builds them again in DAX. We replace that with automation: **your Tableau estate is read, translated once into open specifications, and regenerated natively in Power BI** by our automated migration tool.

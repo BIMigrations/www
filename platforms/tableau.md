@@ -20,7 +20,7 @@ related:
     title: Estate assessment
     text: Inventory every workbook and data source, and see which ones are still viewed.
     url: /services/estate-assessment/
-last_modified_at: 2026-12-08 16:02:03 -0500
+last_modified_at: 2026-12-24 09:09:24 -0500
 ---
 
 Moving to Power BI? See our dedicated page on **[Tableau to Power BI migration](/tableau-to-power-bi/)**.

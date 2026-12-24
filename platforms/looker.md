@@ -19,7 +19,7 @@ related:
     title: Rationalization
     text: Retire unused Looks and dashboards before they're migrated.
     url: /services/rationalization/
-last_modified_at: 2026-11-04 16:02:41 -0500
+last_modified_at: 2026-12-24 09:09:24 -0500
 ---
 
 LookML is code, which makes Looker estates easier to read than most. The hard part is everything around the code: which explores are actually used, what the Liquid templating does at query time, and how access filters combine with user attributes.

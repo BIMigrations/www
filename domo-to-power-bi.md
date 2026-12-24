@@ -52,7 +52,7 @@ faqs:
     a: Not to start. The free estate scan works from a read-only metadata export, with a mutual NDA as standard. Scoped, read-only access is only needed later in the migration, and it's agreed in writing.
   - q: Will our dashboards look the same in Power BI?
     a: They'll show the same metrics, filters and drill paths, rebuilt with native Power BI visuals rather than pixel-copied. Most teams take the chance to tidy layouts, and we recommend retiring unused cards first.
-last_modified_at: 2026-12-23 04:24:17 -0500
+last_modified_at: 2026-12-24 09:09:24 -0500
 ---
 
 Moving from Domo to Power BI usually means an analyst opening every card, working out what each Beast Mode is meant to calculate, and building it again in DAX. It's slow, it's expensive, and the knowledge gained ends up locked inside Power BI. We do it differently: **the Domo estate is read, translated once into open specifications, and regenerated natively in Power BI** by our automated migration tool.

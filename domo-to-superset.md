@@ -51,7 +51,7 @@ faqs:
     a: PDP policies are applied in Superset as roles and row-level security rules, in a separate step reported on its own. Roles are created empty and an administrator adds the members, so access is a deliberate decision. The effect of the rules is not yet compared with Domo's, so test each role before cutover.
   - q: Do you need access to our Domo instance?
     a: Not to start. The free estate scan works from a read-only metadata export, with a mutual NDA as standard. Scoped, read-only access is only needed later, and it is agreed in writing.
-last_modified_at: 2026-12-07 08:01:57 -0500
+last_modified_at: 2026-12-24 09:09:24 -0500
 ---
 
 Superset is where a lot of teams land when they want out of per-seat BI pricing and are happy to run a modern, open tool. The hard part is never Superset. It is the years of cards and calculations in Domo. We do that part by machine: **the Domo estate is read, translated once into open specifications, and written out as Superset datasets, charts and dashboards**, then compared against Domo.

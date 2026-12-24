@@ -17,7 +17,7 @@ faqs:
     a: "`USERNAME()` maps to `USERPRINCIPALNAME()` inside a row-level security filter. `ISMEMBEROF()` maps to role membership, usually through a security group. Test each role separately before cutover."
   - q: How should I test a migrated Tableau calculation?
     a: "Parity-test every measure at the slices each dashboard actually uses, with the same filters applied, not only at the grand total."
-last_modified_at: 2026-12-08 16:02:03 -0500
+last_modified_at: 2026-12-24 09:09:24 -0500
 ---
 
 This guide covers the part of a [Tableau to Power BI migration](/tableau-to-power-bi/) that takes the most time when it's done by hand: turning Tableau calculations into DAX. The two languages look similar, but they evaluate differently. Tableau calculates in the context of the marks in a view, while DAX calculates in the filter context of a semantic model.

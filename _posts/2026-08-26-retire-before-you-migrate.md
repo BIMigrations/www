@@ -20,6 +20,8 @@ Rationalization goes wrong when it's based on opinion. Everyone thinks their das
 
 A read-only scan of platform metadata and usage answers most of these questions without anyone opening a dashboard.
 
+Check what your inventory tool does to the usage numbers before you trust them. Domo's help page for its [Governance Datasets connector](https://domo.com/docs/s/article/360056318074) warns that using it makes the owner of the access token show in the Activity Logs as having visited every card and dashboard every day. If you collect your inventory that way, take that account out of the counts before you call anything dormant.
+
 ## Four kinds of *clutter*
 
 1. **Dormant content**: not opened in a long time.
@@ -54,3 +56,5 @@ And once you know what is staying, [pick a rule for the changes people keep maki
 And if you want the whole sequence in one place, [here is the order the decisions go in](/insights/bi-migration-approach-in-order/).
 
 If you came from Domo, the question under all of this is where the data and the transformations will live. I wrote that one up in [Domo was your data warehouse. Name the new one first.](/insights/domo-was-your-warehouse/)
+
+*Updated 2026-12-24: added Domo's warning about how its Governance Datasets connector shows up in usage logs.*

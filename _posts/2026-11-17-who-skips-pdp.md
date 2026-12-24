@@ -4,7 +4,7 @@ heading: "Before you migrate PDP, list who <em>skips</em> it."
 description: "Domo owners, admins and All Rows see every row. Power BI row-level security skips workspace Admins, Members and Contributors. Map who skips first."
 author: amy-loomis
 image: /assets/img/og/who-skips-pdp.png
-last_modified_at: 2026-12-23 19:18:28 -0500
+last_modified_at: 2026-12-24 13:10:15 -0500
 ---
 
 Everyone who migrates row-level security starts with the filters. West sales sees West. The region manager sees two regions. Fine. Those are the easy rules, because somebody wrote them down on purpose.

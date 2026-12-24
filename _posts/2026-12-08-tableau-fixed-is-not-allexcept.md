@@ -5,7 +5,7 @@ description: "FIXED ignores most filters in a Tableau view. The usual DAX transl
 author: amy-loomis
 image: /assets/img/og/tableau-fixed-is-not-allexcept.png
 date: 2026-12-08 07:30:00 -0500
-last_modified_at: 2026-12-23 19:18:28 -0500
+last_modified_at: 2026-12-24 13:10:15 -0500
 ---
 
 Ask anyone who has moved a Tableau workbook to Power BI how they translated a FIXED level of detail expression and you will hear the same answer. CALCULATE with ALLEXCEPT. It is a good answer. It is also right often enough that people stop checking it.

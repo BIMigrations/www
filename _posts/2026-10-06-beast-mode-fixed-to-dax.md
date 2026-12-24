@@ -4,7 +4,7 @@ heading: "Beast Mode FIXED to DAX, <em>honestly.</em>"
 description: "Domo FIXED functions look like they map straight onto DAX CALCULATE. Here is where the translation changes the number, and how to catch it before cutover."
 author: amy-loomis
 image: /assets/img/og/beast-mode-fixed-to-dax.png
-last_modified_at: 2026-12-23 19:18:28 -0500
+last_modified_at: 2026-12-24 13:10:15 -0500
 ---
 
 A Domo Beast Mode that uses FIXED is the one most likely to look right after migration and be wrong. It returns a number. The number is plausible. It just answers a slightly different question than the old card did.

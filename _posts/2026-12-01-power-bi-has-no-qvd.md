@@ -5,7 +5,7 @@ description: "A QVD is a Qlik-only file that works as a shared data layer. Power
 author: amy-loomis
 image: /assets/img/og/power-bi-has-no-qvd.png
 date: 2026-12-01 07:10:00 -0500
-last_modified_at: 2026-12-23 19:18:28 -0500
+last_modified_at: 2026-12-24 13:10:15 -0500
 ---
 
 A Qlik migration inventory naturally counts apps and sheets, which is [the wrong way to estimate](/insights/dashboard-count-is-the-wrong-estimate/) a move anyway. The QVD files are easy to leave off the list, and the QVD files are where the shared work lives.

@@ -4,7 +4,7 @@ heading: "A Tableau table calculation has no <em>address</em> of its own."
 description: "A Tableau table calculation takes its meaning from the sheet it sits on. Moving it to DAX means choosing the partition and order the view gave you free."
 author: amy-loomis
 image: /assets/img/og/tableau-table-calcs-live-in-the-view.png
-last_modified_at: 2026-12-23 19:18:28 -0500
+last_modified_at: 2026-12-24 13:10:15 -0500
 ---
 
 Open a Tableau workbook and find a running total. Now ask where the definition of "running" is stored. It isn't in the calculation. The calculation says something like `RUNNING_SUM(SUM([Sales]))` and stops there. Running across what? Restarting when? That answer lives in the sheet: in which fields sit on the rows and columns, and in a dialog most people clicked through once and forgot.

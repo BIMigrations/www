@@ -41,7 +41,7 @@ Before anything moves, list every Domo alert and record seven things:
 2. **The owner.** Whoever created it. They may have left.
 3. **Who is notified.** Users, groups, Buzz conversations. To share an alert with a group on a PDP-protected DataSet, Domo requires a PDP policy set for that group, so [the security setup](/insights/who-skips-pdp/) is part of the alert.
 4. **The attached action.** Webhook, task, workflow, scheduled report, or none.
-5. **The frequency**, and whether "keep sending notifications while in a triggered state" is ticked. Power BI's dashboard alerts check at a one hour or 24-hour threshold and do not repeat for an unchanged value, so a Domo alert that kept repeating may behave differently after the move. Alerts also only fire on refreshed data, and [what triggers a refresh changes](/insights/domo-triggers-vs-power-bi-clock/) when you leave Domo.
+5. **The frequency**, and whether "keep sending notifications while in a triggered state" is ticked. Power BI checks dashboard alerts when data refreshes, notifies at most once an hour or once a day as you choose, and does not repeat for an unchanged value, so a Domo alert that kept repeating may behave differently after the move. Alerts also only fire on refreshed data, and [what triggers a refresh changes](/insights/domo-triggers-vs-power-bi-clock/) when you leave Domo.
 6. **Filtered or unfiltered.** Domo lets the author choose whether the alert honors the card's filters. Write down which they chose.
 7. **Whether anyone would notice if it stopped.** Ask the people on the recipient list. This is the one question nobody can answer from an export.
 

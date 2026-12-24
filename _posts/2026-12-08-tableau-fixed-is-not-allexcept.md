@@ -27,13 +27,13 @@ Tableau's rule is a list: context filters, data source filters, extract filters 
 
 DAX has no view and no filter types. Everything is a filter on a column, whether it came from a slicer, a visual, a row, or the report page. ALLEXCEPT clears the filters on the table you name, and that table is bigger than it looks. Microsoft's relationships page describes how a table is [expanded](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand) to take in the tables it looks up to through ordinary relationships. ALLEXCEPT clears all of that, then keeps the columns you listed.
 
-So take a model where `Sales` relates many-to-one to a `Product` table and the report has a slicer on `Product[Category]`. In the Tableau workbook that was a regular dimension filter, so FIXED ignored it. In Power BI, `ALLEXCEPT ( Sales, Sales[Region] )` clears it too, because `Product` is part of the expanded `Sales` table. So far the two agree.
+So take a model where `Sales` relates many-to-one to a `Product` table and the report has a slicer on `Product[Category]`. In the Tableau workbook that was a regular dimension filter, so FIXED ignored it. In Power BI, `ALLEXCEPT ( Sales, Sales[Region] )` clears it too, because `Product` is part of the expanded `Sales` table. So far the two agree, as long as Region is on the visual or filtered. Group the visual by State alone and they split. FIXED still computes by region. ALLEXCEPT finds no Region filter to keep, so it returns every region's sales. `CALCULATE ( SUM ( Sales[Amount] ), REMOVEFILTERS ( Sales ), VALUES ( Sales[Region] ) )` handles that case, and it needs the same testing as the rest.
 
 Now make that Category filter a context filter in Tableau. FIXED honors it. ALLEXCEPT still throws it away. The Tableau number moved because someone promoted a filter, and nothing in your measure knows that happened.
 
 ## Two places the numbers drift
 
-**A filter Tableau treated as context.** FIXED honors it, so the measure has to keep it. You can add the column to the list you keep, `ALLEXCEPT ( Sales, Sales[Region], 'Product'[Category] )`, or you can drop ALLEXCEPT and name only what you want gone with REMOVEFILTERS. Microsoft's CALCULATE page says to use REMOVEFILTERS for removing filters if your tool supports it. Before you translate anything, list which filters in the workbook are context filters. Each one needs its own decision in DAX.
+**A filter Tableau treated as context.** FIXED honors it, so the measure has to keep it. You can add the column to the list you keep, `ALLEXCEPT ( Sales, Sales[Region], 'Product'[Category] )`, or you can drop ALLEXCEPT and name only what you want gone with REMOVEFILTERS. Adding the column only matches while Category is not also on the visual, because ALLEXCEPT keeps a row header's filter as readily as a slicer's. Microsoft's CALCULATE page says to use REMOVEFILTERS for removing filters if your tool supports it. Before you translate anything, list which filters in the workbook are context filters. Each one needs its own decision in DAX.
 
 **A filter that arrives across a limited relationship.** Many-to-many relationships, and relationships that cross source groups in a composite model, are limited, and Microsoft says table expansion never happens for them. A filter that reaches `Sales` that way survives `ALLEXCEPT ( Sales, ... )`. In Tableau, FIXED would have ignored it if it was a regular dimension filter. Name that table in REMOVEFILTERS.
 
@@ -55,3 +55,5 @@ If your workbooks are headed for Power BI, the [Tableau calculations to DAX guid
 The translation is one line. The decision about which filters count is the work.
 
 *Updated 2026-12-23: an earlier version said ALLEXCEPT on Sales leaves a filter on a related Product table in place. It clears it when the relationship is an ordinary many-to-one. The drift to watch first is Tableau's context filters.*
+
+*Updated 2026-12-24: added the case where the visual is not grouped or filtered by Region, and the limit of adding a column to ALLEXCEPT.*

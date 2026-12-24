@@ -12,13 +12,13 @@ Ask a Domo customer where their data warehouse is and you may get a pause. Often
 
 [Domo's own ETL page says so](https://www.domo.com/data-integration/etl) in a customer's words. It quotes a CTO saying they "didn't have to go find a visualization tool, an ETL tool, a cloud data warehouse, and spend all that money and effort integrating it all together." The quote is marketing, and it is also accurate about how the product feels to use: three jobs, one login.
 
-My position: that bundling is the thing you are really migrating away from, and it is the part most migration plans do not mention. Power BI is built for the last job. The first two need a home, and you have to name it.
+My position: that bundling is the thing you are really migrating away from, and it is the part most migration plans do not mention. Power BI is built for the last job. It has [dataflows](https://learn.microsoft.com/en-us/power-bi/transform-model/dataflows/dataflows-introduction-self-service) that can take on some of the first two, but where the data and the transforms live is now a choice, and you have to name it.
 
 ## The question Domo let you skip
 
 In Domo, nobody had to decide where transformed data would live or which engine would run the transformation. Those decisions were made by buying the product. In a Power BI estate, they are open.
 
-A Power BI semantic model has to get its data from somewhere. Inside the model, the transformation tool is Power Query. Microsoft is blunt about where that stops working. [In its star schema guidance](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema), a box marked Important says you must use Power Query to prepare the source data, "which might be challenging when you have large data volumes or you need to implement advanced concepts like slowly changing dimensions." Then the recommendation for when you hit those challenges: "first develop a data warehouse and Extract, Transform, and Load (ETL) processes to periodically load the data warehouse. Your semantic model can then connect to the data warehouse."
+A Power BI semantic model has to get its data from somewhere. Inside the model, the transformation tool is Power Query. Microsoft is plain about where that gets hard. [In its star schema guidance](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema), a box marked Important says you must use Power Query to prepare the source data, "which might be challenging when you have large data volumes or you need to implement advanced concepts like slowly changing dimensions." Then the recommendation for when you hit those challenges: "first develop a data warehouse and Extract, Transform, and Load (ETL) processes to periodically load the data warehouse. Your semantic model can then connect to the data warehouse."
 
 Read that as a migration planner. Microsoft is telling you that once volumes or history get serious, a Power BI estate should sit on top of a warehouse. If you came from Domo, you may not have one.
 
@@ -54,3 +54,5 @@ The fourth question needs an inventory. The [estate assessment](/services/estate
 Domo hid the warehouse by making it part of the furniture. Migration is the day you have to carry it out of the room and decide where it goes.
 
 *Updated 2026-12-23: narrowed two statements. Microsoft's warehouse recommendation is for large volumes and advanced needs, not every model.*
+
+*Updated 2026-12-24: added that Power BI has dataflows of its own.*

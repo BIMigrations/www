@@ -16,7 +16,7 @@ So a QVD layer does three jobs at once. It is the staging area, it is the memory
 
 ## Power BI will not hand you that layer
 
-The same page says the quiet part: "QVD is a native Qlik format and can only be written to and read by Qlik Sense or QlikView." There is nothing to point Power BI at. You cannot copy the layer across. You have to build one, and Power BI offers several candidates, none of which is the obvious one.
+The same page says the quiet part: "QVD is a native Qlik format and can only be written to and read by Qlik Sense or QlikView." I would not plan on pointing Power BI at those files. Third-party libraries can read the format, but a new platform should not hang off a file only Qlik writes. You have to build a layer of your own, and Power BI offers several candidates, none of which is the obvious one.
 
 A dataflow is the closest in spirit. Microsoft describes dataflows as reusable transformation logic that many semantic models and reports can share, and says they can persist data in your own Azure Data Lake Storage Gen2. But the page also tells you that Dataflow Gen1 is now "in a legacy state" and gets no new feature investment, that Gen2 is the recommended path for Premium customers with Fabric access, and that Pro and Premium Per User customers can keep using Gen1. Which one you get depends on a license decision somebody else is making.
 
@@ -28,7 +28,7 @@ Or the layer disappears into each semantic model, as Power Query steps copied ap
 
 The QVD layer usually carries a second job in the script: remembering what it already loaded. Qlik's page names the pattern, loading only new records from a growing database. Whoever wrote that script decided how new records are found, how updated ones are handled, and what happens to rows that were deleted at the source.
 
-Power BI's incremental refresh is a different mechanism with different assumptions. Microsoft's documentation says you create [two reserved date/time parameters](https://learn.microsoft.com/en-us/power-bi/connect-data/incremental-refresh-overview), `RangeStart` and `RangeEnd`, filter a date column with them, and set a policy per table. The source has to support filtering by date. The filter has to fold back to the source, or the engine may retrieve every row and filter locally, which Microsoft warns can make refresh slow enough to run out of resources. On Pro, a refresh is limited to two hours. On Premium it is five.
+Power BI's incremental refresh is a different mechanism with different assumptions. Microsoft's documentation says you create [two reserved date/time parameters](https://learn.microsoft.com/en-us/power-bi/connect-data/incremental-refresh-overview), `RangeStart` and `RangeEnd`, filter a date column with them, and set a policy per table. The source has to support filtering by date. The filter has to fold back to the source, or the engine may retrieve every row and filter locally, which Microsoft warns can make refresh slow enough to run out of resources. On Pro, a refresh is limited to two hours. On Premium it is five, unless the refresh runs through the XMLA endpoint, which has no time limit.
 
 None of that is a reason to avoid it. It is a reason to read the old script before you assume the new policy does the same thing. Ask what the Qlik load keyed on. If the answer is "a modified date the source maintains", the mapping is straightforward. If the answer is "a script that compares keys and handles deletes", it is not a policy setting, and somebody has to decide where that logic goes.
 

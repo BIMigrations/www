@@ -9,7 +9,7 @@ last_modified_at: 2026-12-23 19:18:28 -0500
 
 Most Domo estates of any age have a dataflow that says "keep the latest record per customer." The usual build is three tiles: rank by date, filter to rank 1, move on. It runs every night, and the numbers look right, so nobody opens it.
 
-Here is the question to ask of it. If two rows for the same customer carry the same date, which one survives? Domo's documentation for these tiles does not say. In SQL, the answer has to be written down or the query will not run. That gap is where a clean migration quietly goes wrong.
+Here is the question to ask of it. If two rows for the same customer carry the same date, which one survives? Domo's documentation for these tiles does not say. A SQL rebuild has to pick an ordering, and it will run happily with ties in it, so the answer has to be written down on purpose. That gap is where a clean migration quietly goes wrong.
 
 ## Three ways Magic ETL keeps one row
 

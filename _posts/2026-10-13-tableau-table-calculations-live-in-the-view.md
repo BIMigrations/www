@@ -41,7 +41,7 @@ SUMX (
 )
 ```
 
-That is adapted from Microsoft's example, and it does exactly one thing: monthly, restarting each fiscal year. If a Tableau sheet used the same calculated field with a different layout, you need a second measure, or a decision that the second sheet was wrong.
+That is adapted from Microsoft's example, and it does exactly one thing: monthly, restarting each fiscal year. It assumes the visual uses Fiscal Year and Month Number Of Year. If the axis is a month name sorted by that number, [add the name column to `ALLSELECTED` too](https://www.sqlbi.com/articles/side-effects-in-dax-of-the-sort-by-column-setting/), or each month will show only its own sales. If a Tableau sheet used the same calculated field with a different layout, you need a second measure, or a decision that the second sheet was wrong.
 
 There is a middle route. Visual calculations in Power BI work on the shape of the visual, and `WINDOW` accepts an axis and a `reset` argument there. That feels closest to how Tableau behaves. It also brings back the same trap: the answer depends on the visual again. Fine when you want that. A problem when you wanted a number a second report can reuse.
 
@@ -49,7 +49,7 @@ There is a middle route. Visual calculations in Power BI work on the shape of th
 
 **One field, many meanings.** Count how many sheets use each table calculation and how each one is configured. A field that is set up three different ways is three measures, and the translation work is mostly in deciding which of the three people actually meant.
 
-**Order.** `WINDOW` sorts each partition by `ORDERBY`. If you leave it out, `WINDOW` orders by every column in the relation that is not already in `PARTITIONBY`. If your `ORDERBY` cannot tell rows apart, it appends columns on its own or returns an error. Tableau sorted by whatever was on the axis. Say what the order is, in the measure.
+**Order.** `WINDOW` sorts each partition by `ORDERBY`. If you leave it out, `WINDOW` orders by every column in the relation that is not already in `PARTITIONBY`. If your `ORDERBY` cannot tell rows apart, it appends columns on its own or returns an error. Tableau took its order from how the calculation was addressed on that sheet. Say what the order is, in the measure.
 
 **Gaps.** Microsoft's three-day average example is blunt about it: the window is three days on which the product had sales, not three consecutive calendar days. A Tableau moving average over a view with missing dates may or may not have behaved the same way. Test it on a product with a sales gap.
 
@@ -62,3 +62,5 @@ The temptation is to test the calculation once and call it done. The calculation
 Its sibling problem is the `FIXED` expression, which reads like "ignore the view" and does not translate to `ALLEXCEPT` as cleanly as it looks: [Tableau's FIXED is not ALLEXCEPT](/insights/tableau-fixed-is-not-allexcept/). If you're planning a move, the [Tableau calculations to DAX guide](/migration-guides/tableau-to-power-bi/) maps the functions, and our [Tableau to Power BI migration](/tableau-to-power-bi/) page describes how we handle it. If you are comparing converters first, [what the automation percentages actually measure](/insights/tableau-converter-claims-compared/) is the place to start. Either way, begin the inventory with the sheets. The formulas will look innocent. The layouts will tell you what they meant.
 
 *Updated 2026-12-23: corrected what WINDOW does when ORDERBY is left out, and added ORDERBY to the example.*
+
+*Updated 2026-12-24: added what a month name axis does to the running total.*

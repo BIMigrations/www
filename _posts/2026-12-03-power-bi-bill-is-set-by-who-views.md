@@ -1,7 +1,7 @@
 ---
 title: "The Power BI bill is set by who views, not who builds"
 heading: "Count the <em>viewers</em> before you count the savings."
-description: "Below a Fabric F64 capacity every Power BI viewer needs a paid license. At F64 or above, free viewers can read reports. That changes a migration business case."
+description: "Below a Fabric F64 capacity your own Power BI viewers need a paid license. At F64 or above, free viewers can read reports. That changes a migration business case."
 author: amy-loomis
 image: /assets/img/og/power-bi-bill-is-set-by-who-views.png
 date: 2026-12-03 06:30:00 -0500
@@ -12,7 +12,7 @@ Every business case for leaving a BI platform has a column labeled "Power BI" wi
 
 It is weak because Power BI is not priced like one thing. There are per-person licenses and there are capacities, and [Microsoft's own licensing page](https://learn.microsoft.com/en-us/fabric/enterprise/licenses) draws the line between them in one sentence. I am quoting it because the whole post depends on it: "On F SKUs smaller than F64, each user viewing Power BI content must have Pro, PPU, or an individual trial. On F64 or larger, users with only a Free license and a viewer role can view Power BI content."
 
-Read that twice. Below a certain size of capacity, everyone who looks at a report needs a paid license. At or above it, the people who only look can have a free one.
+Read that twice. Below a certain size of capacity, everyone inside your organization who looks at a report needs a paid license, or a trial. At or above it, the people who only look can have a free one.
 
 ## Two kinds of people, priced differently
 
@@ -56,3 +56,5 @@ The same discipline applies on the other side of the comparison. I wrote [earlie
 If you want the first inputs without assembling them by hand, the [estate assessment](/services/estate-assessment/) starts with a free scan that works from a read-only metadata export: what you have, and how much of it anyone still opens. The viewer count is yours to bring, and it is the number I would ask for first.
 
 *Updated 2026-12-23: added that email subscription recipients generally need a paid license too.*
+
+*Updated 2026-12-24: the license requirement below F64 is about people inside your organization. External viewers of an app-owns-data embed need none.*

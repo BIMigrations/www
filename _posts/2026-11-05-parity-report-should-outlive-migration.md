@@ -51,7 +51,7 @@ Two rules keep it honest. Freeze closed periods only, because open ones are supp
 
 ## While both platforms are still *alive*
 
-One more place the warehouse helps, and it is before cutover. [The dbt-audit-helper package exists for exactly this comparison](https://github.com/dbt-labs/dbt-audit-helper): its documentation frames it for checking that a refactored model matches the original, including when moving off a legacy system, and its classify macros report added, removed, identical and modified rows rather than a bare pass or fail. Use it while the old tool is still running to find the rows that differ. Then freeze the result you agreed on.
+One more place the warehouse helps, and it is before cutover. [The dbt-audit-helper package exists for exactly this comparison](https://github.com/dbt-labs/dbt-audit-helper): its documentation frames it for checking that a refactored model matches the original, including when moving off a legacy system, and its classify macros report added, removed, identical and modified rows rather than a bare pass or fail. It compares what is in your warehouse, so load the old tool's figures there while it is still running, then use the package to find the rows that differ. Then freeze the result you agreed on.
 
 ## Where this sits in a *migration*
 

@@ -26,7 +26,7 @@ Neither is wrong. [Where metric definitions live](/insights/metric-definitions-l
 
 This is the part I would test first. Domo's row-level restrictions have to be rebuilt as Power BI row-level security, and Microsoft's capability table shows the storage mode changes what that means.
 
-For Import tables, SQL-side row-level security in the source has to be duplicated in the semantic model: the docs say you "must duplicate permissions with semantic model RLS." For Direct Lake on OneLake, the docs say the opposite problem exists. When the SQL analytics endpoint enforces row-level security, queries "will succeed, and SQL based RLS is not applied," because Direct Lake on OneLake reads the files, and file access does not observe SQL-based rules. Microsoft recommends semantic model RLS with a fixed identity connection for these models. Rules written in OneLake security are different: Direct Lake on OneLake does enforce those.
+For Import tables, SQL-side row-level security in the source has to be duplicated in the semantic model: the docs say you "must duplicate permissions with semantic model RLS." For Direct Lake on OneLake, the docs say the opposite problem exists. When the SQL analytics endpoint enforces row-level security, queries "will succeed, and SQL based RLS is not applied," because Direct Lake on OneLake reads the files, and file access does not observe SQL-based rules. Microsoft points to [semantic model RLS with a fixed identity](https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-security-integration) when report users have no access to the lakehouse or warehouse. Direct Lake on OneLake does enforce rules written in OneLake security, but for whichever identity the connection uses, so behind a fixed identity every viewer is filtered as that one account. If OneLake rules have to follow the viewer, keep single sign-on, and check that you don't need dynamic rules, which OneLake security does not support.
 
 Read that as a migration risk. A team that assumes "the warehouse already restricts rows" can move to Direct Lake on OneLake and find the restriction is not there, with every query succeeding and nothing erroring. The numbers look right. They are just visible to the wrong people.
 
@@ -58,3 +58,5 @@ The reason an [estate assessment](/services/estate-assessment/) inventories tran
 One more input to this choice: if you are leaving Domo, [name the warehouse before you plan the waves](/insights/domo-was-your-warehouse/).
 
 *Updated 2026-12-23: added that OneLake security rules are enforced in Direct Lake on OneLake, and that Direct Lake on SQL models cannot mix storage modes.*
+
+*Updated 2026-12-24: spelled out that OneLake rules apply to whichever identity the connection uses.*

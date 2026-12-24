@@ -27,7 +27,7 @@ Three places, none of them exotic.
 
 **`{1}` under an axis.** Qlik drops the selections and keeps the axis. `ALL(Sales)` drops both. It clears Sales and every table Sales looks up to through ordinary relationships, so moving Region into its own dimension table does not save you. The safe version names what to clear: `REMOVEFILTERS` on the columns the slicers use, or `ALLEXCEPT` with the columns the visual groups by. `ALLEXCEPT` names what to keep, so a slicer on one of those columns still applies. Both need someone to decide which columns those are.
 
-**A plain modifier under an axis.** `{$<Year={2021}>}` replaces the Year selection. The direct DAX translation, `CALCULATE(SUM(Sales[Amount]), 'Date'[Year] = 2021)`, replaces the Year filter too, and Microsoft's documentation says that when the column is already in the filter context, the existing filters "[are overwritten by the new filters](https://learn.microsoft.com/en-us/dax/calculate-function-dax)." Put Year on the axis and every row shows 2021. If the Qlik chart behaves the other way for your measure, the one that respects the axis, the DAX that matches it is `KEEPFILTERS('Date'[Year] = 2021)`. I have only Qlik's sentence about `{1}` to go on, so run this case against your own app and compare before you pick.
+**A plain modifier under an axis.** `{$<Year={2021}>}` replaces the Year selection. The direct DAX translation, `CALCULATE(SUM(Sales[Amount]), 'Date'[Year] = 2021)`, replaces the Year filter too, and Microsoft's documentation says that when the column is already in the filter context, the existing filters "[are overwritten by the new filters](https://learn.microsoft.com/en-us/dax/calculate-function-dax)." Put Year on the axis and every row shows 2021. If the Qlik chart behaves the other way for your measure, the one that respects the axis, the DAX that matches it is `KEEPFILTERS('Date'[Year] = 2021)`. That also keeps a Year slicer, which the Qlik set would override, so put Year on the axis and select a different year when you test. I have only Qlik's sentence about `{1}` to go on, so run this case against your own app and compare before you pick.
 
 **`ALLSELECTED` as a stand-in.** It is the function people reach for, because the name sounds like selections. Microsoft's definition is close to the reverse of `{1}`: it ignores filters applied inside the query (the rows and columns of the visual) and keeps filters that come from outside it, such as slicers. Qlik's `{1}` drops the selections and keeps the axis. `ALLSELECTED` drops the axis and keeps the slicers. It has a proper use, visual totals and percent of visible total. It is not the translation of `{1}`.
 
@@ -35,7 +35,7 @@ One more category has no clean target. Set operators can build sets like `{1-$}`
 
 ## How do you test it?
 
-Not on a clean app. This is the part I would underline. With nothing selected, `{1}` and `{$}` return the same records, so an unfiltered comparison between the Qlik chart and the Power BI visual passes even when the translation is wrong. The difference only exists once someone picks a value.
+Not on a clean app. This is the part I would underline. With nothing selected, `{1}` and `{$}` return the same records, so an unfiltered comparison between the Qlik chart and the Power BI visual can pass even when the translation is wrong. Some differences only show once someone picks a value.
 
 Build the test around that:
 
@@ -46,10 +46,12 @@ Build the test around that:
 
 That is the argument in [proving parity after a BI migration](/insights/proving-parity/), applied to one construct. The same habit catches the calculation differences in [Tableau table calculations](/insights/tableau-table-calculations-live-in-the-view/), where the problem is also that the meaning lived in the view, not the formula.
 
-Our [Qlik to Power BI guide](/migration-guides/qlik-to-power-bi/) says simple set expressions translate directly to `CALCULATE`, and for the modifier that is true. The identifier and the axis are the part that is not direct, and they are the part to put in the plan. The [Qlik platform page](/platforms/qlik/) lists what else needs care.
+Our [Qlik to Power BI guide](/migration-guides/qlik-to-power-bi/) says simple set expressions translate directly to `CALCULATE`, and for a simple modifier that is mostly true, provided you test it under the axis and against a slicer. The identifier and the axis are the part that is not direct, and they are the part to put in the plan. The [Qlik platform page](/platforms/qlik/) lists what else needs care.
 
 Qlik's model lets a user say "ignore my selections." Power BI makes you name the columns. The names are the work. The data layer under the app is the other half of a Qlik move: [Power BI has no QVD](/insights/power-bi-has-no-qvd/), so decide who owns it first.
 
 *Updated 2026-12-23: an earlier version said ALL(Sales) leaves a filter on a related Region table alone. It does not. With an ordinary relationship every row shows the grand total.*
 
 *Updated 2026-12-24: added that ALLEXCEPT still applies a slicer on any column it names.*
+
+*Updated 2026-12-24: added that KEEPFILTERS also respects a Year slicer, and that an unfiltered comparison can catch some errors but not all.*

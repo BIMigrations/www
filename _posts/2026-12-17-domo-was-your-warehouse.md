@@ -5,6 +5,7 @@ description: "Domo bundles storage, ETL and dashboards in one product. Power BI 
 author: amy-loomis
 image: /assets/img/og/domo-was-your-warehouse.png
 date: 2026-12-17 07:30:00 -0500
+last_modified_at: 2026-12-23 19:18:28 -0500
 ---
 
 Ask a Domo customer where their data warehouse is and you may get a pause. Often there isn't a separate one. The data comes in through connectors, gets reshaped in Magic ETL, sits in DataSets, and feeds the cards, all in one product. That was the appeal.

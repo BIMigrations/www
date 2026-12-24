@@ -4,7 +4,7 @@ heading: "Storage mode is not a speed setting. It is a <em>decision about owners
 description: "Import, DirectQuery or Direct Lake decides where data prep lives, how row-level security behaves and what you license. Settle it before a BI migration."
 author: amy-loomis
 image: /assets/img/og/power-bi-storage-mode-before-migrating.png
-last_modified_at: 2026-12-17 08:06:43 -0500
+last_modified_at: 2026-12-23 19:18:28 -0500
 ---
 
 Most Power BI storage mode advice is about speed. Import is fast, DirectQuery is fresh, Direct Lake is both if you have the capacity. It reads like a dial you turn when a report feels slow.

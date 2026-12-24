@@ -4,6 +4,7 @@ heading: "Looker did the <em>fan-out</em> math for you."
 description: "Looker detects fan-out joins and corrects the sum. Power BI doesn't, so a LookML migration has to rebuild that protection in the model. Here is where it goes."
 author: amy-loomis
 image: /assets/img/og/looker-symmetric-aggregates.png
+last_modified_at: 2026-12-23 19:18:28 -0500
 ---
 
 Here is a sum that is wrong in a way nobody sees. An `orders` table has one row per order and a `total` column. An `order_items` table has one row per line. Join them, group by anything on the items side, and sum `total`. Every order is now repeated once per line item, so every order is counted that many times.

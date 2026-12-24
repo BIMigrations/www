@@ -4,7 +4,7 @@ heading: "Set analysis edits the <em>selection.</em> CALCULATE edits everything.
 description: "Qlik set analysis to DAX looks like a one-to-one swap until a set sits under a chart axis. Where {1} and a plain modifier change meaning, and how to test it."
 author: amy-loomis
 image: /assets/img/og/qlik-set-analysis-identifier.png
-last_modified_at: 2026-12-01 08:40:48 -0500
+last_modified_at: 2026-12-23 19:18:28 -0500
 ---
 
 Here is a Qlik measure that migrates badly while looking like the easiest thing in the app: `Sum({1} Sales)`. Put it in a chart by region and it returns each region's sales, ignoring whatever the user has selected. Qlik's documentation puts it as total sales "[disregarding selections but not the dimension](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/SetAnalysis/set-identifiers.htm)."

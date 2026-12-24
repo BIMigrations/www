@@ -4,6 +4,7 @@ heading: "A Domo alert can notify a team. A Power BI dashboard alert only <em>no
 description: "Domo alerts go to groups and can trigger a webhook or task. Power BI dashboard alerts are private to their creator. Inventory alerts before you migrate."
 author: amy-loomis
 image: /assets/img/og/domo-alerts-are-shared.png
+last_modified_at: 2026-12-23 19:18:28 -0500
 ---
 
 Open any Domo to Power BI mapping table and you will find a row that reads "Alerts: data alerts and subscriptions". [Ours has one](/domo-to-power-bi/). It is a fair summary and a dangerous one, because it makes two different things sound like the same thing.

@@ -4,7 +4,7 @@ heading: "The exit has a <em>price.</em>"
 description: "Progress has bought Domo and has not said what changes for customers. Before your renewal, find out what leaving would cost. Here is how to get that number."
 author: amy-loomis
 image: /assets/img/og/domo-renewal-exit-price.png
-last_modified_at: 2026-12-23 19:18:28 -0500
+last_modified_at: 2026-12-24 14:15:00 -0500
 ---
 
 If your company runs on Domo, someone has probably asked you by now whether you should be worried about Progress. It is a fair question and the wrong first one.
@@ -17,7 +17,7 @@ So nobody outside Progress knows what changes for you. Anyone who tells you pric
 
 What would it cost to leave?
 
-That is not the same as wanting to leave. A renewal is a negotiation with two possible endings, sign or walk, and the second one only exists if you can say what it costs. If you can't, you have one option and the other side knows it. Most teams find out their exit cost on the worst possible day: a few weeks before the renewal date, with a quote on the table and no inventory.
+That is not the same as wanting to leave. A renewal is a negotiation with two possible endings, sign or walk, and the second one only exists if you can say what it costs. If you can't, you have one option and the other side knows it. The worst day to find out your exit cost is a few weeks before the renewal date, with a quote on the table and no inventory.
 
 The number is useful even if the answer is that you stay. If leaving is cheap, you negotiate from a real position. If it is expensive, you know to renew carefully and to start reducing that cost now, because the same work that shrinks an exit bill also shrinks the Domo bill.
 

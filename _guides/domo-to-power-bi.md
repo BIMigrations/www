@@ -10,11 +10,11 @@ faqs:
   - q: What does a Domo DataSet become in Power BI?
     a: "A table in a semantic model. Several related DataSets usually become one model with relationships, and a Domo card becomes a report visual. Power BI centers on the semantic model shared by many reports, so a good migration reshapes the estate around the model instead of copying cards one by one."
   - q: How do Beast Modes translate to DAX?
-    a: "An aggregate Beast Mode becomes a DAX measure, and a row-level Beast Mode becomes a calculated column or, better, a column computed upstream. A formula that looks identical can give a different answer, because a Beast Mode is evaluated in the context of one card and a DAX measure in the model's filter context. Parity-test every translated Beast Mode against the original card."
+    a: "An aggregate Beast Mode becomes a DAX measure, and a row-level Beast Mode becomes a calculated column or, better, a column computed upstream. A formula that looks identical can give a different answer, because a Beast Mode is calculated in the query of each card that uses it and a DAX measure in the model's filter context. Parity-test every translated Beast Mode against the original card."
   - q: What replaces a Domo FIXED function in DAX?
     a: "Nothing matches directly. Domo's FIXED has four filter behaviors: a bare `FIXED (BY ...)` keeps every filter, `FILTER NONE` applies none, `FILTER ALLOW` applies only the fields you name, and `FILTER DENY` applies all except the fields you name. `ALLEXCEPT` and `ALLSELECTED` in DAX match none of the four exactly. For each FIXED Beast Mode, write down which behavior it had, then test with a filter on one dimension at a time."
   - q: How do Domo PDP policies map to Power BI row-level security?
-    a: "Each Domo policy becomes a row-level security role, and a policy with two values becomes one role whose expression requires both. Domo treats separate policies as OR logic, and Power BI roles are additive. RLS restricts only workspace Viewers, so an All Rows member needs a decision, not a port. RLS also can't hide columns, which takes object-level security."
+    a: "Each Domo policy becomes a row-level security role, and a policy that filters two different columns becomes one role whose expression requires both. Domo treats separate policies as OR logic, and Power BI roles are additive. RLS filters only people who can't edit the model, so an All Rows member needs a decision, not a port. RLS also can't hide columns, which takes object-level security."
   - q: What happens to Magic ETL flows?
     a: "Heavy transformations belong upstream of the model, in warehouse SQL pipelines or Power Query. Dedupe steps need care: Remove Duplicates, Rank & Window and Group By all keep one row, and Domo's documentation does not say how ties resolve. Write the tiebreaker down before the flow is rebuilt as SQL."
 last_modified_at: 2026-12-24 09:09:24 -0500
@@ -36,7 +36,7 @@ This guide is the detailed companion to our [Domo to Power BI migration](/domo-t
 | Card | Report visual | Chart types are mapped to the nearest native visual. |
 | Page / dashboard | Report page | Layout follows the dashboard definition. |
 | Drill path | Hierarchy or drill-through | |
-| Variables | Parameters or field parameters | |
+| Variables | Numeric range parameters, field parameters or disconnected tables | |
 | PDP policy | Row-level security role | Tested role by role. |
 | Alert | Data alert or subscription | |
 
@@ -84,11 +84,11 @@ Domo also lists three limits: FIXED works only on non-federated DataSets, it can
 
 Personalized Data Permissions and row-level security both filter rows by person. They disagree about who is exempt, how policies combine, and what happens to columns.
 
-**Who sees everything.** Domo says DataSet owners and admins have access to all data, and the All Rows policy lets you give other people and groups the same. Power BI's rule is by workspace role: Microsoft documents that RLS restricts only Viewers, and does not apply to Admin, Member or Contributor, who can edit the semantic model. Viewers with Build permission are still restricted. So an All Rows member has no role to port. It becomes a decision: is this person a Viewer who needs a role that lets every row through, or a Contributor who can also edit the model? The second is the easier answer and usually the wrong one.
+**Who sees everything.** Domo says DataSet owners and admins have access to all data, and the All Rows policy lets you give other people and groups the same. Power BI's rule is about who can edit the model: Microsoft documents that [RLS is not enforced for anyone with Write permission](https://learn.microsoft.com/en-us/power-bi/guidance/powerbi-implementation-planning-security-report-consumer-planning) on the semantic model, which covers workspace Admins, Members and Contributors, and anyone granted Write on the model itself. Viewers with Build permission are still restricted. So an All Rows member has no role to port. It becomes a decision: is this person a Viewer who needs a role that lets every row through, or a Contributor who can also edit the model? The second is the easier answer and usually the wrong one.
 
 **Who sees nothing.** Domo says people not included in a PDP policy can't access the DataSet. Microsoft says users not assigned to any RLS role typically see no data. Both fail closed, which is good, but test it with a real account rather than reading it off the docs.
 
-**How policies combine.** In Domo, separate policies on one DataSet are OR logic, and one policy with two or more values is AND logic. In Power BI, a user can belong to more than one role and the roles are additive. The mapping follows: each Domo policy becomes a role, and a policy with two values becomes one role whose expression requires both. Getting this backwards gives people more rows or fewer rows than they had, with no error either way.
+**How policies combine.** In Domo, separate policies on one DataSet are OR logic, and filters on two different columns within one policy are AND logic. In Power BI, a user can belong to more than one role and the roles are additive. The mapping follows: each Domo policy becomes a role, and a policy that filters two different columns becomes one role whose expression requires both. Getting this backwards gives people more rows or fewer rows than they had, with no error either way.
 
 **Dynamic rules.** Domo offers Simple PDP, assigned by group, and Dynamic PDP, driven by user attributes. The Power BI pattern for the second is a user-mapping table and `USERPRINCIPALNAME()`. Microsoft notes that Test as role uses your own identity, so check guests and other special accounts by signing in as them.
 

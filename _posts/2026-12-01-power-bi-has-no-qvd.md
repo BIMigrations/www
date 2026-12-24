@@ -1,7 +1,7 @@
 ---
 title: "Power BI has no QVD. Decide who owns the layer before you migrate."
 heading: "Power BI has no QVD. Decide <em>who owns the layer</em> first."
-description: "A QVD is a Qlik-only file that works as a shared data layer. Power BI has no single replacement, so decide where that layer lives before you migrate."
+description: "A QVD is Qlik's own file format, often used as a shared data layer. Power BI has no single replacement, so decide where that layer lives before you migrate."
 author: amy-loomis
 image: /assets/img/og/power-bi-has-no-qvd.png
 date: 2026-12-01 07:10:00 -0500

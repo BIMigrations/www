@@ -14,7 +14,7 @@ faqs:
   - q: What replaces a Looker persistent derived table (PDT) in Power BI?
     a: "The nearest thing in Power BI is a calculated table, which lives inside one model and recalculates when its source tables refresh. Each PDT is better rebuilt as a table or view in the warehouse, and its trigger becomes a pipeline schedule or a dependency on the upstream load. Write the trigger down before migrating, since it is often the only record of when the business expects that number to refresh."
   - q: How do Looker access filters map to Power BI row-level security?
-    a: "A user attribute that drives row-level access maps to a row-level security role, a DAX expression that returns true or false per row, such as `[UserEmail] = USERPRINCIPALNAME()`. Microsoft documents that RLS applies only to workspace Viewers, so test with one real user per role and compare row counts on both platforms."
+    a: "A user attribute that drives row-level access maps to a row-level security role, a DAX expression that returns true or false per row, such as `[UserEmail] = USERPRINCIPALNAME()`. RLS does not filter anyone with Write permission on the semantic model, so test with one real user per role and compare row counts on both platforms."
   - q: How do I translate a Looker measure with a filter into DAX?
     a: "A Looker measure with `filters: [is_contractor: \"yes\"]` becomes a measure that filters with `CALCULATE` and `KEEPFILTERS`, so the report's own filters still apply. Keep layered Looker `type: number` measures as separate DAX measures and combine them, rather than flattening them into one long expression."
 last_modified_at: 2026-12-24 09:09:24 -0500
@@ -90,7 +90,7 @@ Looker defines a persistent derived table (PDT) as a derived table written into 
 A Looker `access_filter` takes a fully scoped field and a user attribute. Looker's reference says users with no value set for that attribute get an error when they open the Explore, admins included. Power BI row-level security works differently in the ways that matter for testing:
 
 - A role is a DAX expression that returns true or false per row, such as `[UserEmail] = USERPRINCIPALNAME()`.
-- Microsoft documents that RLS applies only to workspace Viewers. It does not apply to Admin, Member or Contributor, so whoever built the migration will see everything unless they test as a role.
+- Microsoft documents that [RLS is not enforced for anyone with Write permission](https://learn.microsoft.com/en-us/power-bi/guidance/powerbi-implementation-planning-security-report-consumer-planning) on the semantic model, which covers workspace Admins, Members and Contributors, so whoever built the migration will see everything unless they test as a role.
 - Test as role uses your own identity, so a dynamic rule based on `USERPRINCIPALNAME()` has to be checked with a real account for each kind of user, guests included.
 
 A parity test for security is a table: one real user per role, the row count each sees in Looker, the row count each sees in Power BI. They match or the cutover waits.

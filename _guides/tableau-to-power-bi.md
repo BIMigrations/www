@@ -28,7 +28,7 @@ This guide covers the part of a [Tableau to Power BI migration](/tableau-to-powe
 |---|---|---|
 | Row-level calculated field | Calculated column, or a column upstream | Compute it in the warehouse where possible. |
 | Aggregate calculated field | DAX measure | |
-| `{FIXED ...}` | `CALCULATE` with `ALLEXCEPT` or `REMOVEFILTERS` | The grain is fixed regardless of the view. |
+| `{FIXED ...}` | `CALCULATE` with `ALLEXCEPT` or `REMOVEFILTERS` | Tableau holds the grain whatever the view. Test that the DAX does too. |
 | `{INCLUDE ...}` | Measure iterating a finer grain (`SUMX` over `VALUES`) | |
 | `{EXCLUDE ...}` | `CALCULATE` removing a dimension's filters | |
 | `RUNNING_SUM`, `WINDOW_AVG` | `WINDOW`, or visual calculations | Partitioning becomes explicit. |

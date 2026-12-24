@@ -1,7 +1,7 @@
 ---
 title: "Domo was your data warehouse. Name the new one first."
 heading: "Domo hid your <em>warehouse</em>. A migration makes you name it."
-description: "Domo bundles storage, ETL and dashboards in one product. Power BI does not. Decide where your data and transforms will live before you move a single card."
+description: "Domo bundles storage, ETL and dashboards in one product. In Power BI, where data and transforms live is a choice. Make it before you move a card."
 author: amy-loomis
 image: /assets/img/og/domo-was-your-warehouse.png
 date: 2026-12-17 07:30:00 -0500

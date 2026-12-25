@@ -22,6 +22,8 @@ A Power BI semantic model has to get its data from somewhere. Inside the model, 
 
 Read that as a migration planner. Microsoft is telling you that once volumes or history get serious, a Power BI estate should sit on top of a warehouse. If you came from Domo, you may not have one.
 
+Choosing something other than Power BI does not get you out of this. Superset describes itself as querying data from [a SQL datastore or data engine](https://github.com/apache/superset#readme), and Lightdash setup begins by [connecting your data warehouse](https://docs.lightdash.com/get-started/setup-lightdash/connect-project). A move from [Domo to Superset](/domo-to-superset/) or from [Domo to Lightdash](/domo-to-lightdash/) needs that home for the data before the first chart can read anything.
+
 ## What this does to the plan
 
 Picture a team with 400 Magic ETL dataflows and no warehouse. The migration plan lists dashboards, Beast Modes and PDP policies. It says "dataflows: convert." Convert into what? If the answer is "we will work that out," the dashboards will be ready before there is anything for them to read.

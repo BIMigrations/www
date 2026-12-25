@@ -62,7 +62,7 @@ My position: the 30 days is a bad time to start your backup. Many rows can be pu
 
 Your renewal is also a price conversation, and the [exit price post](/insights/domo-renewal-exit-price/) covers how to bring a number to it.
 
-If you want the inventory without building it yourself, the [estate assessment](/services/estate-assessment/) starts with a free scan that works from a read-only metadata export. The [Domo to Power BI page](/domo-to-power-bi/) shows what the move involves afterward.
+If you want the inventory without building it yourself, the [estate assessment](/services/estate-assessment/) starts with a free scan that works from a read-only metadata export. The [Domo to Power BI page](/domo-to-power-bi/) shows what the move involves afterward. If you are headed to [Superset](/domo-to-superset/) or [Lightdash](/domo-to-lightdash/) instead, send the same letter and run the same exports. The deadline is in your Domo agreement, whatever you buy next.
 
 Most exit plans start with the new tool. This one starts with a sentence the old vendor already wrote, and the day it stops applying.
 

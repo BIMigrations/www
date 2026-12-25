@@ -5,7 +5,7 @@ description: "Domo's standard agreement gives 30 days to export after the term e
 author: amy-loomis
 image: /assets/img/og/domo-export-window-ask-first.png
 date: 2026-12-22 07:30:00 -0500
-last_modified_at: 2026-12-24 14:05:00 -0500
+last_modified_at: 2026-12-25 10:02:22 -0500
 ---
 
 Domo's standard agreement gives you 30 days after your contract ends to download your data. It does not come automatically. The agreement says Domo will open the instance for that window "if requested by you in writing prior to the effective date of termination."

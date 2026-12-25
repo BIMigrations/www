@@ -22,7 +22,13 @@
   <link rel="icon" type="image/png" sizes="96x96" href="{{ '/assets/img/favicon-96.png' | relative_url }}">
   <link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+  {%- assign full_title = page.title | append: " | " | append: site.title %}
+  {%- if page.title and full_title.size > 70 %}
+  <title>{{ page.title | smartify | strip_html | normalize_whitespace | escape_once }}</title>
+  {% seo title=false %}
+  {%- else %}
   {% seo %}
+  {%- endif %}
   {% feed_meta %}
   {%- if page.noindex %}
   <meta name="robots" content="noindex, follow">

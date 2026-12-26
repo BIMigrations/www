@@ -6,7 +6,7 @@ description: "The terms of use that apply when you visit and use the BI Migratio
 permalink: /terms/
 parent_title: Legal
 draft_notice: "Draft: these terms are pending legal review and their wording may change."
-last_modified_at: 2026-10-18 07:32:32 -0400
+last_modified_at: 2026-12-26 14:05:54 -0500
 ---
 
 ## About these *terms*

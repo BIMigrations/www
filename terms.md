@@ -37,4 +37,4 @@ To the extent permitted by law, we aren't liable for any loss that arises from u
 
 We may update these terms from time to time. The version on this page applies from the date it's published. The governing law and jurisdiction for these terms are to be confirmed.
 
-*Last updated: {{ site.time | date: "%-d %B %Y" }}*
+*Last updated: 18 October 2026*

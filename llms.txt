@@ -15,6 +15,7 @@ Figures published on this site: around 78% of a typical BI estate, including dat
 - [Tableau to Power BI migration]({{ '/tableau-to-power-bi/' | absolute_url }}): workbooks, data sources, calculated fields, LOD expressions and user filters into native Power BI.
 - [Domo to Superset migration]({{ '/domo-to-superset/' | absolute_url }}): Domo DataSets, Beast Modes, cards, pages and filters into Superset datasets, charts and dashboards, with figures compared against Domo.
 - [Domo to Lightdash migration]({{ '/domo-to-lightdash/' | absolute_url }}): Domo DataSets, Beast Modes, cards and pages into a Lightdash project (models, metrics, charts, spaces, dashboards), uploaded and compared against Domo.
+- [Domo migration](https://bimigrations.com/platforms/domo/): what is read from a Domo estate and how it translates.
 
 ## Guides
 
@@ -43,6 +44,11 @@ Figures published on this site: around 78% of a typical BI estate, including dat
 {% for post in site.posts -%}
 - [{{ post.title }}]({{ post.url | absolute_url }}): {{ post.description }}
 {% endfor %}
+## Company
+
+- [About BI Migrations](https://bimigrations.com/about/)
+- [Partners](https://bimigrations.com/partners/): for consultancies, systems integrators and platform teams.
+
 ## Contact
 
 - [Contact BI Migrations]({{ '/contact/' | absolute_url }})

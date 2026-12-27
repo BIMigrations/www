@@ -38,4 +38,6 @@ Every organization has a different mix of in-house skills, partner relationships
 
 Every engagement except the assessment is scoped from an estate assessment, so estimates are based on your actual inventory, not a count of dashboards. Models can change between waves. Many teams start with a delivered migration and move to co-delivery once their people know the approach.
 
+Whichever model you pick, decide [who inherits the migration](/insights/who-inherits-the-migration/) once it is built.
+
 Working with a consultancy already? See [partners](/partners/).

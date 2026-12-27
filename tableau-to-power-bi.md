@@ -118,5 +118,7 @@ Teams usually move to consolidate BI onto the Microsoft platform they already ru
 - [Tableau migration](/platforms/tableau/): everything we read from a Tableau site
 - [Power BI migration](/platforms/power-bi/): what we generate in Power BI
 - [Tableau calculations to DAX](/migration-guides/tableau-to-power-bi/): LOD expressions, table calculations and parameters
+- [Tableau's FIXED is not ALLEXCEPT](/insights/tableau-fixed-is-not-allexcept/): which filters a translated LOD expression keeps and drops
+- [Tableau table calculations live in the view](/insights/tableau-table-calculations-live-in-the-view/): what to record before anyone writes DAX
 - [Domo to Power BI migration](/domo-to-power-bi/): the other route we're asked about most
 - [Estate assessment](/services/estate-assessment/) and [rationalization](/services/rationalization/): size and shrink the estate first

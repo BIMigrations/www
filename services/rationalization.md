@@ -27,7 +27,7 @@ The cheapest dashboard to migrate is the one nobody opens: in a [Tableau to Powe
 
 ## How decisions get *made*
 
-We don't delete anything on a hunch. Each candidate comes with evidence: when it was last opened, who owns it, what depends on it, and whether a near-identical version exists. Owners review the list and decide.
+We don't delete anything on a hunch. Each candidate comes with evidence: when it was last opened, who owns it, what depends on it, and whether a near-identical version exists. Owners review the list and decide. The longer case for doing this first is [Retire before you migrate](/insights/retire-before-you-migrate/).
 
 - **Retire**: no longer needed. It stays in the open specifications, so nothing is lost.
 - **Consolidate**: merge duplicates and agree on one definition for each conflicting metric.

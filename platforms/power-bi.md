@@ -45,6 +45,8 @@ Power BI is the most common destination we see, and the routes we're asked about
 | Access policy (YAML) | Row-level security role |
 | Lineage graph | Documentation of every measure's upstream sources |
 
+Two decisions are worth making early: [which storage mode each table uses](/insights/power-bi-storage-mode-before-migrating/) and [who needs a license to view the result](/insights/power-bi-bill-is-set-by-who-views/).
+
 ## Leaving *Power BI*
 
 Power BI is a source too. We read semantic models, DAX, Power Query and report definitions into the same open specifications, so the estate can be regenerated on another BI platform.

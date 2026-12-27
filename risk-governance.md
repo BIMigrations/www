@@ -25,7 +25,7 @@ For every migrated metric, the same question is asked of the source and the targ
 - Tolerances are agreed up front: exact for counts and currency, and explicit for anything else.
 - Anything outside tolerance is investigated, fixed and re-tested.
 - A metric that hasn't passed doesn't go live.
-- You receive the full parity report for every wave.
+- You receive the full parity report for every wave. Keep it after cutover, because [the parity report should outlive the migration](/insights/parity-report-should-outlive-migration/).
 
 ## Access and *row-level security*
 
@@ -35,7 +35,7 @@ Each role is tested by checking what a user in that role can see on the source a
 
 ## Lineage you can *audit*
 
-The field-level lineage graph connects every dashboard field, through every transformation, to the source columns it depends on. It answers the questions auditors and data owners ask: *where does this number come from?* and *what breaks if this column changes?* No one has to read anyone having to read old code.
+The field-level lineage graph connects every dashboard field, through every transformation, to the source columns it depends on. It answers the questions auditors and data owners ask: *where does this number come from?* and *what breaks if this column changes?* Answering either one does not require anyone to read old code.
 
 ## Controlled *cutover*
 

@@ -25,7 +25,7 @@ Each of these works because the flow's author never had to specify the rule. The
 
 Microsoft's `ROW_NUMBER` documentation is plain about it. The `ORDER BY` clause is required. Without unique values in the ordering columns, there is "no guarantee" the rows come back in the same order on each run, and [the function is described as nondeterministic](https://learn.microsoft.com/en-us/sql/t-sql/functions/row-number-transact-sql). A rebuilt flow that orders by `modified_date` alone has copied the ambiguity, not removed it. It just fails in a different place: Tuesday's load might keep one row and Wednesday's might keep the other.
 
-So the rewrite has a decision in it. Add a second ordering column that is unique, such as a record ID or load timestamp. Decide what "latest" means when two rows tie, and write that choice where the next person can read it. That is a business rule that used to live in nobody's head.
+So the rewrite has a decision in it. Add ordering columns until no two rows for a customer can tie, usually by ending on a record ID you have checked is unique. A load timestamp may not do it, because rows that arrive in the same batch can share one. Decide what "latest" means when two rows tie, and write that choice where the next person can read it. That is a business rule that used to live in nobody's head.
 
 ## The case-sensitivity trap
 
@@ -33,11 +33,13 @@ The Remove Duplicates default is case-sensitive, so `Acme Corp` and `ACME CORP` 
 
 Picture a customer table where the same account arrives in two spellings from two source systems. The old flow kept both. The new query keeps one, and every downstream count drops by a little. Nothing errors. Which behavior is right is a data question, and it is the owner's call, but the migration should make the change on purpose.
 
+Keeping the rows apart in the warehouse does not settle it either. A Fabric warehouse [uses a case-sensitive collation by default](https://learn.microsoft.com/en-us/fabric/data-warehouse/collation), but [the Power BI engine is case-insensitive](https://learn.microsoft.com/en-us/power-bi/connect-data/desktop-data-types) and treats `Acme Corp` and `ACME CORP` as the same value. Both rows can survive the load and still group as one customer in a report.
+
 ## How to find these before cutover
 
 1. **Inventory every dedupe.** List each Remove Duplicates tile, each Rank & Window followed by a filter on 1, and each Group By using first or last. These are the tiles with hidden rules.
 2. **Plant a tie.** Add two rows with the same key and the same ordering value but different payloads to a test input. See which one comes out of Domo. Then see which one comes out of the rebuilt SQL, on several runs.
-3. **Plant a case difference.** Same key, different capitalization. Count the output rows on both sides.
+3. **Plant a case difference.** Same key, different capitalization. Count the output rows on both sides, then the distinct customers in the Power BI model.
 4. **Compare on more than one day.** A single snapshot can match by luck. Run the comparison across several loads, or against a deliberately shuffled input.
 5. **Write the rule down.** For each dedupe, one sentence: what makes rows duplicates, and which one wins. Put it in the model's documentation or next to the query.
 
@@ -46,3 +48,5 @@ This is the same point I made in the [checklist for testing an automated migrati
 If your estate is Domo, our [Domo to Power BI migration](/domo-to-power-bi/) page describes how Magic ETL is handled, and the [mapping guide](/migration-guides/domo-to-power-bi/) shows where flows land in Power BI. Whoever rebuilds your flows, tool or person, should be able to show you the list of rules they had to invent. If the list is empty, the rules were not found. They were guessed.
 
 *Updated 2026-12-23: replaced a community report about which row survives with Domo's own statement.*
+
+*Updated 2026-12-27: corrected the tiebreaker advice, since a load timestamp may not be unique, and added how Power BI treats capitalization.*

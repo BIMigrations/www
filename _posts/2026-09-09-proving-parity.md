@@ -15,6 +15,7 @@ A rebuilt dashboard can look identical and still be wrong. Common causes:
 
 - A calculation evaluated in a different context: per row instead of per group, or across tables at different grains ([Looker uses symmetric aggregates](https://docs.cloud.google.com/looker/docs/reference/param-explore-symmetric-aggregates) to keep a correctly declared join from inflating a sum, while in Power BI a total held on the parent table ignores a filter on a child table unless you design for it, see [what symmetric aggregates did](/insights/looker-symmetric-aggregates/)). Tableau LOD expressions rewritten in DAX are a classic case (see [Tableau to Power BI migration](/tableau-to-power-bi/) and [FIXED is not ALLEXCEPT](/insights/tableau-fixed-is-not-allexcept/)), as are Domo Beast Modes (see [FIXED functions in Beast Modes](/insights/beast-mode-fixed-to-dax/) and [Domo to Power BI migration](/domo-to-power-bi/)). Qlik set expressions under a chart axis are another (see [Qlik's {1} ignores selections, not the axis](/insights/qlik-set-analysis-identifier/)).
 - A filter applied at a different stage.
+- Capital letters. [Power BI's engine treats `Closed` and `CLOSED` as the same value](https://learn.microsoft.com/en-us/power-bi/connect-data/desktop-data-types), so a filter or a group can take in rows the old platform kept apart while the unfiltered total still matches.
 - Nulls, rounding or time zones handled differently.
 - Row-level security that's slightly more or less permissive than before.
 
@@ -45,4 +46,4 @@ And once the old platform is switched off, the signed-off numbers need a home to
 
 Parity is step six of [a BI migration approach, in the order that works](/insights/bi-migration-approach-in-order/).
 
-*Updated 2026-12-27: added that both platforms need the same data load before their numbers are compared.*
+*Updated 2026-12-27: added that both platforms need the same data load before their numbers are compared, and that Power BI ignores capitals in text.*

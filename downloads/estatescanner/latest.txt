@@ -1,7 +1,7 @@
-version=0.1.0+20261223.g4967ce0
-wheel=estate_scanner-0.1.0+20261223.g4967ce0-py3-none-any.whl
-sha256=219d9b7610d61d905693f1f1846f2738868c460fa6f916148e4004ced6af3e5c
-built=2026-12-23T06:54:29Z
+version=0.1.0+20261227.g4756c40
+wheel=estate_scanner-0.1.0+20261227.g4756c40-py3-none-any.whl
+sha256=1049488d1881881a4f2b01057681fce1f081dc0a6275d1846f840f5d91bb4463
+built=2026-12-27T06:43:12Z
 platform=domo|Domo|domo|available|chrome
 platform=powerbi|Power BI|powerbi|available|system
 platform=tableau|Tableau|tableau|available|token

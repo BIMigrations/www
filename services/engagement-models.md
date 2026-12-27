@@ -16,7 +16,7 @@ models:
   - label: Model 04
     title: Tool-assisted
     text: Your team or partner runs our automated migration tool, with our engineers on hand for the hard cases and parity reviews.
-last_modified_at: 2026-10-18 07:32:32 -0400
+last_modified_at: 2026-12-26 19:04:54 -0500
 ---
 
 Every organization has a different mix of in-house skills, partner relationships and appetite for change. Pick the model that fits yours.

@@ -5,6 +5,7 @@ description: "A practical BI migration approach in seven steps: size the estate 
 author: amy-loomis
 image: /assets/img/og/bi-migration-in-the-order-it-should-happen.png
 date: 2026-12-15 07:30:00 -0500
+last_modified_at: 2026-12-27 10:18:28 -0500
 ---
 
 A BI migration approach is a sequence of seven decisions: size the estate by usage, retire what nobody opens, settle where each metric is defined, choose who will understand the result, translate, prove the numbers match, and switch the old tool off. Most of the pain I read about comes from doing those out of order.

@@ -65,7 +65,7 @@ Business rules often live in `IF` statements and mapping tables inside load scri
 3. Remodel into star schemas; replace synthetic keys and link tables.
 4. Translate master measures and set analysis into DAX; parity-test them.
 5. Rebuild sheets as report pages and bookmarks.
-6. Map Section Access to row-level security, and any `OMIT` fields to [object-level security](https://learn.microsoft.com/en-us/fabric/security/service-admin-object-level-security), then test each role.
+6. Map Section Access to row-level security, and any `OMIT` fields to [object-level security](https://learn.microsoft.com/en-us/fabric/security/service-admin-object-level-security), then test each role. Read every `*` in a reduction field with care: Qlik Sense's [documentation](https://help.qlik.com/en-US/sense/November2026/Subsystems/Hub/Content/Sense_Hub/Scripting/Security/manage-security-with-section-access.htm) says it refers only to the values listed in the security table, not every value in the data, so do not turn it into a role that sees everything.
 7. Run both platforms in parallel, sign off each wave, then cut over.
 
 ## Qlik to Power BI *FAQs*

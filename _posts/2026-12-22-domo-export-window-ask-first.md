@@ -30,6 +30,8 @@ An email may not be enough. Section 14.11 says a notice or consent under the agr
 
 Email gets a narrower door. The parties "may agree, with respect to routine notices and approvals, to accept email delivery," provided the recipient replies to acknowledge it, and an automatic reply does not count. I would not bet a year's subscription on a non-renewal being routine. Send the non-renewal and the export request by courier, then email a copy to your account team so nobody is surprised.
 
+The day you post it is not the day it counts. Under the same section, certified or registered mail is given when it arrives, and overnight courier one business day after it is sent. I would send both notices at least two weeks ahead of their deadlines.
+
 ## What the 30 days actually buys
 
 Access to your own instance, with your own login, to run exports. That is useful and it is narrow.
@@ -53,9 +55,9 @@ My position: the 30 days is a bad time to start your backup. Many rows can be pu
 ## A checklist with dates on it
 
 1. Find the term end date and the non-renewal date, 30 days earlier unless your order form says otherwise.
-2. Before the end date, send the written request for the 30 day access window the way section 14.11 describes, ideally in the same courier envelope as the non-renewal notice. Ask Domo to confirm receipt, to confirm it covers non-renewal, and to state the last day.
-3. Decide which DataSets matter by which cards people still open, not by how many exist. A [dashboard count is the wrong estimate](/insights/dashboard-count-is-the-wrong-estimate/) of everything, including this.
-4. Export those from an account that sees all rows. Set `includeHeader` and keep a note of each column's intended type.
+2. Well before the end date, so it arrives in time, send the written request for the 30 day access window the way section 14.11 describes, ideally in the same courier envelope as the non-renewal notice. Ask Domo to confirm receipt, to confirm it covers non-renewal, and to state the last day.
+3. Export every DataSet you cannot prove you can pull again from its source, whether or not a card uses it. Let card usage decide what gets rebuilt first, not what gets saved. A [dashboard count is the wrong estimate](/insights/dashboard-count-is-the-wrong-estimate/) of either.
+4. Run the exports from an account that sees all rows. Set `includeHeader` and keep a note of each column's intended type.
 5. List the Beast Modes and what they are linked to. Copy out the Magic ETL logic for the flows behind the cards you kept.
 6. Screenshot or print the cards you are going to rebuild, with filters set, and save the numbers they show on a named date. That is your parity test later.
 7. Do not delete anything in the old instance during the window. You are the only reader left.
@@ -69,3 +71,5 @@ Most exit plans start with the new tool. This one starts with a sentence the old
 *Updated 2026-12-23: added how the agreement says notices are sent (section 14.11). An earlier version suggested that one email would settle the export question. Also added that the Beast Modes API returns the formula when you fetch one by ID, and removed an estimate of export time that nothing supported.*
 
 *Updated 2026-12-24: an earlier version said most rows could be pulled again from their sources. Data typed or uploaded straight into Domo may have no other copy. Also added that an unchanged DataSet can return the previous export.*
+
+*Updated 2026-12-27: an earlier checklist exported only the DataSets behind cards people open, which could lose data that exists nowhere else. Also added when a mailed notice counts.*

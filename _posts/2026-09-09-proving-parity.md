@@ -25,7 +25,7 @@ None of these show up in a visual check of one screen with one set of filters.
 For each migrated metric, a parity test asks the source and the target the same question, across the same slices, and compares the answers:
 
 1. **Choose the slices** the dashboards actually use, by period, region, product and so on.
-2. **Query both platforms** for the metric at each slice.
+2. **Query both platforms** for the metric at each slice, with both holding the same data load.
 3. **Compare** the results within an agreed tolerance: exact for counts and currency, explicit for anything else.
 4. **Report** every result, and block cutover for anything that fails.
 
@@ -44,3 +44,5 @@ Parity testing is built into every [full migration](/services/full-migration/). 
 And once the old platform is switched off, the signed-off numbers need a home too: [the parity report should outlive the migration](/insights/parity-report-should-outlive-migration/).
 
 Parity is step six of [a BI migration approach, in the order that works](/insights/bi-migration-approach-in-order/).
+
+*Updated 2026-12-27: added that both platforms need the same data load before their numbers are compared.*

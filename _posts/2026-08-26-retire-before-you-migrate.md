@@ -24,7 +24,7 @@ Check what your inventory tool does to the usage numbers before you trust them. 
 
 ## Four kinds of *clutter*
 
-1. **Dormant content**: not opened in a long time.
+1. **Dormant content**: not opened in a long time. I would look back over a full year, so the annual reports show up, and check for scheduled emails, alerts and embeds, which can use a dashboard nobody opens.
 2. **Duplicates**: copies that have drifted apart in small, unexplained ways.
 3. **Conflicting metrics**: several definitions of the same business term, giving different answers.
 4. **Orphaned data**: datasets and pipelines that no longer feed anything anyone looks at.
@@ -58,3 +58,5 @@ And if you want the whole sequence in one place, [here is the order the decision
 If you came from Domo, the question under all of this is where the data and the transformations will live. I wrote that one up in [Domo was your data warehouse. Name the new one first.](/insights/domo-was-your-warehouse/)
 
 *Updated 2026-12-24: added Domo's warning about how its Governance Datasets connector shows up in usage logs.*
+
+*Updated 2026-12-27: added what to check before calling something dormant.*

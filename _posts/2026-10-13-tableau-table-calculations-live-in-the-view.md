@@ -33,15 +33,15 @@ SUMX (
     WINDOW (
         1, ABS,
         0, REL,
-        ALLSELECTED ( 'Date'[Fiscal Year], 'Date'[Month Number Of Year] ),
-        ORDERBY ( 'Date'[Month Number Of Year] ),
+        ALLSELECTED ( 'Date'[Fiscal Year], 'Date'[Fiscal Month Number] ),
+        ORDERBY ( 'Date'[Fiscal Month Number] ),
         PARTITIONBY ( 'Date'[Fiscal Year] )
     ),
     [Total Sales]
 )
 ```
 
-That is adapted from Microsoft's example, and it does exactly one thing: monthly, restarting each fiscal year. It assumes the visual uses Fiscal Year and Month Number Of Year. If the axis is a month name sorted by that number, [add the name column to `ALLSELECTED` too](https://www.sqlbi.com/articles/side-effects-in-dax-of-the-sort-by-column-setting/), or each month will show only its own sales. If a Tableau sheet used the same calculated field with a different layout, you need a second measure, or a decision that the second sheet was wrong.
+That is adapted from Microsoft's example, and it does exactly one thing: monthly, restarting each fiscal year. `Fiscal Month Number` has to be 1 in the first month of your fiscal year. Microsoft's example orders by `Month Number Of Year`, and if that is the calendar month and your year starts in July, January to June get added before July. It assumes the visual uses Fiscal Year and Fiscal Month Number. If the axis is a month name sorted by that number, [add the name column to `ALLSELECTED` too](https://www.sqlbi.com/articles/side-effects-in-dax-of-the-sort-by-column-setting/), or each month will show only its own sales. If a Tableau sheet used the same calculated field with a different layout, you need a second measure, or a decision that the second sheet was wrong.
 
 There is a middle route. Visual calculations in Power BI work on the shape of the visual, and `WINDOW` accepts an axis and a `reset` argument there. That feels closest to how Tableau behaves. It also brings back the same trap: the answer depends on the visual again. Fine when you want that. A problem when you wanted a number a second report can reuse.
 
@@ -64,3 +64,5 @@ Its sibling problem is the `FIXED` expression, which reads like "ignore the view
 *Updated 2026-12-23: corrected what WINDOW does when ORDERBY is left out, and added ORDERBY to the example.*
 
 *Updated 2026-12-24: added what a month name axis does to the running total.*
+
+*Updated 2026-12-27: the measure now orders by a fiscal month number. Ordering by the calendar month gives wrong running totals when the fiscal year does not start in January.*

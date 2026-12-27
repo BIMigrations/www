@@ -25,7 +25,7 @@ That is the whole migration problem in one sentence. Qlik lets you say "ignore t
 
 Three places, none of them exotic.
 
-**`{1}` under an axis.** Qlik drops the selections and keeps the axis. `ALL(Sales)` drops both. It clears Sales and every table Sales looks up to through ordinary relationships, so moving Region into its own dimension table does not save you. The safe version names what to clear: `REMOVEFILTERS` on the columns the slicers use, or `ALLEXCEPT` with the columns the visual groups by. `ALLEXCEPT` names what to keep, so a slicer on one of those columns still applies. Both need someone to decide which columns those are.
+**`{1}` under an axis.** Qlik drops the selections and keeps the axis. `ALL(Sales)` drops both. It clears Sales and every table Sales looks up to through ordinary relationships, so moving Region into its own dimension table does not save you. The safe version names what to clear: `REMOVEFILTERS` on the columns the slicers use, or `ALLEXCEPT` with the columns the visual groups by. `ALLEXCEPT` names what to keep, so a slicer on one of those columns still applies. Both need someone to decide which columns those are. Neither works for the ordinary case of a chart by Region with a Region slicer beside it: `REMOVEFILTERS` on Region clears the row too, so every row shows the total, and `ALLEXCEPT` keeps the slicer. The axis and the slicer are filters on one column, and these functions cannot tell them apart. If everything in that visual should ignore the slicer, turn off the slicer's interaction with it. If not, treat it as a modeling change and test it.
 
 **A plain modifier under an axis.** `{$<Year={2021}>}` replaces the Year selection. The direct DAX translation, `CALCULATE(SUM(Sales[Amount]), 'Date'[Year] = 2021)`, replaces the Year filter too, and Microsoft's documentation says that when the column is already in the filter context, the existing filters "[are overwritten by the new filters](https://learn.microsoft.com/en-us/dax/calculate-function-dax)." Put Year on the axis and every row shows 2021. If the Qlik chart behaves the other way for your measure, the one that respects the axis, the DAX that matches it is `KEEPFILTERS('Date'[Year] = 2021)`. That also keeps a Year slicer, which the Qlik set would override, so put Year on the axis and select a different year when you test. I have only Qlik's sentence about `{1}` to go on, so run this case against your own app and compare before you pick.
 
@@ -55,3 +55,5 @@ Qlik's model lets a user say "ignore my selections." Power BI makes you name the
 *Updated 2026-12-24: added that ALLEXCEPT still applies a slicer on any column it names.*
 
 *Updated 2026-12-24: added that KEEPFILTERS also respects a Year slicer, and that an unfiltered comparison can catch some errors but not all.*
+
+*Updated 2026-12-27: added the case where the same column is on the axis and in a slicer.*

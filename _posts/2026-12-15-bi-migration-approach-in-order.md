@@ -7,7 +7,7 @@ image: /assets/img/og/bi-migration-in-the-order-it-should-happen.png
 date: 2026-12-15 07:30:00 -0500
 ---
 
-A BI migration approach is a sequence of seven decisions: size the estate by usage, retire what nobody opens, settle where each metric is defined, set a rule for changes while you work, translate, prove the numbers match, and switch the old tool off. Most of the pain I read about comes from doing those out of order.
+A BI migration approach is a sequence of seven decisions: size the estate by usage, retire what nobody opens, settle where each metric is defined, choose who will understand the result, translate, prove the numbers match, and switch the old tool off. Most of the pain I read about comes from doing those out of order.
 
 My position: the tool you pick matters less than the order you decide things in. A good converter run before you have retired anything gives you a faster copy of a mess. Here is the order, with the reason for each step.
 
@@ -43,7 +43,7 @@ A migrated dashboard that looks right is not finished. Compare values, not scree
 
 ## 7. Cut over, then watch the old platform go quiet
 
-Cutover is not the day the new dashboards exist. It is the day people stop using the old ones. Keep the old tool readable for a defined period, track who still logs in, and shut it off when the logins stop, not when the calendar says so.
+Cutover is not the day the new dashboards exist. It is the day people stop using the old ones. Keep the old tool readable for a defined period and track who still logs in, so you can move them across. Set that period with the old contract in front of you, because a notice date or an end date will not wait for the logins to stop.
 
 ## How this sits next to Microsoft's own guidance
 
@@ -54,3 +54,5 @@ If the destination is Power BI, Microsoft publishes a [migration series](https:/
 None of the steps above says what to do when the old platform keeps changing while you migrate it. It does. Someone edits a card in week six, and your parity report fills with differences that are not bugs ([more on that here](/insights/the-old-dashboards-keep-changing/)). Pick a rule for that change before step 5, and tell the people who make the requests.
 
 The order is the whole approach. If you can only change one thing about a plan you already have, move the retire step in front of the translate step.
+
+*Updated 2026-12-27: the list of seven decisions now matches the seven steps, and the shut-off advice now accounts for the contract's dates.*

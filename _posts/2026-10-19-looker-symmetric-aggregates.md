@@ -41,7 +41,7 @@ Quiet failures cluster in three places.
 
 ## Do this before you model anything
 
-List every explore that joins more than one view, and write down the grain of each view next to the declared `relationship`. Wherever grains differ, list the measures that sit on the coarser view. That list is your fan-out inventory.
+List every explore that joins more than one view, and write down the grain of each view next to the declared `relationship`. Wherever a join can repeat a view's rows, list the measures on that view. That is the parent in a one-to-many, and it is both children when two of them, say items and payments, join to the same order, because each item row repeats once per payment. That list is your fan-out inventory.
 
 For each item, make the decision on purpose. Move the measure to its own fact table at its own grain, relate it to shared dimensions, and let the report combine them. Or restate it at the finer grain, if the business meaning allows. Or allow bi-directional filtering and accept what it costs. Write the choice into the model's documentation, so the next person doesn't find it by accident.
 
@@ -54,3 +54,5 @@ LookML is code, so it reads well. It still doesn't say why a join was written th
 *Updated 2026-12-23: a duplicate key in Looker is not always silent. Some queries return an error.*
 
 *Updated 2026-12-24: an earlier version did not say that a Power BI relationship does not repeat a parent total. The inflation risk is a flattened join. Also added the `type: number` exception in Looker and what happens to unmatched rows.*
+
+*Updated 2026-12-27: the inventory now covers two many-side views joined to the same parent.*

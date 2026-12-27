@@ -49,10 +49,12 @@ Before cutover, put one line next to each dashboard:
 4. **Which capacity runs it?** Shared capacity with a cap of eight, or something with room.
 5. **Who is told when it fails?**
 
-The dashboards where the answer to 1 is "hours" can sit on the clock and never think about it again. The few where it is "minutes" are the ones that need an API trigger, a bigger capacity, or a different storage mode, and they should be named in the plan, with an owner.
+The dashboards where the answer to 1 is "hours" can usually sit on the clock. Check one thing first. A scheduled refresh does not know whether tonight's file has landed, so if an input can be late, the model will refresh on yesterday's data and report success. The few where it is "minutes" are the ones that need an API trigger, a bigger capacity, or a different storage mode, and they should be named in the plan, with an owner.
 
 This is the same discipline as [testing an automated migration](/insights/test-an-automated-domo-migration/), where one item on the checklist is a dataset with a scheduled refresh. And it belongs next to [parity](/insights/proving-parity/): a dashboard can match to the cent and still be wrong, because it was right three hours ago.
 
 If your estate is Domo, our [Domo to Power BI migration](/domo-to-power-bi/) page describes how DataFlows are handled. Whoever rebuilds yours, tool or person, should be able to tell you what became of each trigger condition. "We put it on a schedule" is an acceptable answer for some flows. It should be an answer someone gave on purpose.
 
 *Updated 2026-12-23: a deactivated schedule is not silent. By default the model owner gets an email. An API-triggered refresh that fails sends none.*
+
+*Updated 2026-12-27: added that a clock schedule can refresh successfully on inputs that have not arrived.*

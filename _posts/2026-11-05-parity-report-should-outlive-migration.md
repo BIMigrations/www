@@ -29,15 +29,25 @@ A singular test over that table is a few lines:
 
 ```sql
 -- tests/assert_signed_off_revenue_still_matches.sql
-select e.period, e.region, e.expected_revenue, a.revenue
+with actual as (
+  select period, region, revenue
+  from {% raw %}{{ ref('fct_revenue_by_period_region') }}{% endraw %}
+  where period in (select period from {% raw %}{{ ref('signed_off_revenue') }}{% endraw %})
+)
+select coalesce(e.period, a.period) as period,
+       coalesce(e.region, a.region) as region,
+       e.expected_revenue, a.revenue
 from {% raw %}{{ ref('signed_off_revenue') }}{% endraw %} as e
-left join {% raw %}{{ ref('fct_revenue_by_period_region') }}{% endraw %} as a
+full outer join actual as a
   on a.period = e.period and a.region = e.region
-where a.revenue is null
+where e.expected_revenue is null
+   or a.revenue is null
    or abs(a.revenue - e.expected_revenue) > 0.005
 ```
 
-It returns a row for every signed-off figure that has moved or vanished. A half-cent tolerance means currency is compared to the cent, which is the rule parity tests should follow anyway: exact for counts and money, explicit for anything else.
+It returns a row for every signed-off figure that has moved or vanished, and for any new row that turns up inside a signed period. A half-cent tolerance means currency is compared to the cent, which is the rule parity tests should follow anyway: exact for counts and money, explicit for anything else.
+
+Know what this test can see. It reads a warehouse table, so a changed DAX measure or model relationship can move the dashboard and leave the test green. If the signed numbers are what a Power BI model displays, run the same comparison against a query on the model as well.
 
 If you are not on dbt, the idea survives without it. Keep the agreed values in a table or a file under version control, and run a query against the model on a schedule. The tool is not the point. Having something that can say no is.
 
@@ -60,3 +70,5 @@ The parity report is the one artifact of a migration that is about the business'
 The same instinct sits behind our [open specifications](/open-specifications/): write down what each number means while someone still remembers, so the next change, or the next platform, starts from a record and not a guess.
 
 Parity differences are only bugs if both sides were meant to match. If people keep editing the old platform mid-migration, [decide what happens to those changes first](/insights/the-old-dashboards-keep-changing/).
+
+*Updated 2026-12-27: the test now also catches new rows in a signed period, and I added that a warehouse test cannot see changes made inside a Power BI model.*

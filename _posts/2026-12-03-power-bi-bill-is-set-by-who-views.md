@@ -40,12 +40,12 @@ One more note, since it will come up in the vendor call. The same page says Micr
 
 You need four numbers, and none of them is a dashboard count. I have made the case before that [the dashboard count measures the wrong thing](/insights/dashboard-count-is-the-wrong-estimate/). This is the same point from the licensing side.
 
-1. **How many people actually open anything in a month.** Not accounts. A platform that has run for six years has accounts for people who left.
+1. **How many people actually open anything over a year.** A single month misses the quarterly readers. Not accounts. A platform that has run for six years has accounts for people who left.
 2. **How many of them only view.** The ones who never edit a card or build a report.
 3. **How many build or share.** These are your guaranteed seats, whichever way you buy.
 4. **Who views from outside the company.** Customers and partners follow different rules. Microsoft's page treats embedding separately, and I am not going to summarize those rules in a bullet. If you have external viewers, read the embedding section with someone who can sign a contract.
 
-Then take the current price list, which is regional and changes, and do the arithmetic both ways: viewers times a seat, against the capacity you would need, against the capacity plus the builders' seats. I am deliberately not giving prices here. They would be stale before you finished the sentence, and the break-even moves with exactly the numbers above.
+Then take the current price list, which is regional and changes, and do the arithmetic both ways. One total is viewers plus builders, all on seats, plus any smaller capacity you need anyway. The other is an F64 or larger capacity plus the builders' seats. I am deliberately not giving prices here. They would be stale before you finished the sentence, and the break-even moves with exactly the numbers above.
 
 ## What this does to the argument for leaving
 
@@ -58,3 +58,5 @@ If you want the first inputs without assembling them by hand, the [estate assess
 *Updated 2026-12-23: added that email subscription recipients generally need a paid license too.*
 
 *Updated 2026-12-24: the license requirement below F64 is about people inside your organization. External viewers of an app-owns-data embed need none.*
+
+*Updated 2026-12-27: the per-seat total now includes builders, and viewers are counted over a year.*

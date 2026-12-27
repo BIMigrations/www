@@ -90,6 +90,8 @@ Personalized Data Permissions and row-level security both filter rows by person.
 
 **How policies combine.** In Domo, separate policies on one DataSet are OR logic, and filters on two different columns within one policy are AND logic. In Power BI, a user can belong to more than one role and the roles are additive. The mapping follows: each Domo policy becomes a role, and a policy that filters two different columns becomes one role whose expression requires both. Getting this backwards gives people more rows or fewer rows than they had, with no error either way.
 
+Roles also add up across the whole model, not one table at a time. If several DataSets share a model, a role that filters only sales and another that filters only HR can together show one person all of both. [Microsoft's guidance](https://learn.microsoft.com/en-us/power-bi/guidance/rls-guidance) is to aim for a single role that grants everything a user needs.
+
 **Dynamic rules.** Domo offers Simple PDP, assigned by group, and Dynamic PDP, driven by user attributes. The Power BI pattern for the second is a user-mapping table and `USERPRINCIPALNAME()`. Microsoft notes that Test as role uses your own identity, so check guests and other special accounts by signing in as them.
 
 **Pipelines.** Domo applies PDP to DataFlows built on the DataSet, and says a DataFlow runs only if its owner is an admin with the right grant, owns the input, or is in All Rows. After migration the pipeline lives in the warehouse. For imported models, Microsoft says the security roles in the data source aren't used, so every rule that Domo enforced upstream has to be written again in the model or the warehouse, on purpose.

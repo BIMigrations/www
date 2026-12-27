@@ -27,7 +27,7 @@ One more rule matters for the filtered people. Separate policies on the same Dat
 
 So the line between filtered and unfiltered is who can edit the model. Usually that comes from a workspace role, but [Write permission can also be granted on the model itself](https://learn.microsoft.com/en-us/power-bi/guidance/powerbi-implementation-planning-security-report-consumer-planning), and row filters skip those people too. An analyst who needs to edit the model, or save reports into its workspace, needs a role above Viewer, and from that moment the row filters stop applying to them. One who only needs to build their own reports on it can stay a Viewer with Build permission, save them elsewhere, and stay filtered.
 
-Role membership has its own edges. You add users, or Microsoft Entra security groups, distribution groups and mail-enabled groups, in the Power BI service. Microsoft 365 groups aren't supported for role membership, and groups created inside Power BI can't be added. A user can be in several roles, and the roles are additive, the same union as Domo's OR. Domo's groups are Domo's own, so every group a PDP policy used has to be matched to something Power BI accepts.
+Role membership has its own edges. You add users, or Microsoft Entra security groups, distribution groups and mail-enabled groups, in the Power BI service. Microsoft 365 groups aren't supported for role membership, and groups created inside Power BI can't be added. A user can be in several roles, and the roles are additive. That is Domo's OR with a wider reach, because Power BI adds up roles across the whole model. If several DataSets land in one model, a role that filters only sales and another that filters only HR can together show one person all of both, since neither restricts the table the other was written for. [Microsoft's guidance](https://learn.microsoft.com/en-us/power-bi/guidance/rls-guidance) is to aim for a single role that grants everything a user needs, and I would design to that. Domo's groups are Domo's own, so every group a PDP policy used has to be matched to something Power BI accepts.
 
 ## Where the two lists fail to match
 
@@ -57,3 +57,5 @@ The same policies bite again at exit: an export run by an account the policies f
 *Updated 2026-12-23: an earlier version said any analyst building a report on the model loses row filtering. A Viewer with Build permission can build reports saved elsewhere and stays filtered.*
 
 *Updated 2026-12-24: a DataFlow reads every row whatever the policies say, and Power BI also skips row filters for anyone with Write permission on the model.*
+
+*Updated 2026-12-27: added that Power BI roles add up across every table in a model, so two narrow roles can together expose everything.*

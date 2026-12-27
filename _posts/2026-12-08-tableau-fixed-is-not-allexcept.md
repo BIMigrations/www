@@ -48,7 +48,9 @@ I have not run these two engines against each other. I have no Tableau or Power 
 4. Apply one on the FIXED dimension itself. These two should agree, which makes it a useful sanity check on your test setup.
 5. If the workbook uses context filters, add one and record it.
 
-Do it in Tableau, then in Power BI, and compare the five rows. A migration that has a five-row table like this for every FIXED expression has a parity report. A migration that does not has an assumption, and [parity](/insights/proving-parity/) is where assumptions go to be found. The same applies when a converter quotes a percentage of calculations translated: a FIXED that becomes valid DAX has not necessarily kept its numbers, which is part of why [those percentages deserve a question about what they measure](/insights/tableau-converter-claims-compared/). For the sibling problem, calculations that live in the view and not the model, see [Tableau table calculations live in the view. DAX measures live in the model.](/insights/tableau-table-calculations-live-in-the-view/)
+Run the list once for each way the sheet groups the number, including one without Region and one grouped by the field you filtered. A translation can pass with Region on the visual and fail when grouped by State.
+
+Do it in Tableau, then in Power BI, and compare the rows. A migration that has a five-row table like this for every FIXED expression has a parity report. A migration that does not has an assumption, and [parity](/insights/proving-parity/) is where assumptions go to be found. The same applies when a converter quotes a percentage of calculations translated: a FIXED that becomes valid DAX has not necessarily kept its numbers, which is part of why [those percentages deserve a question about what they measure](/insights/tableau-converter-claims-compared/). For the sibling problem, calculations that live in the view and not the model, see [Tableau table calculations live in the view. DAX measures live in the model.](/insights/tableau-table-calculations-live-in-the-view/)
 
 If your workbooks are headed for Power BI, the [Tableau calculations to DAX guide](/migration-guides/tableau-to-power-bi/) maps the functions and our [Tableau to Power BI migration](/tableau-to-power-bi/) page describes how we handle the rest. The same trap exists on the Domo side, and I wrote it up in [Beast Mode FIXED to DAX: where it bites](/insights/beast-mode-fixed-to-dax/).
 
@@ -57,3 +59,5 @@ The translation is one line. The decision about which filters count is the work.
 *Updated 2026-12-23: an earlier version said ALLEXCEPT on Sales leaves a filter on a related Product table in place. It clears it when the relationship is an ordinary many-to-one. The drift to watch first is Tableau's context filters.*
 
 *Updated 2026-12-24: added the case where the visual is not grouped or filtered by Region, and the limit of adding a column to ALLEXCEPT.*
+
+*Updated 2026-12-27: the test now repeats for each grouping of the sheet.*

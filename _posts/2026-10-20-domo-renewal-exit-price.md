@@ -30,7 +30,7 @@ Not by counting dashboards. I made the case [last week](/insights/dashboard-coun
 - **Security.** Personalized Data Permissions have to become row-level security that someone tests, role by role.
 - **Usage.** For every object above: does anyone open it? Anything dormant is cost you can delete before it ever becomes migration cost. That is the argument in [retire before you migrate](/insights/retire-before-you-migrate/).
 
-Put a row against each object type: how many, how many are used, who owns them. That table is the exit price, roughly. It will be wrong at the edges, but it will be wrong by a margin you can reason about, which a dashboard count never is.
+Put a row against each object type: how many, how many are used, who owns them. That table is the size of the exit. To turn it into a price, rebuild a few items of each type, time them, scale up, and add the new licenses, the warehouse and the months of running both. It will be wrong at the edges, but it will be wrong by a margin you can reason about, which a dashboard count never is.
 
 ## And read the contract
 
@@ -45,3 +45,5 @@ If you want the inventory without building it yourself, the [estate assessment](
 The Power BI side of that comparison has a price too, and [it is set by who views](/insights/power-bi-bill-is-set-by-who-views/), not by who builds.
 
 The agreement also sets a second date, after the contract ends: [a 30 day window to export your data](https://www.domo.com/company/service-terms) that only exists if you ask for it in writing first. I covered it in [Domo gives you 30 days to export, if you ask first](/insights/domo-export-window-ask-first/).
+
+*Updated 2026-12-27: a table of counts sizes the move but does not price it, so I added the step from one to the other.*

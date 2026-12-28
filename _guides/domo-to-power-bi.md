@@ -100,6 +100,66 @@ Roles also add up across the whole model, not one table at a time. If several Da
 
 A parity test for security is a table: one real user for each policy, one owner, one admin, one All Rows member, one person in no policy, and one guest if you have them. Row count in Domo, row count in Power BI. They match or the cutover waits. Domo's DomoStats reports on row policies, their conditions and their assignments are a good place to build the inventory (they are marked beta).
 
+## Beast Mode functions in *DAX*
+
+Many function names carry over and the behavior underneath does not. In the tables, `x` stands for a column such as `Sales[Amount]`. A function that reads a whole column belongs in a measure. These are starting points read from both vendors' documentation, not run side by side in live instances, so parity-test each one.
+
+### Aggregates
+
+| Beast Mode | Start with this DAX | Check this |
+|---|---|---|
+| `SUM(x)`, `MIN(x)`, `MAX(x)` | `SUM(x)`, `MIN(x)`, `MAX(x)` | Test under the same filters as the card. |
+| `AVG(x)` | `AVERAGE(x)` | DAX skips blank cells and counts zeros. |
+| `COUNT(x)` | `COUNT(x)` | DAX `COUNT` does not take TRUE/FALSE columns. Use `COUNTA` for those. |
+| `COUNT(DISTINCT x)` | `DISTINCTCOUNTNOBLANK(x)` | `DISTINCTCOUNT` counts BLANK as one more value. Standard SQL's distinct count skips NULL. |
+| `SUM(DISTINCT x)` | `SUMX(VALUES(x), x)` | Each value is added once, however many rows hold it. Confirm the card meant that. |
+| `APPROXIMATE_COUNT_DISTINCT(x)` | `APPROXIMATEDISTINCTCOUNT(x)` | Microsoft gives an error rate of about 1.6% for Import and Direct Lake models. Test parity with an exact count. |
+| `STDDEV_POP(x)`, `VAR_POP(x)` | `STDEV.P(x)`, `VAR.P(x)` | These take a column only. For an expression, use `STDEVX.P` or `VARX.P`. |
+
+### Math and logic
+
+| Beast Mode | Start with this DAX | Check this |
+|---|---|---|
+| `ROUND(x)` | `ROUND(x, 0)` | DAX requires the number of digits. |
+| `CEILING(x)` | `CEILING(x, 1)` | DAX needs a step. Domo lists `CEILING` and `FLOOR` with its aggregate functions, so see what the card shows before choosing what to round. |
+| `FLOOR(x)` | `INT(x)` | [`FLOOR(x, 1)` errors](https://learn.microsoft.com/en-us/dax/floor-function-dax) when `x` is negative. `INT` rounds down, so -4.3 becomes -5. |
+| `MOD(x, n)` | `MOD(x, n)` | DAX gives the result [the sign of the divisor](https://learn.microsoft.com/en-us/dax/mod-function-dax). Run a negative value through both. |
+| `a / b` | `DIVIDE(a, b)` | Returns BLANK on a zero divisor. If the card's guard showed 0, write `DIVIDE(a, b, 0)`. |
+| `CASE WHEN ... END` | `SWITCH(TRUE(), ...)` | Every result must be the same data type. A branch that returns a label and an `ELSE` that returns the raw number will not port as written. |
+| `x IN ('NY', 'TX')` | `x IN {"NY", "TX"}` | `IN` compares strictly, so a BLANK does not match 0 or an empty string. |
+| `x LIKE '%TX%'` | `CONTAINSSTRING(x, "TX")` | [Matches anywhere and ignores case](https://learn.microsoft.com/en-us/dax/containsstring-function-dax). For "ends with NY", use `RIGHT(x, 2) = "NY"`. |
+| `IFNULL(x, 0)` | `COALESCE(x, 0)` | On a measure, turning blanks into zeros can [fill a visual with empty groups](https://learn.microsoft.com/en-us/dax/best-practices/dax-avoid-converting-blank). |
+| `NULLIF(a, b)` | `IF(a = b, BLANK(), a)` | DAX `=` [treats BLANK as equal to 0 and to an empty string](https://learn.microsoft.com/en-us/dax/dax-operator-reference). Use `==` where that matters. |
+
+### Text
+
+| Beast Mode | Start with this DAX | Check this |
+|---|---|---|
+| `CONCAT(a, ' ', b)` | `a & " " & b` | DAX `CONCATENATE` takes only two arguments. Test a row with a missing part. |
+| `INSTR(x, 'e')` | `SEARCH("e", x, 1, 0)` | The arguments swap places. Without the final 0, [a miss is an error](https://learn.microsoft.com/en-us/dax/search-function-dax). `SEARCH` ignores case and `FIND` does not. |
+| `SUBSTRING(x, 1, 3)` | `MID(x, 1, 3)` | Same argument order. |
+| `LEFT(x, 3)`, `RIGHT(x, 3)`, `LENGTH(x)` | `LEFT(x, 3)`, `RIGHT(x, 3)`, `LEN(x)` | Spaces count toward the length. |
+| `LOWER(x)`, `UPPER(x)` | `LOWER(x)`, `UPPER(x)` | The model [ignores case when it stores text](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-data-types), so a column of results can come back with a different capitalization than the formula asked for. |
+| `REPLACE(x, 'a', 'b')` | `SUBSTITUTE(x, "a", "b")` | DAX has a `REPLACE` too, but it replaces by position. [`SUBSTITUTE` is case-sensitive](https://learn.microsoft.com/en-us/dax/substitute-function-dax). |
+| `TRIM(x)` | `TRIM(x)` | DAX also [reduces runs of spaces inside the text](https://learn.microsoft.com/en-us/dax/trim-function-dax) to one. Check any key used in a join. |
+
+### Dates
+
+| Beast Mode | Start with this DAX | Check this |
+|---|---|---|
+| `CURDATE()`, `NOW()` | `TODAY()`, `NOW()` | In the Power BI service, [`NOW` is in UTC](https://learn.microsoft.com/en-us/dax/now-function-dax) and `TODAY` returns the same date. In a calculated column it changes only at refresh. |
+| `DATEDIFF(later, earlier)` | `DATEDIFF(earlier, later, DAY)` | The order flips. Domo's example puts the current date first; [DAX is positive when the second date is later](https://learn.microsoft.com/en-us/dax/datediff-function-dax). |
+| `DATE_ADD(d, interval 12 day)` | `d + 12` | For months use `EDATE(d, n)`, which stops at the end of a shorter month. |
+| `LAST_DAY(d)` | `EOMONTH(d, 0)` | Returns a date for each row. Group the visual by it if the card grouped by month. |
+| `MONTHNAME(d)`, `DAYNAME(d)` | `FORMAT(d, "mmmm")`, `FORMAT(d, "dddd")` | The result is text and sorts alphabetically unless you set a sort column. |
+| `DATE_FORMAT(d, '%Y-%m')` | `FORMAT(d, "yyyy-mm")` | The format codes differ. Keep the real date for sorting and arithmetic. |
+| `DAYOFWEEK(d)` | `WEEKDAY(d)` | Both give 2 for a Monday by default. |
+| `DAYOFYEAR(d)` | `DATEDIFF(DATE(YEAR(d), 1, 1), d, DAY) + 1` | |
+| `WEEK(d, 11)` or `WEEK(d, 22)` | `WEEKNUM(d, return_type)` | The mode number does not carry over. Domo's reference says 11 starts the week on Sunday. [`WEEKNUM` 11 starts it on Monday](https://learn.microsoft.com/en-us/dax/weeknum-function-dax), and it lists no 22. Test a Sunday and the days around 1 January. |
+| `YEAR`, `QUARTER`, `MONTH`, `DAY`, `HOUR`, `MINUTE`, `SECOND` | Same names | A fiscal calendar needs a date table. |
+
+The tables leave out Domo's sketch functions, `STR_TO_DATE` and most of the time-of-day arithmetic. Convert strings to real dates in Power Query or the warehouse, before the model. The Beast Mode side of every row comes from [Domo's functions reference](https://domo.com/docs/s/article/360043429933).
+
 ## A migration *checklist*
 
 1. Export Domo metadata and usage; retire dormant cards and pages.
@@ -127,6 +187,6 @@ A parity test for security is a table: one real user for each policy, one owner,
 
 {% include faq.html items=page.faqs %}
 
-Sources: Domo's Knowledge Base pages on Personalized Data Permissions and Beast Mode FIXED Functions, and Microsoft Learn's pages on row-level security, object-level security, `ALLEXCEPT` and `ALLSELECTED`, all read on 18 October 2026. The note on related tables was checked against Microsoft's relationships page on 23 December 2026. Confirm each behavior in your own instance before you rely on it.
+Sources: Domo's Knowledge Base pages on Personalized Data Permissions and Beast Mode FIXED Functions, and Microsoft Learn's pages on row-level security, object-level security, `ALLEXCEPT` and `ALLSELECTED`, all read on 18 October 2026. The note on related tables was checked against Microsoft's relationships page on 23 December 2026. The function tables were checked against Domo's Beast Mode Functions Reference Guide and Microsoft's DAX reference on 28 December 2026. Confirm each behavior in your own instance before you rely on it.
 
 See also: [Domo to Power BI migration](/domo-to-power-bi/) · [Domo](/platforms/domo/) · [Power BI](/platforms/power-bi/) · [Full migration](/services/full-migration/) · [Risk & governance](/risk-governance/)

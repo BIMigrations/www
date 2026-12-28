@@ -46,7 +46,7 @@ Build the test around that:
 
 That is the argument in [proving parity after a BI migration](/insights/proving-parity/), applied to one construct. The same habit catches the calculation differences in [Tableau table calculations](/insights/tableau-table-calculations-live-in-the-view/), where the problem is also that the meaning lived in the view, not the formula.
 
-Our [Qlik to Power BI guide](/migration-guides/qlik-to-power-bi/) says simple set expressions translate directly to `CALCULATE`, and for a simple modifier that is mostly true, provided you test it under the axis and against a slicer. The identifier and the axis are the part that is not direct, and they are the part to put in the plan. The [Qlik platform page](/platforms/qlik/) lists what else needs care.
+Our [Qlik to Power BI guide](/migration-guides/qlik-to-power-bi/) says simple set expressions translate directly to `CALCULATE`, and for a simple modifier that is mostly true, provided you test it under the axis and against a slicer. The identifier and the axis are the part that is not direct, and they are the part to put in the plan. The guide also has [a starting DAX form for the common sets](/migration-guides/qlik-to-power-bi/#set-analysis-in-dax). The [Qlik platform page](/platforms/qlik/) lists what else needs care.
 
 Qlik's model lets a user say "ignore my selections." Power BI makes you name the columns. The names are the work. The data layer under the app is the other half of a Qlik move: [Power BI has no QVD](/insights/power-bi-has-no-qvd/), so decide who owns it first.
 

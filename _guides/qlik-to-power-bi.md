@@ -32,8 +32,8 @@ Qlik and Power BI both have powerful in-memory engines, but they're built on dif
 | Associative model | Star schema with relationships | Link tables and synthetic keys are removed. |
 | Master dimension | Column or hierarchy | |
 | Master measure | DAX measure | |
-| Set analysis | `CALCULATE` with filter arguments | Modifiers need careful translation. |
-| `Aggr()` | Virtual tables in DAX (`SUMMARIZE`, `ADDCOLUMNS`) | |
+| Set analysis | `CALCULATE` with filter arguments | [Patterns below](#set-analysis-in-dax). |
+| `Aggr()` | An iterator over a virtual table (`VALUES`, `SUMMARIZE`) | [Patterns below](#aggr-in-dax). |
 | Variable / `$(...)` expansion | Measure or parameter | |
 | Sheet | Report page | |
 | Bookmark | Bookmark | |
@@ -57,6 +57,105 @@ Qlik tolerates models Power BI can't use as-is. Reshape them into facts and dime
 ### Logic hidden in scripts
 
 Business rules often live in `IF` statements and mapping tables inside load scripts. Translating scripts into SQL models makes those rules visible and reviewable, often for the first time.
+
+## Set analysis in *DAX*
+
+The patterns below use one `Sales` table with `Region`, `Country`, `Customer`, `Product`, `Year`, `Amount` and `UnitPrice` columns, and a measure `[Total Sales] = SUM ( Sales[Amount] )`. They are read from Qlik's and Microsoft's documentation and have not been run side by side, so treat each one as a first draft to parity-test.
+
+Each Qlik expression here starts from the current selection. A [set modifier](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/SetAnalysis/set-modifiers.htm) written with `=` replaces the selection on that field. A plain `CALCULATE` filter also replaces the filter on that column, including one that comes from the chart's axis, so wrap it in `KEEPFILTERS` where the Qlik chart keeps splitting by that column. The `{1}` identifier has [its own traps](/insights/qlik-set-analysis-identifier/).
+
+| Qlik set | Start with this DAX | Check this |
+|---|---|---|
+| `Sum({<Year={2024}>} Amount)` | `CALCULATE ( [Total Sales], Sales[Year] = 2024 )` | A chart with Year on the axis. |
+| `Sum({<Country={'Sweden','Norway'}>} Amount)` | `CALCULATE ( [Total Sales], Sales[Country] IN { "Sweden", "Norway" } )` | Qlik matches single-quoted values by exact case. Power BI's engine [ignores case](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-data-types). |
+| `Sum({<Country={"S*"}>} Amount)` | `CALCULATE ( [Total Sales], FILTER ( ALL ( Sales[Country] ), LEFT ( Sales[Country], 1 ) = "S" ) )` | [Qlik searches](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/SetAnalysis/set-modifiers.htm) take double quotes and ignore case. |
+| `Sum({<Year={">2015"}>} Amount)` | `CALCULATE ( [Total Sales], Sales[Year] > 2015 )` | The same axis rule as the first row. |
+| `Sum({<Year=>} Amount)` | `CALCULATE ( [Total Sales], REMOVEFILTERS ( Sales[Year] ) )` | It also clears Year from the axis. |
+| `Sum({<Country-={'Sweden'}>} Amount)` | `CALCULATE ( [Total Sales], KEEPFILTERS ( Sales[Country] <> "Sweden" ) )` | `-=` [subtracts from the current selection](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/SetAnalysis/set-modifiers-using-assignments-implicit-set-operators.htm). Test with nothing selected, and with Sweden selected. |
+
+A [dollar-sign expansion](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/SetAnalysis/set-modifiers-dollar-sign-expansions.htm) such as `Sum({<Year={$(=Max(Year))}>} Amount)` is worked out from the current selection before the chart is drawn, so every row gets the same year. In DAX, hold that year in a variable:
+
+```dax
+VAR LastYear =
+    CALCULATE ( MAX ( Sales[Year] ), ALLSELECTED ( Sales ) )
+RETURN
+    CALCULATE ( [Total Sales], Sales[Year] = LastYear )
+```
+
+[`P()` and `E()`](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/SetAnalysis/set-modifiers-implicit-field-value-definitions.htm) build a list of values from another set. `Sum({<Customer=P({1<Product={'Shoe'}>} Customer)>} Amount)` is sales to customers who have ever bought a shoe, across all their products:
+
+```dax
+VAR Buyers =
+    CALCULATETABLE (
+        VALUES ( Sales[Customer] ),
+        REMOVEFILTERS ( Sales ),
+        Sales[Product] = "Shoe"
+    )
+RETURN
+    CALCULATE ( [Total Sales], KEEPFILTERS ( Buyers ) )
+```
+
+For `E()`, the customers who never bought one, keep the `Buyers` variable and [subtract it from everyone](https://learn.microsoft.com/en-us/dax/except-function-dax):
+
+```dax
+VAR Buyers =
+    CALCULATETABLE (
+        VALUES ( Sales[Customer] ),
+        REMOVEFILTERS ( Sales ),
+        Sales[Product] = "Shoe"
+    )
+VAR Everyone =
+    CALCULATETABLE ( VALUES ( Sales[Customer] ), REMOVEFILTERS ( Sales ) )
+RETURN
+    CALCULATE ( [Total Sales], KEEPFILTERS ( EXCEPT ( Everyone, Buyers ) ) )
+```
+
+`KEEPFILTERS` keeps a chart by customer split by customer. It also keeps a Customer slicer, which the Qlik set would have overridden.
+
+## `Aggr()` in *DAX*
+
+[`Aggr()`](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/aggr.htm) builds a temporary table, one row per value of its dimensions, and an outer function summarizes it. In DAX the iterator is the outer function and its first argument is the table.
+
+| Qlik | Start with this DAX | Check this |
+|---|---|---|
+| `Avg(Aggr(Sum(Amount), Customer))` | `AVERAGEX ( VALUES ( Sales[Customer] ), [Total Sales] )` | Use the measure. A bare `SUM` inside the iterator [does not filter to the current customer](https://learn.microsoft.com/en-us/dax/calculate-function-dax). |
+| `Max(Aggr(Sum(Amount), Customer))` | `MAXX ( VALUES ( Sales[Customer] ), [Total Sales] )` | Blank customer keys. |
+| `Count(Aggr(If(Sum(Amount) > 1000, Customer), Customer))` | `COUNTROWS ( FILTER ( VALUES ( Sales[Customer] ), [Total Sales] > 1000 ) )` | With no match, DAX returns [blank, not 0](https://learn.microsoft.com/en-us/dax/countrows-function-dax). |
+| `Avg(Aggr(Sum(Amount), Customer, Year))` | `AVERAGEX ( SUMMARIZE ( Sales, Sales[Customer], Sales[Year] ), [Total Sales] )` | Only pairs that have rows are averaged. |
+| `Avg(TOTAL Aggr(Sum(Amount), Customer))`, in a chart by Region | `CALCULATE ( AVERAGEX ( VALUES ( Sales[Customer] ), [Total Sales] ), ALLSELECTED ( Sales[Region] ) )` | Name every column on the chart's axis. |
+
+`Aggr()` with `NODISTINCT` or with a sort order on its dimension has no line-for-line form. Rewrite it from what the number is supposed to mean.
+
+## Qlik chart functions in *DAX*
+
+| Qlik | Start with this DAX | Check this |
+|---|---|---|
+| `Count(DISTINCT Customer)` | `DISTINCTCOUNTNOBLANK ( Sales[Customer] )` | `DISTINCTCOUNT` would count the blank. Test empty strings too. |
+| `Only(Region)` | `SELECTEDVALUE ( Sales[Region] )` | Both give nothing [when there is more than one value](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/BasicAggregationFunctions/only.htm). Test nulls. |
+| `Sum(TOTAL Amount)`, in a chart by Region and Product | `CALCULATE ( [Total Sales], ALLSELECTED ( Sales[Region], Sales[Product] ) )` | [`TOTAL` drops the chart's dimensions](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/define-aggregation-scope.htm) and keeps selections. |
+| `Sum(TOTAL <Region> Amount)`, same chart | `CALCULATE ( [Total Sales], ALLSELECTED ( Sales[Product] ) )` | A dimension added to the chart later must be added here. |
+| `Above(Sum(Amount))`, by month | `CALCULATE ( [Total Sales], OFFSET ( -1, ORDERBY ( 'Date'[Month Start] ) ) )` | Qlik follows the chart's sort order. This fixes it to month. |
+| `RangeSum(Above(Sum(Amount), 0, RowNo()))`, by month | `SUMX ( WINDOW ( 1, ABS, 0, REL, ORDERBY ( 'Date'[Month Start] ) ), [Total Sales] )` | Where the running total should restart. |
+| `Rank(Sum(Amount))`, by customer | `RANKX ( ALLSELECTED ( Sales[Customer] ), [Total Sales] )` | Ties. By default Qlik [shows a tied group as a range](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/RelationalFunctions/rank.htm), such as 3-4, and the number behind it depends on where the tie falls. [`RANKX`](https://learn.microsoft.com/en-us/dax/rankx-function-dax) gives one number, the lowest of the group. |
+| `Concat(DISTINCT Product, ', ')` | `CONCATENATEX ( VALUES ( Sales[Product] ), Sales[Product], ", ", Sales[Product] )` | Keep the last argument. Without it the [order is not guaranteed](https://learn.microsoft.com/en-us/dax/concatenatex-function-dax). |
+
+[`FirstSortedValue(Product, UnitPrice)`](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/BasicAggregationFunctions/firstsortedvalue.htm), the product with the lowest price, returns null on a tie. [`TOPN` returns every tied row](https://learn.microsoft.com/en-us/dax/topn-function-dax), so count before you pick:
+
+```dax
+VAR Cheapest =
+    TOPN (
+        1,
+        FILTER ( Sales, NOT ISBLANK ( Sales[UnitPrice] ) ),
+        Sales[UnitPrice], ASC
+    )
+RETURN
+    IF (
+        COUNTROWS ( SUMMARIZE ( Cheapest, Sales[Product] ) ) = 1,
+        MAXX ( Cheapest, Sales[Product] )
+    )
+```
+
+This returns the name when the tied rows are all the same product, which is how I would expect `FirstSortedValue(DISTINCT ...)` to behave. Check which form the old app used.
 
 ## A migration *checklist*
 

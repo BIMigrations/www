@@ -33,7 +33,7 @@ The Remove Duplicates default is case-sensitive, so `Acme Corp` and `ACME CORP` 
 
 Picture a customer table where the same account arrives in two spellings from two source systems. The old flow kept both. The new query keeps one, and every downstream count drops by a little. Nothing errors. Which behavior is right is a data question, and it is the owner's call, but the migration should make the change on purpose.
 
-Keeping the rows apart in the warehouse does not settle it either. A Fabric warehouse [uses a case-sensitive collation by default](https://learn.microsoft.com/en-us/fabric/data-warehouse/collation), but [the Power BI engine is case-insensitive](https://learn.microsoft.com/en-us/power-bi/connect-data/desktop-data-types) and treats `Acme Corp` and `ACME CORP` as the same value. Both rows can survive the load and still group as one customer in a report.
+Keeping the rows apart in the warehouse does not settle it either. A Fabric warehouse [uses a case-sensitive collation by default](https://learn.microsoft.com/en-us/fabric/data-warehouse/collation), but [the Power BI engine is case-insensitive](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-data-types) and treats `Acme Corp` and `ACME CORP` as the same value. Both rows can survive the load and still group as one customer in a report.
 
 ## How to find these before cutover
 

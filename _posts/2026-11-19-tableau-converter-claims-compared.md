@@ -4,29 +4,29 @@ heading: "A migration tool says <em>80%.</em> Of what?"
 description: Tableau to Power BI tools quote 60 to 90 percent automation. What eight vendor pages say, what they leave out, and the questions that make numbers comparable.
 author: amy-loomis
 image: /assets/img/og/tableau-converter-claims.png
-last_modified_at: 2026-12-24 14:05:00 -0500
+last_modified_at: 2026-12-28 11:30:00 -0500
 ---
 
-Open three Tableau to Power BI migration listings in three tabs and you will see three numbers. One promises "75–90% migration." One "automates 60-80% of the migration process." One "automates 80% of the conversion work." They look comparable. They are not, because none of them says what the percentage is a percentage of.
+Open three Tableau to Power BI migration listings in three tabs and you will see three numbers. One promises "75–90% migration." One "automates 60-80% of the migration process." One "automates 80% of the conversion work." They look comparable. They are not, because none of them says how the percentage is counted.
 
 I read eight vendor pages and listings, plus Microsoft's migration guidance and a Microsoft community blog guide. Here is what they say, and what a buyer should ask before any of those numbers goes into a business case.
 
 ## What are the claims, side by side?
 
-Quotes are exact. I read every page below on 24 and 25 October 2026 and re-checked the figures on 18 November. Listings change, so check the date.
+Quotes are exact. I read every page below on 24 and 25 October 2026, re-checked the figures on 18 November and read them again on 28 December. Listings change, so check the date.
 
 | Approach | The headline claim | What the page says it converts | Price |
 |---|---|---|---|
-| Pulse Convert | "One-click 75–90% migration Guaranteed" | A .twbx file in, a Power BI file out. LOD, table calcs, parameters and security: not stated | Not stated; offers a free proof of concept on 5 dashboards |
-| DataFactZ migration agent | "automates 60-80% of the migration process" and "75% automated calculation accuracy on first pass" | PBIP/TMDL artifacts and semantic models; AI-assisted DAX for LOD, table calcs and parameters. Layout and security: not stated | Not stated |
-| Kanerika FLIP | "automates 80% of the conversion work" | Connections, relationships, calculated fields to DAX, dashboards with matching charts and filters | Not stated; says large estates with complex calculated fields "can take 3 to 5 months" |
+| Pulse Convert | "One-click 75–90% migration Guaranteed" | A .twbx file in, a Power BI file out. LOD, table calcs, parameters and security: not stated | Listed as "Starts at $0.001/year"; offers a free proof of concept on 5 dashboards |
+| DataFactZ migration agent | "automates 60-80% of the migration process" and "75% automated calculation accuracy on first pass" | PBIP/TMDL artifacts and semantic models; AI-assisted DAX for LOD, table calcs and parameters. Layout and security: not stated | $1,500 |
+| Kanerika FLIP | "automates 80% of the conversion work" | Connections, relationships, calculated fields to DAX (LOD expressions included), row-level security, dashboards with matching charts and filters. Table calcs and parameters: not stated | Not stated; says large estates with complex calculated fields "can take 3 to 5 months" |
 | MAQ Software | No percentage | An assessment that inventories workbooks and converts LOD measures to DAX, plus a base report that mirrors the Tableau layout and a gap summary | Assessment described as free |
 | KPI Partners | "Up to 70% reduction in cost" | Sorts content into 100% migrated, partially migrated or unsupported, without saying which objects fall in which bucket | Assessment free |
 | Genpact | "Eliminates the need for manual conversion" | "Reports", with no detail on calculations, LOD, parameters or security | Not stated |
 | BIChart | "Lower migration project costs by up to 80%" | Workbooks, data sources, dashboards, visuals. Calculations and security: not mentioned | Contact the vendor |
 | Manual rebuild, per Microsoft's guidance | None | A staged plan: requirements, proof of concept, build, then [validate data accuracy, security, functionality and performance](https://learn.microsoft.com/en-us/power-bi/guidance/powerbi-migration-create-validate-content) | Your team's time |
 
-Two things stand out. The percentages measure different things: steps automated, calculations converted, effort saved, cost cut. And the cells that would let you judge a tool (what happens to a level-of-detail expression, a table calculation, row-level security) are mostly blank.
+Two things stand out. The percentages measure different things: steps automated, calculations converted, effort saved, cost cut. And the detail that would let you judge a tool is thin. Of the eight, three mention converting level-of-detail expressions (DataFactZ, Kanerika and MAQ Software), one mentions table calculations (DataFactZ) and one row-level security (Kanerika).
 
 ## Why isn't "80% automated" a number you can plan with?
 
@@ -36,7 +36,7 @@ If a tool converts 80% of your calculated fields and the other 20% are the ones 
 
 One of the eight, Inforiver, sells visuals rather than a converter, and its own page says that "a direct, automated conversion of Tableau reports and dashboards to Power BI is generally not possible." That is the other end of the range, and it is also unquantified.
 
-Percentages also say nothing about whether the numbers match afterward. Microsoft's validation stage asks you to match the new report's data to the legacy report, or explain the difference. I did not find that step described on any of the vendor pages.
+Percentages also say nothing about whether the numbers match afterward. Microsoft's validation stage asks you to match the new report's data to the legacy report, or explain the difference. Kanerika's page says "Every migrated report is validated against its Tableau original before handoff", and that is a sentence to ask every vendor for. The other pages that mention validation, testing or quality assurance do not say what gets compared with what.
 
 ## What should you ask a vendor instead?
 
@@ -56,3 +56,5 @@ Not in the table. Our Tableau work is a service that starts with a free scan of 
 An honest tool is one that tells you where it stops. The best sentence on any of these pages is "flags conversion edge cases." It is also the least quoted.
 
 *Updated 2026-12-23: Microsoft's migration guidance does ask for a data comparison with the legacy report. Two points I had credited to that guidance come from a Microsoft Tech Community blog.*
+
+*Updated 2026-12-28: I wrote that I had not found a comparison against the legacy report on any of the vendor pages. Kanerika's page describes one. I also had two prices as not stated when the listings show figures (DataFactZ and Pulse Convert), and left row-level security and LOD expressions out of the Kanerika row. The table and the text around it are corrected.*

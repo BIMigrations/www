@@ -4,7 +4,7 @@ heading: "Test the migration on your <em>hardest</em> dashboards."
 description: "Any vendor can convert a simple chart. A proof of concept should hit Beast Modes, Magic ETL, row-level security and reconciliation. Use this checklist."
 author: amy-loomis
 image: /assets/img/og/test-an-automated-domo-migration.png
-last_modified_at: 2026-12-27 16:04:35 -0500
+last_modified_at: 2026-12-28 11:36:01 -0500
 ---
 
 "Automated" is the most overloaded word in BI migration. To one vendor it means a script that exports Domo card definitions. To another it means a tool that reads the whole estate and writes a native Power BI model. Both will say it in a sales call, and both will convert a bar chart perfectly.

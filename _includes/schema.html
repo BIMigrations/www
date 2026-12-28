@@ -2,7 +2,15 @@
 {%- assign base = site.url | append: site.baseurl -%}
 {%- if page.url == "/" %}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","@id":"{{ base }}/#organization","name":"BI Migrations","legalName":"BI Migrations, LLC","url":"{{ base }}/","logo":"{{ base }}/assets/img/logo.png","description":{{ site.description | strip_newlines | jsonify }},"knowsAbout":["BI migration","Domo to Power BI migration","Tableau to Power BI migration","Qlik to Power BI migration","Looker to Power BI migration","Power BI","DAX","Semantic models","Row-level security"]}
+{"@context":"https://schema.org","@type":"Organization","@id":"{{ base }}/#organization","name":"BI Migrations","legalName":"BI Migrations, LLC","url":"{{ base }}/","logo":"{{ base }}/assets/img/logo.png","description":{{ site.description | strip_newlines | jsonify }},"knowsAbout":["BI migration","Domo to Power BI migration","Tableau to Power BI migration","Qlik to Power BI migration","Looker to Power BI migration","Power BI","DAX","Semantic models","Row-level security"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"BI migration services","itemListElement":[
+{"@type":"Offer","itemOffered":{"@type":"Service","name":"Domo to Power BI migration","url":"{{ base }}/domo-to-power-bi/"}},
+{"@type":"Offer","itemOffered":{"@type":"Service","name":"Tableau to Power BI migration","url":"{{ base }}/tableau-to-power-bi/"}},
+{"@type":"Offer","itemOffered":{"@type":"Service","name":"Domo to Superset migration","url":"{{ base }}/domo-to-superset/"}},
+{"@type":"Offer","itemOffered":{"@type":"Service","name":"Domo to Lightdash migration","url":"{{ base }}/domo-to-lightdash/"}},
+{"@type":"Offer","itemOffered":{"@type":"Service","name":"BI platform migration","url":"{{ base }}/services/full-migration/"}},
+{"@type":"Offer","itemOffered":{"@type":"Service","name":"BI estate assessment","url":"{{ base }}/services/estate-assessment/"}},
+{"@type":"Offer","itemOffered":{"@type":"Service","name":"BI rationalization","url":"{{ base }}/services/rationalization/"}}
+]}}
 </script>
 {%- endif %}
 {%- if page.layout == "page" and page.url != "/404.html" %}

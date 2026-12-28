@@ -4,6 +4,9 @@ heading: "Retire first. <em>Migrate less.</em>"
 lead: "Most estates carry years of dormant, duplicated and conflicting content. Rationalization removes it before migration, so you only pay to move what people actually use."
 description: "BI rationalization: retire dormant, duplicated and conflicting dashboards before migration, so you only pay to move what people actually use."
 permalink: /services/rationalization/
+service:
+  name: BI rationalization
+  type: BI rationalization
 redirect_from:
   - /services/rationalisation/
 accent: amber

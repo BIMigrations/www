@@ -3,6 +3,9 @@ title: Estate assessment
 heading: "Know your estate <em>before</em> you move it."
 description: An evidence-based picture of your BI estate (what's there, what's used, what's worth moving) and a migration plan you can put a budget against.
 permalink: /services/estate-assessment/
+service:
+  name: BI estate assessment
+  type: BI estate assessment
 covers:
   - title: Inventory
     text: Every dataset, transformation, calculated field, dashboard and permission, with its dependencies.

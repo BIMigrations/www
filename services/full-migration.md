@@ -4,6 +4,9 @@ heading: "The whole estate. <em>Rebuilt natively.</em>"
 lead: "From first scan to final cutover: your BI estate translated into open specifications and regenerated natively on the BI platform you choose, with parity proved along the way."
 description: "End-to-end BI migration: your estate translated into open specifications and regenerated natively on your chosen BI platform, with parity proved."
 permalink: /services/full-migration/
+service:
+  name: BI platform migration
+  type: BI platform migration
 phases:
   - title: Scan
     text: A read-only crawl inventories the estate and its usage.

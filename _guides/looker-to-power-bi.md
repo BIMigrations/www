@@ -95,6 +95,89 @@ A Looker `access_filter` takes a fully scoped field and a user attribute. Looker
 
 A parity test for security is a table: one real user per role, the row count each sees in Looker, the row count each sees in Power BI. They match or the cutover waits.
 
+## Measure types in *DAX*
+
+The patterns below use an `Orders` table with `Order ID`, `Customer ID`, `Region`, `Status`, `Amount`, `Created At` and `Shipped At` columns, a many-to-one relationship to it from `Order Items`, a `Date` table related to the order's date with a `Month Start` column, and a measure `[Total Amount] = SUM ( Orders[Amount] )`. They are read from Looker's and Microsoft's documentation and have not been run side by side, so treat each one as a first draft to parity-test.
+
+| Looker measure | Start with this DAX | Check this |
+|---|---|---|
+| `type: count` on orders | `COUNTROWS ( Orders )` | Split by a column of `Order Items`, a single-direction relationship will not filter `Orders`. For that visual, add [`CROSSFILTER`](https://learn.microsoft.com/en-us/dax/crossfilter-function-dax), as shown below. |
+| `type: count_distinct` on `customer_id` | `DISTINCTCOUNTNOBLANK ( Orders[Customer ID] )` | `DISTINCTCOUNT` would count the blank. Test empty strings too. |
+| `type: sum_distinct`, key `order_id`, on a flat table of order lines | `SUMX ( VALUES ( Lines[Order ID] ), CALCULATE ( MAX ( Lines[Order Shipping] ) ) )` | Looker [requires one value per key](https://docs.cloud.google.com/looker/docs/reference/param-measure-types). Where the data breaks that, `MAX` picks the largest and says nothing. |
+| `type: median` | `MEDIAN ( Orders[Amount] )` | Test an even number of rows, and nulls. |
+| `type: percentile`, `percentile: 75` | `PERCENTILE.INC ( Orders[Amount], 0.75 )` | A different rule. See below. |
+| `type: percent_of_total`, by region | `DIVIDE ( [Total Amount], CALCULATE ( [Total Amount], ALLSELECTED ( Orders[Region] ) ) )` | Looker [divides by the total of the rows the query returned](https://docs.cloud.google.com/looker/docs/reference/param-measure-types). Name every column on the visual's axis. |
+| `type: running_total`, by month | `SUMX ( WINDOW ( 1, ABS, 0, REL, ORDERBY ( 'Date'[Month Start] ) ), [Total Amount] )` | Looker follows the query's sort order. This fixes it to month. |
+| `type: list` | `CONCATENATEX ( VALUES ( Orders[Status] ), Orders[Status], ", ", Orders[Status] )` | Keep the last argument. Without it the [order is not guaranteed](https://learn.microsoft.com/en-us/dax/concatenatex-function-dax). |
+
+A count of orders that still splits correctly by product:
+
+```dax
+Orders With Item =
+CALCULATE (
+    COUNTROWS ( Orders ),
+    CROSSFILTER ( 'Order Items'[Order ID], Orders[Order ID], BOTH )
+)
+```
+
+Check orders that have no items. They count in the total and appear under no product.
+
+Percentiles will not match to the decimal. Looker's reference [rounds a fractional position up, and averages two values when the position is a whole number](https://docs.cloud.google.com/looker/docs/reference/param-measure-types). Its own example is 20 test scores with 82 in 15th place and 87 in 16th, where the 75th percentile is 84.5. `PERCENTILE.INC` [interpolates](https://learn.microsoft.com/en-us/dax/percentile-inc-function-dax), and by the usual inclusive method the same scores give 83.25. If a percentile is in a contract or a service level, decide which rule the business means before anyone signs off.
+
+`percent_of_previous` compares a cell with the one above it. Format this measure as a percentage, and check one month against a Looker export, because Looker's number [is already multiplied by 100](https://docs.cloud.google.com/looker/docs/reference/param-measure-types):
+
+```dax
+Amount Vs Previous Month =
+VAR Previous =
+    CALCULATE ( [Total Amount], OFFSET ( -1, ORDERBY ( 'Date'[Month Start] ) ) )
+RETURN
+    IF ( NOT ISBLANK ( Previous ), DIVIDE ( [Total Amount] - Previous, Previous ) )
+```
+
+## `yesno` and nulls
+
+A Looker `yesno` dimension [shows Yes when the condition is true and No otherwise](https://docs.cloud.google.com/looker/docs/reference/param-dimension-filter-parameter-types), so a null amount reads No for `${amount} = 0`. DAX [treats BLANK as equal to 0 in every comparison except `==`](https://learn.microsoft.com/en-us/dax/dax-operator-reference). `Orders[Amount] = 0` is true for a blank row, and so is `Orders[Amount] < 100`.
+
+```dax
+Is Zero = Orders[Amount] == 0
+
+Is Small = NOT ISBLANK ( Orders[Amount] ) && Orders[Amount] < 100
+```
+
+## Timeframes and durations in *DAX*
+
+| Looker | Start with this DAX | Check this |
+|---|---|---|
+| `created_week` | `'Date'[Date] - WEEKDAY ( 'Date'[Date], 2 ) + 1` | Looker weeks [start on Monday unless `week_start_day` says otherwise](https://docs.cloud.google.com/looker/docs/reference/param-field-dimension-group). |
+| `created_month` | `DATE ( YEAR ( 'Date'[Date] ), MONTH ( 'Date'[Date] ), 1 )` | Looker [converts time zones by default](https://docs.cloud.google.com/looker/docs/reference/param-field-dimension-group). Convert upstream, before taking the date. |
+| `created_hour_of_day` | `HOUR ( Orders[Created At] )` | Belongs on the fact table, not the date table. The same time zone rule applies. |
+| Duration in days | `DATEDIFF ( Orders[Created At], Orders[Shipped At], DAY )` | `DATEDIFF` [counts boundaries crossed](https://learn.microsoft.com/en-us/dax/datediff-function-dax) and Looker [rounds durations down](https://docs.cloud.google.com/looker/docs/reference/param-field-dimension-group). Test two times a few hours apart across midnight. |
+
+Months are where this shows. Looker counts only complete months, so 26 September to 25 October is zero, while `DATEDIFF` answers one. Where the end is on or after the start, this calculated column follows Looker's rule:
+
+```dax
+Months To Ship =
+IF (
+    NOT ISBLANK ( Orders[Shipped At] ),
+    DATEDIFF ( Orders[Created At], Orders[Shipped At], MONTH )
+        - IF ( DAY ( Orders[Shipped At] ) < DAY ( Orders[Created At] ), 1, 0 )
+)
+```
+
+## Access filters in *DAX*
+
+For an `access_filter` on region, keep one row per user per allowed value in a `User Region` table with `Email` and `Region` columns, and put this filter on `Orders` in a role:
+
+```dax
+Orders[Region]
+    IN CALCULATETABLE (
+        VALUES ( 'User Region'[Region] ),
+        'User Region'[Email] = USERPRINCIPALNAME ()
+    )
+```
+
+Do not copy user attribute values across as they stand. With the String Filter (advanced) data type, [one value can hold a list or a filter expression](https://docs.cloud.google.com/looker/docs/admin-panel-users-user-attributes), including [wildcards and exclusions](https://docs.cloud.google.com/looker/docs/filter-expressions). Its reference tells you to [give `%, NULL` to a user who should see every string value](https://docs.cloud.google.com/looker/docs/reference/param-explore-access-filter). In the table that person needs a row for every region and a plan for blank ones, or a role of their own. A user with no rows sees no data here, where Looker shows an error.
+
 ## A migration *checklist*
 
 1. Parse LookML and usage; retire explores, Looks and dashboards nobody queries.
@@ -109,6 +192,6 @@ A parity test for security is a table: one real user per role, the row count eac
 
 {% include faq.html items=page.faqs %}
 
-Sources: Looker's reference pages for measure `filters`, measure types, `access_filter` and persistent derived tables (docs.cloud.google.com/looker), and Microsoft Learn's pages on `CALCULATE` and row-level security.
+Sources: Looker's reference pages for measure `filters`, measure types, dimension groups, `yesno`, user attributes, filter expressions, `access_filter` and persistent derived tables (docs.cloud.google.com/looker), and Microsoft Learn's DAX reference and row-level security pages.
 
 See also: [Looker](/platforms/looker/) · [Power BI](/platforms/power-bi/) · [Risk & governance](/risk-governance/)

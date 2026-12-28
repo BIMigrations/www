@@ -8,7 +8,7 @@ to: Power BI
 order: 2
 faqs:
   - q: How do Tableau LOD expressions translate to DAX?
-    a: "`{FIXED ...}` usually becomes `CALCULATE` with `ALLEXCEPT` or `REMOVEFILTERS`, `{INCLUDE ...}` becomes a measure that iterates a finer grain with `SUMX` over `VALUES`, and `{EXCLUDE ...}` becomes `CALCULATE` removing that dimension's filters. The part that needs care is filters: Tableau computes `FIXED` before dimension filters but after context filters, while DAX applies filter context unless you remove it explicitly."
+    a: "`{FIXED ...}` usually becomes `CALCULATE` with `REMOVEFILTERS`, plus `VALUES` for each fixed column, `{INCLUDE ...}` becomes a measure that iterates a finer grain with `SUMX` over `VALUES`, and `{EXCLUDE ...}` is usually closest to `CALCULATE` with `ALLSELECTED` on that dimension, so that slicers still apply. The part that needs care is filters: Tableau computes `FIXED` before dimension filters but after context filters, while DAX applies filter context unless you remove it explicitly."
   - q: What replaces Tableau table calculations in Power BI?
     a: "`RUNNING_SUM` and `WINDOW_AVG` map to `WINDOW` or visual calculations, `LOOKUP` maps to `OFFSET`, and `RANK` maps to `RANK` or `RANKX`. `PREVIOUS_VALUE` is recursive and has to be redesigned. A table calculation's result depends on its addressing and partitioning, which can differ from sheet to sheet, so record the addressing for each use first. One Tableau calculation often becomes several DAX measures."
   - q: How do I write AVG of a FIXED expression in DAX?
@@ -28,9 +28,9 @@ This guide covers the part of a [Tableau to Power BI migration](/tableau-to-powe
 |---|---|---|
 | Row-level calculated field | Calculated column, or a column upstream | Compute it in the warehouse where possible. |
 | Aggregate calculated field | DAX measure | |
-| `{FIXED ...}` | `CALCULATE` with `ALLEXCEPT` or `REMOVEFILTERS` | Tableau holds the grain whatever the view. Test that the DAX does too. |
+| `{FIXED ...}` | `CALCULATE` with `REMOVEFILTERS` and `VALUES` | Tableau holds the grain whatever the view. Test that the DAX does too. |
 | `{INCLUDE ...}` | Measure iterating a finer grain (`SUMX` over `VALUES`) | |
-| `{EXCLUDE ...}` | `CALCULATE` removing a dimension's filters | |
+| `{EXCLUDE ...}` | `CALCULATE` with `ALLSELECTED` on the dimension | Dimension filters still apply. |
 | `RUNNING_SUM`, `WINDOW_AVG` | `WINDOW`, or visual calculations | Partitioning becomes explicit. |
 | `LOOKUP` | `OFFSET` | |
 | `PREVIOUS_VALUE` | Redesigned, often as a cumulative window | It reads its own previous result. |
@@ -59,6 +59,81 @@ Expressions such as `AVG({FIXED [Customer] : SUM([Sales])})` need an explicit it
 ### Blended data sources
 
 Calculations that mix fields from a primary and a secondary data source rely on blending semantics. Model the relationship properly first; the DAX is usually simpler afterwards.
+
+## LOD expressions in *DAX*
+
+The patterns below use a `Sales` table with `Region`, `Customer` and `Amount` columns. They are read from the [Tableau](https://help.tableau.com/current/pro/desktop/en-us/calculations_calculatedfields_lod_filters.htm) and Microsoft documentation and have not been run side by side, so treat each one as a first draft to parity-test.
+
+`{FIXED [Region] : SUM([Sales])}`
+
+```dax
+CALCULATE (
+    SUM ( Sales[Amount] ),
+    REMOVEFILTERS ( Sales ),
+    VALUES ( Sales[Region] )
+)
+```
+
+This clears the filters on `Sales`, then puts the current region back. It also clears anything you had set as a context filter in Tableau, which `FIXED` would have kept, so add those back the same way. A bare [`ALLEXCEPT`](https://learn.microsoft.com/en-us/dax/allexcept-function-dax) keeps only filters that are actually applied to the columns you list, so a visual grouped by state alone can return every region's total.
+
+`{SUM([Sales])}`, fixed at the whole table, is the same pattern without the `VALUES` line.
+
+`AVG({INCLUDE [Customer] : SUM([Sales])})`
+
+```dax
+AVERAGEX (
+    VALUES ( Sales[Customer] ),
+    CALCULATE ( SUM ( Sales[Amount] ) )
+)
+```
+
+`{EXCLUDE [Region] : SUM([Sales])}`
+
+```dax
+CALCULATE (
+    SUM ( Sales[Amount] ),
+    ALLSELECTED ( Sales[Region] )
+)
+```
+
+The tempting translation is `REMOVEFILTERS ( Sales[Region] )`. Tableau applies dimension filters before `EXCLUDE`, so a user who filters to two regions expects the total of those two. [`ALLSELECTED`](https://learn.microsoft.com/en-us/dax/allselected-function-dax) keeps the outer filter and ignores the grouping inside the visual. `REMOVEFILTERS` would total every region.
+
+## Table calculations in *DAX*
+
+These assume a monthly visual on `'Date'[Month Start]` and a measure called `[Total Sales]`. If your addressing runs across something else, the `ORDERBY` changes with it.
+
+| Tableau | Start with this DAX | Check this |
+|---|---|---|
+| `RUNNING_SUM(SUM([Sales]))` | `SUMX ( WINDOW ( 1, ABS, 0, REL, ORDERBY ( 'Date'[Month Start] ) ), [Total Sales] )` | Where it should restart. |
+| `WINDOW_AVG(SUM([Sales]), -2, 0)` | `AVERAGEX ( WINDOW ( -2, REL, 0, REL, ORDERBY ( 'Date'[Month Start] ) ), [Total Sales] )` | The first two rows average fewer than three values, in both tools. |
+| `LOOKUP(SUM([Sales]), -1)` | `CALCULATE ( [Total Sales], OFFSET ( -1, ORDERBY ( 'Date'[Month Start] ) ) )` | It moves by rows, so a missing month shifts the comparison. |
+| `LOOKUP(SUM([Sales]), FIRST())` | `CALCULATE ( [Total Sales], INDEX ( 1, ORDERBY ( 'Date'[Month Start] ) ) )` | For `LAST()`, use position `-1`. |
+| `TOTAL(SUM([Sales]))` | `CALCULATE ( [Total Sales], ALLSELECTED ( 'Date'[Month Start] ) )` | Which fields partition the total. |
+| `INDEX()` | `ROWNUMBER ( ORDERBY ( 'Date'[Month Start] ) )` | Sort direction. |
+| `RANK(SUM([Sales]))` | `RANKX ( ALLSELECTED ( Sales[Customer] ), [Total Sales] )` | [`RANKX`](https://learn.microsoft.com/en-us/dax/rankx-function-dax) treats a blank as 0; [Tableau ignores nulls](https://help.tableau.com/current/pro/desktop/en-us/functions_functions_tablecalculation.htm) when ranking. |
+| `RANK_DENSE(SUM([Sales]))` | `RANKX ( ALLSELECTED ( Sales[Customer] ), [Total Sales], , DESC, Dense )` | The same blank rule. |
+
+`RANK_UNIQUE` and `RANK_MODIFIED` have no matching tie option in `RANKX`, and `PREVIOUS_VALUE` needs a redesign. Where a calculation only ever serves one visual, a [visual calculation](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-visual-calculations-overview) such as `RUNNINGSUM ( [Total Sales] )` is shorter. It lives in that visual, so it is not a reusable model measure.
+
+## Tableau functions in *DAX*
+
+In the table, `x` and `y` are values, `s` is text and `d`, `a` and `b` are dates.
+
+| Tableau | Start with this DAX | Check this |
+|---|---|---|
+| `ZN(x)`, `IFNULL(x, y)` | `COALESCE ( x, 0 )`, `COALESCE ( x, y )` | Where a blank was hiding an empty row. |
+| `ISNULL(x)` | `ISBLANK ( x )` | |
+| `IIF(x < 10, ...)` | `IF ( x < 10, ... )` | A blank passes `x < 10`, because DAX [compares it as 0](https://learn.microsoft.com/en-us/dax/dax-operator-reference). Test `ISBLANK` first. |
+| `COUNTD(x)` | `DISTINCTCOUNTNOBLANK ( Sales[Customer] )` | `DISTINCTCOUNT` counts the blank. |
+| `ATTR(x)` | `SELECTEDVALUE ( Sales[Region], "*" )` | Columns with nulls, which `ATTR` ignores. |
+| `CONTAINS(s, "abc")` | `CONTAINSSTRING ( s, "abc" )` | DAX [ignores case and reads `?` and `*` as wildcards](https://learn.microsoft.com/en-us/dax/containsstring-function-dax). |
+| `FIND(s, "-")` | `FIND ( "-", s, 1, 0 )` | The first two arguments swap. [DAX `FIND`](https://learn.microsoft.com/en-us/dax/find-function-dax) is case-sensitive. |
+| `MID(s, 3)` | `MID ( s, 3, LEN ( s ) )` | DAX [requires the length](https://learn.microsoft.com/en-us/dax/mid-function-dax). |
+| `INT(x)` | `TRUNC ( x )` | Not DAX `INT`, which [rounds down](https://learn.microsoft.com/en-us/dax/int-function-dax): -9.7 becomes -10, where Tableau gives -9. |
+| `ROUND(x)` | `ROUND ( x, 0 )` | |
+| `DATEDIFF('month', a, b)` | `DATEDIFF ( a, b, MONTH )` | DAX has no week-start argument. |
+| `DATEADD('month', 1, d)` | `EDATE ( d, 1 )` | DAX `DATEADD` is a different thing: it shifts a column of dates. |
+| `DATEPART('month', d)` | `MONTH ( d )` | Fiscal calendars belong in the date table. |
 
 ## A migration *checklist*
 

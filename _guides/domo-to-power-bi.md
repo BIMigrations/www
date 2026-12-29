@@ -15,6 +15,8 @@ faqs:
     a: "Nothing matches directly. Domo's FIXED has four filter behaviors: a bare `FIXED (BY ...)` keeps every filter, `FILTER NONE` applies none, `FILTER ALLOW` applies only the fields you name, and `FILTER DENY` applies all except the fields you name. `ALLEXCEPT` and `ALLSELECTED` in DAX match none of the four exactly. For each FIXED Beast Mode, write down which behavior it had, then test with a filter on one dimension at a time."
   - q: How do Domo PDP policies map to Power BI row-level security?
     a: "Each Domo policy becomes a row-level security role, and a policy that filters two different columns becomes one role whose expression requires both. Domo treats separate policies as OR logic, and Power BI roles are additive. RLS filters only people who can't edit the model, so an All Rows member needs a decision, not a port. RLS also can't hide columns, which takes object-level security."
+  - q: What replaces Domo apps, Workflows and embeds in Power BI?
+    a: "None of them becomes part of a semantic model. Screens that take input go to Power Apps or to translytical task flows, automations to Power Automate, and embedded views to Publish to web or Power BI embedded analytics, each with limits of its own. Inventory them separately from cards, with an owner and a decision to rebuild, replace or retire."
   - q: What happens to Magic ETL flows?
     a: "Heavy transformations belong upstream of the model, in warehouse SQL pipelines or Power Query. Dedupe steps need care: Remove Duplicates, Rank & Window and Group By all keep one row, and Domo's documentation does not say how ties resolve. Write the tiebreaker down before the flow is rebuilt as SQL."
 last_modified_at: 2026-12-29 08:01:49 -0500
@@ -162,9 +164,26 @@ The tables leave out Domo's sketch functions, `STR_TO_DATE` and most of the time
 
 *Updated December 2026: several patterns now handle blanks and zero divisors.*
 
+## Apps, forms, Workflows and *embeds*
+
+Cards and DataSets are what people count. A Domo instance can also hold apps that take input, automations, upload jobs and views embedded in other people's websites. None of those turns into a semantic model. The closest Microsoft options are below, read from both vendors' documentation and not run side by side.
+
+| In Domo | Where to look | Check before you promise it |
+|---|---|---|
+| [App Studio apps](https://www.domo.com/docs/s/article/000005295) | Report pages for the reading, [Power Apps](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/powerapps-custom-visual) for screens that take input | The Power Apps visual passes at most 1,000 records to the app, can't filter the report or send data back to it, and isn't supported when you embed for your customers. |
+| [Forms](https://www.domo.com/docs/s/article/000005171) and [AppDB](https://www.domo.com/docs/s/article/9221297758615) | [Translytical task flows](https://learn.microsoft.com/en-us/power-bi/create-reports/translytical-task-flow-overview), where a report calls a Fabric user data function, or a Power Apps app | AppDB stores JSON documents. The write-back sources Microsoft lists are Fabric SQL databases, warehouses and lakehouse files, so someone has to decide what shape the data takes. |
+| [Workflows](https://www.domo.com/docs/s/article/000005108) | Power Automate | A [Power Automate visual](https://learn.microsoft.com/en-us/power-bi/create-reports/power-bi-automate-visual) can start a flow from a report, with at most 1,000 records and not in embedded analytics. Code a workflow runs in Domo's Code Engine needs a new home. |
+| [Workbench](https://www.domo.com/docs/s/article/360043437373) jobs | [On-premises data gateway](https://learn.microsoft.com/en-us/data-integration/gateway/service-gateway-onprem) | A Workbench job can transform, calculate and join on the way into Domo. The gateway connects Microsoft's cloud to your sources, so list those steps and move them into Power Query or the warehouse. |
+| [Public embeds](https://www.domo.com/docs/s/article/360043437993) | [Publish to web](https://learn.microsoft.com/en-us/power-bi/collaborate-share/service-publish-to-web) | Anyone on the internet can view what you publish. It isn't available for reports that rely on row-level security, and an admin has to enable it. |
+| [Private embeds](https://www.domo.com/docs/s/article/360043437993) | [Power BI embedded analytics](https://learn.microsoft.com/en-us/power-bi/developer/embedded/embedded-capacity) | Production use needs a capacity. Filters your own application sends to Domo are access rules too, so list them beside the PDP policies. |
+| [Jupyter Workspaces](https://www.domo.com/docs/s/article/36004740075) | [Fabric notebooks](https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook) | A notebook that writes data back into Domo is a pipeline step. Fabric imports `.ipynb` files, but the code that reads and writes Domo DataSets has to change. |
+| [Buzz](https://www.domo.com/docs/s/article/360042925574) conversations | [Report comments](https://learn.microsoft.com/en-us/power-bi/explore-reports/end-user-comment), and whatever chat tool you already use | Commenting needs a Pro or PPU license, or content in a Premium or F64+ capacity. Decide whether old threads must be kept, and who exports them. |
+
+Give each of these its own line in the inventory, with an owner and a decision: rebuild, replace or retire. A migration priced on card count will miss every one.
+
 ## A migration *checklist*
 
-1. Export Domo metadata and usage; retire dormant cards and pages.
+1. Export Domo metadata and usage; retire dormant cards and pages. List apps, forms, Workflows, Workbench jobs, embeds and notebooks separately, with an owner for each.
 2. Agree one definition for each duplicated Beast Mode.
 3. Translate DataSets and DataFlows into SQL models and pipelines.
 4. Design the semantic model: facts, dimensions and a date table.
@@ -189,6 +208,6 @@ The tables leave out Domo's sketch functions, `STR_TO_DATE` and most of the time
 
 {% include faq.html items=page.faqs %}
 
-Sources: Domo's Knowledge Base pages on Personalized Data Permissions and Beast Mode FIXED Functions, and Microsoft Learn's pages on row-level security, object-level security, `ALLEXCEPT` and `ALLSELECTED`, all read on 18 October 2026. The note on related tables was checked against Microsoft's relationships page on 23 December 2026. The function tables were checked against Domo's Beast Mode Functions Reference Guide and Microsoft's DAX reference on 28 December 2026. Confirm each behavior in your own instance before you rely on it.
+Sources: Domo's Knowledge Base pages on Personalized Data Permissions and Beast Mode FIXED Functions, and Microsoft Learn's pages on row-level security, object-level security, `ALLEXCEPT` and `ALLSELECTED`, all read on 18 October 2026. The note on related tables was checked against Microsoft's relationships page on 23 December 2026. The function tables were checked against Domo's Beast Mode Functions Reference Guide and Microsoft's DAX reference on 28 December 2026. The section on apps, forms, Workflows and embeds was checked against both vendors' pages on 29 December 2026. Confirm each behavior in your own instance before you rely on it.
 
 See also: [Domo to Power BI migration](/domo-to-power-bi/) · [Domo](/platforms/domo/) · [Power BI](/platforms/power-bi/) · [Full migration](/services/full-migration/) · [Risk & governance](/risk-governance/)

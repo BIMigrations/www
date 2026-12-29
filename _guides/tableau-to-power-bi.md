@@ -133,7 +133,7 @@ In the table, `x` and `y` are values, `s` is text and `d`, `a` and `b` are dates
 | `COUNTD(x)` | `DISTINCTCOUNTNOBLANK ( Sales[Customer] )` | `DISTINCTCOUNT` counts the blank. |
 | `ATTR(x)` | `IF ( NOT ISEMPTY ( Sales ), SELECTEDVALUE ( Sales[Region], "*" ) )` | Columns with nulls, which `ATTR` ignores. |
 | `CONTAINS(s, "abc")` | `CONTAINSSTRING ( s, "abc" )` | DAX [ignores case and reads `?` and `*` as wildcards](https://learn.microsoft.com/en-us/dax/containsstring-function-dax). |
-| `FIND(s, "-")` | `FIND ( "-", s, 1, 0 )` | The first two arguments swap. [DAX `FIND`](https://learn.microsoft.com/en-us/dax/find-function-dax) is case-sensitive. |
+| `FIND(s, "-")` | `FIND ( "-", s, 1, 0 )` | The first two arguments swap. [DAX `FIND`](https://learn.microsoft.com/en-us/dax/find-function-dax) is case-sensitive. With that 0, a blank `s` returns 0, not blank. |
 | `MID(s, 3)` | `MID ( s, 3, LEN ( s ) )` | DAX [requires the length](https://learn.microsoft.com/en-us/dax/mid-function-dax). |
 | `INT(x)` | `TRUNC ( x )` | Not DAX `INT`, which [rounds down](https://learn.microsoft.com/en-us/dax/int-function-dax): -9.7 becomes -10, where Tableau gives -9. |
 | `ROUND(x)` | `ROUND ( x, 0 )` | |

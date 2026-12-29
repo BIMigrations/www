@@ -104,7 +104,7 @@ A parity test for security is a table: one real user for each policy, one owner,
 
 ## Beast Mode functions in *DAX*
 
-Many function names carry over and the behavior underneath does not. In the tables, `x` stands for a column such as `Sales[Amount]`. A function that reads a whole column belongs in a measure. These are starting points read from both vendors' documentation, not run side by side in live instances, so parity-test each one.
+Many function names carry over and the behavior underneath does not. In the tables, `x` stands for a column such as `Sales[Amount]`. A function that reads a whole column belongs in a measure. These are starting points read from both vendors' documentation, not run side by side in live instances, so parity-test each one. On 29 December 2026 most of the DAX was also run on SQLBI's [DAX.do](https://dax.do/) sandbox, with blank and negative inputs.
 
 ### Aggregates
 
@@ -115,7 +115,7 @@ Many function names carry over and the behavior underneath does not. In the tabl
 | `COUNT(x)` | `COUNT(x)` | DAX `COUNT` does not take TRUE/FALSE columns. Use `COUNTA` for those. |
 | `COUNT(DISTINCT x)` | `DISTINCTCOUNTNOBLANK(x)` | `DISTINCTCOUNT` counts BLANK as one more value. Standard SQL's distinct count skips NULL. |
 | `SUM(DISTINCT x)` | `SUMX(VALUES(x), x)` | Each value is added once, however many rows hold it. Confirm the card meant that. |
-| `APPROXIMATE_COUNT_DISTINCT(x)` | `APPROXIMATEDISTINCTCOUNT(x)` | Microsoft gives an error rate of about 1.6% for Import and Direct Lake models. Test parity with an exact count. |
+| `APPROXIMATE_COUNT_DISTINCT(x)` | `APPROXIMATEDISTINCTCOUNT(x)` | Microsoft gives an error rate of about 1.6% for Import and Direct Lake models, but [DAX Guide](https://dax.guide/approximatedistinctcount/) marks that support as a preview, and DAX.do rejected the function for its storage mode. Run it on your own model. If it fails there, use `DISTINCTCOUNTNOBLANK(x)`. |
 | `STDDEV_POP(x)`, `VAR_POP(x)` | `STDEV.P(x)`, `VAR.P(x)` | These take a column only. For an expression, use `STDEVX.P` or `VARX.P`. |
 
 ### Math and logic
@@ -124,12 +124,12 @@ Many function names carry over and the behavior underneath does not. In the tabl
 |---|---|---|
 | `ROUND(x)` | `ROUND(x, 0)` | DAX requires the number of digits. |
 | `CEILING(x)` | `CEILING(x, 1)` | DAX needs a step. Domo lists `CEILING` and `FLOOR` with its aggregate functions, so see what the card shows before choosing what to round. |
-| `FLOOR(x)` | `INT(x)` | [`FLOOR(x, 1)` errors](https://learn.microsoft.com/en-us/dax/floor-function-dax) when `x` is negative. `INT` rounds down, so -4.3 becomes -5. A measure needs an aggregation inside, as in `INT(MIN(x))` or `CEILING(MAX(x), 1)`. |
+| `FLOOR(x)` | `INT(x)` | `INT` rounds down, so -4.3 becomes -5. `FLOOR(x, 1)` returned -5 too on DAX.do, although [Microsoft's page](https://learn.microsoft.com/en-us/dax/floor-function-dax) says a negative `x` with a positive step errors. [DAX Guide](https://dax.guide/floor/) records that it works. A measure needs an aggregation inside, as in `INT(MIN(x))` or `CEILING(MAX(x), 1)`. |
 | `MOD(x, n)` | `IF(n = 0, BLANK(), MOD(x, n))` | DAX gives the result [the sign of the divisor](https://learn.microsoft.com/en-us/dax/mod-function-dax). Run a negative value through both. The `IF` is there because [DAX `MOD` errors on a zero divisor](https://learn.microsoft.com/en-us/dax/mod-function-dax). |
 | `a / b` | `DIVIDE(a, b)` | Returns BLANK on a zero divisor. If the card's guard showed 0, write `DIVIDE(a, b, 0)`. |
-| `CASE WHEN ... END` | `SWITCH(TRUE(), ...)` | Every result must be the same data type. A branch that returns a label and an `ELSE` that returns the raw number will not port as written. Test equality with `==`, and test `ISBLANK` before `<` or `>`, because DAX compares a blank as 0 where SQL would send a NULL to `ELSE`. |
+| `CASE WHEN ... END` | `SWITCH(TRUE(), ...)` | Give every branch [the same data type](https://learn.microsoft.com/en-us/dax/switch-function-dax). On DAX.do, a label in one branch and a raw number in `ELSE` ran as a measure and failed as a calculated column, with a Variant type error. Test equality with `==`, and test `ISBLANK` before `<` or `>`, because DAX compares a blank as 0 where SQL would send a NULL to `ELSE`. |
 | `x IN ('NY', 'TX')` | `x IN {"NY", "TX"}` | `IN` compares strictly, so a BLANK does not match 0 or an empty string. |
-| `x LIKE '%TX%'` | `CONTAINSSTRING(x, "TX")` | [Matches anywhere and ignores case](https://learn.microsoft.com/en-us/dax/containsstring-function-dax). For "ends with NY", use `RIGHT(x, 2) = "NY"`. |
+| `x LIKE '%TX%'` | `CONTAINSSTRING(x, "TX")` | [Matches anywhere and ignores case](https://learn.microsoft.com/en-us/dax/containsstring-function-dax), and reads `?` and `*` as wildcards. For "ends with NY", use `RIGHT(x, 2) = "NY"`. |
 | `IFNULL(x, 0)` | `COALESCE(x, 0)` | On a measure, turning blanks into zeros can [fill a visual with empty groups](https://learn.microsoft.com/en-us/dax/best-practices/dax-avoid-converting-blank). |
 | `NULLIF(a, b)` | `IF(a == b, BLANK(), a)` | DAX `=` [treats BLANK as equal to 0 and to an empty string](https://learn.microsoft.com/en-us/dax/dax-operator-reference), so it would blank a real 0 compared with a blank. `==` does not. |
 
@@ -138,7 +138,7 @@ Many function names carry over and the behavior underneath does not. In the tabl
 | Beast Mode | Start with this DAX | Check this |
 |---|---|---|
 | `CONCAT(a, ' ', b)` | `a & " " & b` | DAX `CONCATENATE` takes only two arguments. `&` skips a missing part, where [MySQL's `CONCAT` returns NULL](https://dev.mysql.com/doc/refman/8.4/en/string-functions.html#function_concat). If the card does that, wrap it: `IF(OR(ISBLANK(a), ISBLANK(b)), BLANK(), a & " " & b)`. |
-| `INSTR(x, 'e')` | `SEARCH("e", x, 1, 0)` | The arguments swap places. Without the final 0, [a miss is an error](https://learn.microsoft.com/en-us/dax/search-function-dax). `SEARCH` ignores case and `FIND` does not. |
+| `INSTR(x, 'e')` | `SEARCH("e", x, 1, 0)` | The arguments swap places. Without the final 0, [a miss is an error](https://learn.microsoft.com/en-us/dax/search-function-dax). `SEARCH` ignores case and `FIND` does not. With that 0, a blank `x` returns 0, not blank. |
 | `SUBSTRING(x, 1, 3)` | `MID(x, 1, 3)` | Same argument order. |
 | `LEFT(x, 3)`, `RIGHT(x, 3)`, `LENGTH(x)` | `LEFT(x, 3)`, `RIGHT(x, 3)`, `LEN(x)` | Spaces count toward the length. |
 | `LOWER(x)`, `UPPER(x)` | `LOWER(x)`, `UPPER(x)` | The model [ignores case when it stores text](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-data-types), so a column of results can come back with a different capitalization than the formula asked for. |
@@ -162,7 +162,7 @@ Many function names carry over and the behavior underneath does not. In the tabl
 
 The tables leave out Domo's sketch functions, `STR_TO_DATE` and most of the time-of-day arithmetic. Convert strings to real dates in Power Query or the warehouse, before the model. For why a gap can turn into a number, see [Domo's NULL is not Power BI's BLANK](/insights/domo-null-is-not-power-bi-blank/). The Beast Mode side of every function row comes from [Domo's functions reference](https://domo.com/docs/s/article/360043429933).
 
-*Updated December 2026: several patterns now handle blanks and zero divisors.*
+*Updated December 2026: several patterns now handle blanks and zero divisors. On 29 December the `FLOOR` and `SWITCH` notes were corrected, and notes were added on approximate counts, wildcards and blank text.*
 
 ## Apps, forms, Workflows and *embeds*
 

@@ -126,7 +126,7 @@ Both lists drop the blank customer, because a Qlik selection can't pick a null. 
 
 | Qlik | Start with this DAX | Check this |
 |---|---|---|
-| `Avg(Aggr(Sum(Amount), Customer))` | `AVERAGEX ( VALUES ( Sales[Customer] ), [Total Sales] )` | Use the measure. A bare `SUM` inside the iterator [does not filter to the current customer](https://learn.microsoft.com/en-us/dax/calculate-function-dax). |
+| `Avg(Aggr(Sum(Amount), Customer))` | `AVERAGEX ( VALUES ( Sales[Customer] ), [Total Sales] )` | Use the measure. A bare `SUM` inside the iterator [does not filter to the current customer](https://learn.microsoft.com/en-us/dax/calculate-function-dax). A blank customer key is averaged in as one more customer. |
 | `Max(Aggr(Sum(Amount), Customer))` | `MAXX ( VALUES ( Sales[Customer] ), [Total Sales] )` | Blank customer keys. |
 | `Count(Aggr(If(Sum(Amount) > 1000, Customer), Customer))` | `COUNTROWS ( FILTER ( VALUES ( Sales[Customer] ), NOT ISBLANK ( Sales[Customer] ) && [Total Sales] > 1000 ) )` | With no match, DAX returns [blank, not 0](https://learn.microsoft.com/en-us/dax/countrows-function-dax). |
 | `Avg(Aggr(Sum(Amount), Customer, Year))` | `AVERAGEX ( SUMMARIZE ( Sales, Sales[Customer], Sales[Year] ), [Total Sales] )` | Only pairs that have rows are averaged. |
@@ -145,7 +145,7 @@ Both lists drop the blank customer, because a Qlik selection can't pick a null. 
 | `Above(Sum(Amount))`, by month | `CALCULATE ( [Total Sales], OFFSET ( -1, ORDERBY ( 'Date'[Month Start] ) ) )` | Qlik follows the chart's sort order. This fixes it to month. |
 | `RangeSum(Above(Sum(Amount), 0, RowNo()))`, by month | `SUMX ( WINDOW ( 1, ABS, 0, REL, ORDERBY ( 'Date'[Month Start] ) ), [Total Sales] )` | Where the running total should restart. |
 | `Rank(Sum(Amount))`, by customer | `IF ( NOT ISBLANK ( [Total Sales] ), RANKX ( ALLSELECTED ( Sales[Customer] ), [Total Sales] ) )` | Ties. By default Qlik [shows a tied group as a range](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/RelationalFunctions/rank.htm), such as 3-4, and the number behind it depends on where the tie falls. [`RANKX`](https://learn.microsoft.com/en-us/dax/rankx-function-dax) gives one number, the lowest of the group. |
-| `Concat(DISTINCT Product, ', ')` | `CONCATENATEX ( VALUES ( Sales[Product] ), Sales[Product], ", ", Sales[Product] )` | Keep the last argument. Without it the [order is not guaranteed](https://learn.microsoft.com/en-us/dax/concatenatex-function-dax). |
+| `Concat(DISTINCT Product, ', ')` | `CONCATENATEX ( FILTER ( VALUES ( Sales[Product] ), NOT ISBLANK ( Sales[Product] ) ), Sales[Product], ", ", Sales[Product] )` | The filter drops a blank product, which would otherwise leave the list starting with a comma. Keep the last argument. Without it the [order is not guaranteed](https://learn.microsoft.com/en-us/dax/concatenatex-function-dax). |
 
 The two monthly rows need a Date table, unlike the one-table model above, with `'Date'[Month Start]` itself on the axis. [`OFFSET`](https://learn.microsoft.com/en-us/dax/offset-function-dax) and `WINDOW` also count months with no sales, which a Qlik chart usually leaves out. To match that, pass `FILTER ( ALLSELECTED ( 'Date'[Month Start] ), NOT ISBLANK ( [Total Sales] ) )` as the argument before `ORDERBY`.
 
@@ -165,9 +165,11 @@ RETURN
     )
 ```
 
+If one product holds the lowest price on two rows, this still returns it. Qlik's [`DISTINCT` option](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/ChartFunctions/BasicAggregationFunctions/firstsortedvalue.htm) changes how duplicates count, so test that case against the chart.
+
 This returns the name when the tied rows are all the same product, which is how I would expect `FirstSortedValue(DISTINCT ...)` to behave. Check which form the old app used.
 
-*Updated December 2026: corrected the DAX patterns for how Qlik treats the chart's axis and null values.*
+*Updated December 2026: corrected the DAX patterns for how Qlik treats the chart's axis and null values. On 29 December the `Concat` pattern gained a filter for blank products.*
 
 ## A migration *checklist*
 

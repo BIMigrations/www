@@ -27,7 +27,7 @@ Tableau's rule is a list: context filters, data source filters, extract filters 
 
 DAX has no view and no filter types. Everything is a filter on a column, whether it came from a slicer, a visual, a row, or the report page. ALLEXCEPT clears the filters on the table you name, and that table is bigger than it looks. Microsoft's relationships page describes how a table is [expanded](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand) to take in the tables it looks up to through ordinary relationships. ALLEXCEPT clears all of that, then keeps the columns you listed.
 
-So take a model where `Sales` relates many-to-one to a `Product` table and the report has a slicer on `Product[Category]`. In the Tableau workbook that was a regular dimension filter, so FIXED ignored it. In Power BI, `ALLEXCEPT ( Sales, Sales[Region] )` clears it too, because `Product` is part of the expanded `Sales` table. So far the two agree, as long as Region is on the visual or filtered. Group the visual by State alone and they split. FIXED still computes by region. ALLEXCEPT finds no Region filter to keep, so it returns every region's sales. `CALCULATE ( SUM ( Sales[Amount] ), REMOVEFILTERS ( Sales ), VALUES ( Sales[Region] ) )` handles that case, and it needs the same testing as the rest.
+So take a model where `Sales` relates many-to-one to a `Product` table and the report has a slicer on `Product[Category]`. In the Tableau workbook that was a regular dimension filter, so FIXED ignored it. In Power BI, `ALLEXCEPT ( Sales, Sales[Region] )` clears it too, because `Product` is part of the expanded `Sales` table. So far the two agree, as long as Region is on the visual, or filtered to a single value. Group the visual by State alone and they can split. FIXED still computes by region. ALLEXCEPT keeps only the Region filter it finds. With none, it returns every region's sales. With two regions picked in a slicer, every state shows the two added together. `CALCULATE ( SUM ( Sales[Amount] ), REMOVEFILTERS ( Sales ), VALUES ( Sales[Region] ) )` handles both cases, and it needs the same testing as the rest.
 
 Now make that Category filter a context filter in Tableau. FIXED honors it. ALLEXCEPT still throws it away. The Tableau number moved because someone promoted a filter, and nothing in your measure knows that happened.
 
@@ -40,12 +40,12 @@ Now make that Category filter a context filter in Tableau. FIXED honors it. ALLE
 
 ## How I would test it
 
-I have not run these two engines against each other. I have no Tableau or Power BI instance to do it on, so everything above comes from the vendors' documentation and from reading it carefully. Do not take it from me. Take one FIXED calculation from a workbook people trust and run this:
+I have not run these two engines against each other, because I have no Tableau instance to do it on. I ran the DAX on [DAX.do](https://dax.do/), SQLBI's sample model. What FIXED does comes from Tableau's documentation. Do not take it from me. Take one FIXED calculation from a workbook people trust and run this:
 
 1. Record the value with no filters.
 2. Apply one dimension filter on a field in the same table as the FIXED dimension. Record it.
 3. Apply one filter on a field from a related table. Record it.
-4. Apply one on the FIXED dimension itself. These two should agree, which makes it a useful sanity check on your test setup.
+4. Apply one on the FIXED dimension itself, picking a single value. With Region on the sheet these two should agree, which makes it a useful sanity check on your test setup. Then pick two values and group without Region.
 5. If the workbook uses context filters, add one and record it.
 
 Run the list once for each way the sheet groups the number, including one without Region and one grouped by the field you filtered. A translation can pass with Region on the visual and fail when grouped by State.
@@ -61,3 +61,5 @@ The translation is one line. The decision about which filters count is the work.
 *Updated 2026-12-24: added the case where the visual is not grouped or filtered by Region, and the limit of adding a column to ALLEXCEPT.*
 
 *Updated 2026-12-27: the test now repeats for each grouping of the sheet.*
+
+*Updated 2026-12-29: ran the DAX. With Region filtered but not on the visual, ALLEXCEPT matches FIXED only when one region is picked. With two picked, it adds them together.*

@@ -158,7 +158,7 @@ Many function names carry over and the behavior underneath does not. In the tabl
 | `WEEK(d, 11)` or `WEEK(d, 22)` | `WEEKNUM(d, return_type)` | The mode number does not carry over. Domo's reference says 11 starts the week on Sunday. [`WEEKNUM` 11 starts it on Monday](https://learn.microsoft.com/en-us/dax/weeknum-function-dax), and it lists no 22. Test a Sunday and the days around 1 January. |
 | `YEAR`, `QUARTER`, `MONTH`, `DAY`, `HOUR`, `MINUTE`, `SECOND` | Same names | A fiscal calendar needs a date table. |
 
-The tables leave out Domo's sketch functions, `STR_TO_DATE` and most of the time-of-day arithmetic. Convert strings to real dates in Power Query or the warehouse, before the model. The Beast Mode side of every function row comes from [Domo's functions reference](https://domo.com/docs/s/article/360043429933).
+The tables leave out Domo's sketch functions, `STR_TO_DATE` and most of the time-of-day arithmetic. Convert strings to real dates in Power Query or the warehouse, before the model. For why a gap can turn into a number, see [Domo's NULL is not Power BI's BLANK](/insights/domo-null-is-not-power-bi-blank/). The Beast Mode side of every function row comes from [Domo's functions reference](https://domo.com/docs/s/article/360043429933).
 
 *Updated December 2026: several patterns now handle blanks and zero divisors.*
 

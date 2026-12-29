@@ -11,6 +11,8 @@ If your company runs on Domo, someone has probably asked you by now whether you 
 
 Here is what is actually on the record. [Progress's own announcement](https://www.progress.com/blogs/progress-software-acquires-domo-to-strengthen-its-ai-data-platform) says it "has completed its acquisition of substantially all of the assets of Domo," with a note on the page saying it was updated on September 22, 2026 to reflect completion. That is all it says about the deal's status. It speaks of customers only in general terms. It says nothing about contracts, pricing, support or the product roadmap. Its search snippet still says Progress "announces its intent to acquire," and at least one vendor comparison article I found still describes the deal as pending, with a close expected by November 30. Check the date on anything you read.
 
+Since that announcement Progress has published [preliminary fourth quarter results](https://www.sec.gov/Archives/edgar/data/876167/000087616726000145/exhibit991-q42026earningsp.htm), dated December 17, for the first quarter with Domo in it. The release says Domo "performed in line with our expectations for revenue" and that integration is ahead of plan. That is news for investors. It says nothing about what a Domo customer will pay or get. Full results and the outlook for fiscal 2027 are due on January 19. Put that date in your diary, and don't wait for it to start your inventory.
+
 So nobody outside Progress knows what changes for you. Anyone who tells you prices will jump or the product will be retired is guessing. I would be guessing too, so I won't.
 
 ## The better question
@@ -47,3 +49,5 @@ The Power BI side of that comparison has a price too, and [it is set by who view
 The agreement also sets a second date, after the contract ends: [a 30 day window to export your data](https://www.domo.com/company/service-terms) that only exists if you ask for it in writing first. I covered it in [Domo gives you 30 days to export, if you ask first](/insights/domo-export-window-ask-first/).
 
 *Updated 2026-12-27: a table of counts sizes the move but does not price it, so I added the step from one to the other.*
+
+*Updated 2026-12-29: added Progress's December 17 preliminary results and the January 19 date.*

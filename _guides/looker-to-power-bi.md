@@ -14,7 +14,7 @@ faqs:
   - q: What replaces a Looker persistent derived table (PDT) in Power BI?
     a: "The nearest thing in Power BI is a calculated table, which lives inside one model and recalculates when its source tables refresh. Each PDT is better rebuilt as a table or view in the warehouse, and its trigger becomes a pipeline schedule or a dependency on the upstream load. Write the trigger down before migrating, since it is often the only record of when the business expects that number to refresh."
   - q: How do Looker access filters map to Power BI row-level security?
-    a: "A user attribute that drives row-level access maps to a row-level security role, a DAX expression that returns true or false per row, such as `[UserEmail] = USERPRINCIPALNAME()`. RLS does not filter anyone with Write permission on the semantic model, so test with one real user per role and compare row counts on both platforms."
+    a: "A user attribute that drives row-level access maps to a row-level security role, a DAX expression that returns true or false per row, such as `[UserEmail] = USERPRINCIPALNAME()`. Where one explore has several access filters, a user sees only rows that pass all of them, so put them in one role joined with `&&`, because separate roles add together. RLS does not filter anyone with Write permission on the semantic model, so test with one real user per role and compare row counts on both platforms."
   - q: How do I translate a Looker measure with a filter into DAX?
     a: "A Looker measure with `filters: [is_contractor: \"yes\"]` becomes a measure that filters with `CALCULATE` and `KEEPFILTERS`, so the report's own filters still apply. Keep layered Looker `type: number` measures as separate DAX measures and combine them, rather than flattening them into one long expression."
 last_modified_at: 2026-12-28 16:04:30 -0500
@@ -79,6 +79,8 @@ Contractor Count =
 CALCULATE ( COUNTROWS ( Staff ), KEEPFILTERS ( Staff[Is Contractor] = TRUE () ) )
 ```
 
+A group with no contractors is blank here and 0 in Looker. Add `+ 0` if the zero has to show, then check that it hasn't added rows Looker never had.
+
 The catch is the `type: number` rule. A Looker measure that divides two filtered measures is a `number` measure built on top of them. In DAX you keep that layering by writing each piece as its own measure, then combining them. Flattening them into one long expression is how parity bugs get in.
 
 ### Persistent derived tables
@@ -101,14 +103,14 @@ The patterns below use an `Orders` table with `Order ID`, `Customer ID`, `Region
 
 | Looker measure | Start with this DAX | Check this |
 |---|---|---|
-| `type: count` on orders | `COUNTROWS ( Orders )` | Split by a column of `Order Items`, a single-direction relationship will not filter `Orders`. For that visual, add [`CROSSFILTER`](https://learn.microsoft.com/en-us/dax/crossfilter-function-dax), as shown below. |
+| `type: count` on orders | `COUNTROWS ( Orders )` | Split by a column of `Order Items`, a single-direction relationship will not filter `Orders`, and that goes for every measure here on `Orders`, `[Total Amount]` included. For that visual, add [`CROSSFILTER`](https://learn.microsoft.com/en-us/dax/crossfilter-function-dax), as shown below. |
 | `type: count_distinct` on `customer_id` | `DISTINCTCOUNTNOBLANK ( Orders[Customer ID] )` | `DISTINCTCOUNT` would count the blank. Test empty strings too. |
 | `type: sum_distinct`, key `order_id`, on a flat table of order lines | `SUMX ( VALUES ( Lines[Order ID] ), CALCULATE ( MAX ( Lines[Order Shipping] ) ) )` | Looker [requires one value per key](https://docs.cloud.google.com/looker/docs/reference/param-measure-types). Where the data breaks that, `MAX` picks the largest and says nothing. |
 | `type: median` | `MEDIAN ( Orders[Amount] )` | Test an even number of rows, and nulls. |
 | `type: percentile`, `percentile: 75` | `PERCENTILE.INC ( Orders[Amount], 0.75 )` | A different rule. See below. |
-| `type: percent_of_total`, by region | `DIVIDE ( [Total Amount], CALCULATE ( [Total Amount], ALLSELECTED ( Orders[Region] ) ) )` | Looker [divides by the total of the rows the query returned](https://docs.cloud.google.com/looker/docs/reference/param-measure-types). Name every column on the visual's axis. |
-| `type: running_total`, by month | `SUMX ( WINDOW ( 1, ABS, 0, REL, ORDERBY ( 'Date'[Month Start] ) ), [Total Amount] )` | Looker follows the query's sort order. This fixes it to month. |
-| `type: list` | `CONCATENATEX ( VALUES ( Orders[Status] ), Orders[Status], ", ", Orders[Status] )` | Keep the last argument. Without it the [order is not guaranteed](https://learn.microsoft.com/en-us/dax/concatenatex-function-dax). |
+| `type: percent_of_total`, by region | `DIVIDE ( [Total Amount], CALCULATE ( [Total Amount], ALLSELECTED ( Orders[Region] ) ) )` | Looker [divides by the total of the rows the query returned](https://docs.cloud.google.com/looker/docs/reference/param-measure-types). Name every column on the visual's axis, with one `ALLSELECTED` per table. Format as a percentage, since Looker's number is already multiplied by 100. Check distinct counts, where rows can overlap. |
+| `type: running_total`, by month | `SUMX ( WINDOW ( 1, ABS, 0, REL, ORDERBY ( 'Date'[Month Start] ) ), [Total Amount] )` | Looker follows the query's sort order. This fixes it to month. Test a year boundary with Year on the axis. It also fills months with no orders, future ones included. |
+| `type: list` | `CONCATENATEX ( FILTER ( VALUES ( Orders[Status] ), NOT ISBLANK ( Orders[Status] ) ), Orders[Status], ", ", Orders[Status] )` | The filter drops nulls, as `GROUP_CONCAT` does. Keep the last argument. Without it the [order is not guaranteed](https://learn.microsoft.com/en-us/dax/concatenatex-function-dax). |
 
 A count of orders that still splits correctly by product:
 
@@ -131,8 +133,13 @@ Amount Vs Previous Month =
 VAR Previous =
     CALCULATE ( [Total Amount], OFFSET ( -1, ORDERBY ( 'Date'[Month Start] ) ) )
 RETURN
-    IF ( NOT ISBLANK ( Previous ), DIVIDE ( [Total Amount] - Previous, Previous ) )
+    IF (
+        NOT ISBLANK ( [Total Amount] ) && NOT ISBLANK ( Previous ),
+        DIVIDE ( [Total Amount] - Previous, Previous )
+    )
 ```
+
+The first test stops a month with no orders showing a 100 percent fall. The month after a gap is blank here, while Looker compares whatever row sits above it.
 
 ## `yesno` and nulls
 
@@ -149,7 +156,7 @@ Is Small = NOT ISBLANK ( Orders[Amount] ) && Orders[Amount] < 100
 | Looker | Start with this DAX | Check this |
 |---|---|---|
 | `created_week` | `'Date'[Date] - WEEKDAY ( 'Date'[Date], 2 ) + 1` | Looker weeks [start on Monday unless `week_start_day` says otherwise](https://docs.cloud.google.com/looker/docs/reference/param-field-dimension-group). |
-| `created_month` | `DATE ( YEAR ( 'Date'[Date] ), MONTH ( 'Date'[Date] ), 1 )` | Looker [converts time zones by default](https://docs.cloud.google.com/looker/docs/reference/param-field-dimension-group). Convert upstream, before taking the date. |
+| `created_month` | `DATE ( YEAR ( 'Date'[Date] ), MONTH ( 'Date'[Date] ), 1 )` | Looker [converts time zones by default](https://docs.cloud.google.com/looker/docs/reference/param-field-dimension-group). Convert upstream, before taking the date. With [User Specific Time Zones](https://docs.cloud.google.com/looker/docs/using-time-zone-settings) on, viewers can get different dates, which one converted column can't copy. |
 | `created_hour_of_day` | `HOUR ( Orders[Created At] )` | Belongs on the fact table, not the date table. The same time zone rule applies. |
 | Duration in days | `DATEDIFF ( Orders[Created At], Orders[Shipped At], DAY )` | `DATEDIFF` [counts boundaries crossed](https://learn.microsoft.com/en-us/dax/datediff-function-dax) and Looker [rounds durations down](https://docs.cloud.google.com/looker/docs/reference/param-field-dimension-group). Test two times a few hours apart across midnight. |
 
@@ -175,6 +182,12 @@ Orders[Region]
         'User Region'[Email] = USERPRINCIPALNAME ()
     )
 ```
+
+That secures `Orders` and whatever `Orders` filters. With one-direction relationships, a customer table on the one side stays open, and so does a fact table that isn't filtered through `Orders`. Filter every table that holds restricted rows and test each one. Give `User Region` its own filter too, `'User Region'[Email] = USERPRINCIPALNAME ()`, so nobody can read what other people are allowed to see.
+
+An explore can carry more than one `access_filter`, and they all apply. Looker's reference uses them to limit users to [departments within their customers](https://docs.cloud.google.com/looker/docs/reference/param-explore-access-filter). Put those conditions in one role, joined with `&&`. Never make one role per attribute. Power BI [adds roles together](https://learn.microsoft.com/en-us/power-bi/guidance/rls-guidance), so a user in two of them sees every row either one allows.
+
+*Updated December 2026: added the filters for other tables and the single-role rule.*
 
 Do not copy user attribute values across as they stand. With the String Filter (advanced) data type, [one value can hold a list or a filter expression](https://docs.cloud.google.com/looker/docs/admin-panel-users-user-attributes), including [wildcards and exclusions](https://docs.cloud.google.com/looker/docs/filter-expressions). Its reference tells you to [give `%, NULL` to a user who should see every string value](https://docs.cloud.google.com/looker/docs/reference/param-explore-access-filter). In the table that person needs a row for every region and a plan for blank ones, or a role of their own. A user with no rows sees no data here, where Looker shows an error.
 

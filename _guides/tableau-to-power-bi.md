@@ -74,7 +74,7 @@ CALCULATE (
 )
 ```
 
-This clears the filters on `Sales`, then puts the current region back. It also clears anything you had set as a context filter in Tableau, which `FIXED` would have kept, so add those back the same way. A bare [`ALLEXCEPT`](https://learn.microsoft.com/en-us/dax/allexcept-function-dax) keeps only filters that are actually applied to the columns you list, so a visual grouped by state alone can return every region's total.
+This clears the filters on `Sales`, then puts the current region back. It also clears anything you had set as a context filter in Tableau, which `FIXED` would have kept, so add each of those back with `ALLSELECTED ( column )`, which keeps the selection and ignores the current row. `VALUES` there would tie it to the row. Parity-test any view that groups by a context column. A bare [`ALLEXCEPT`](https://learn.microsoft.com/en-us/dax/allexcept-function-dax) keeps only filters that are actually applied to the columns you list, so a visual grouped by state alone can return every region's total.
 
 `{SUM([Sales])}`, fixed at the whole table, is the same pattern without the `VALUES` line.
 
@@ -106,12 +106,18 @@ These assume a monthly visual on `'Date'[Month Start]` and a measure called `[To
 |---|---|---|
 | `RUNNING_SUM(SUM([Sales]))` | `SUMX ( WINDOW ( 1, ABS, 0, REL, ORDERBY ( 'Date'[Month Start] ) ), [Total Sales] )` | Where it should restart. |
 | `WINDOW_AVG(SUM([Sales]), -2, 0)` | `AVERAGEX ( WINDOW ( -2, REL, 0, REL, ORDERBY ( 'Date'[Month Start] ) ), [Total Sales] )` | The first two rows average fewer than three values, in both tools. |
-| `LOOKUP(SUM([Sales]), -1)` | `CALCULATE ( [Total Sales], OFFSET ( -1, ORDERBY ( 'Date'[Month Start] ) ) )` | It moves by rows, so a missing month shifts the comparison. |
+| `LOOKUP(SUM([Sales]), -1)` | `CALCULATE ( [Total Sales], OFFSET ( -1, ORDERBY ( 'Date'[Month Start] ) ) )` | It counts calendar months, empty ones included. See below. |
 | `LOOKUP(SUM([Sales]), FIRST())` | `CALCULATE ( [Total Sales], INDEX ( 1, ORDERBY ( 'Date'[Month Start] ) ) )` | For `LAST()`, use position `-1`. |
 | `TOTAL(SUM([Sales]))` | `CALCULATE ( [Total Sales], ALLSELECTED ( 'Date'[Month Start] ) )` | Which fields partition the total. |
 | `INDEX()` | `ROWNUMBER ( ORDERBY ( 'Date'[Month Start] ) )` | Sort direction. |
-| `RANK(SUM([Sales]))` | `RANKX ( ALLSELECTED ( Sales[Customer] ), [Total Sales] )` | [`RANKX`](https://learn.microsoft.com/en-us/dax/rankx-function-dax) treats a blank as 0; [Tableau ignores nulls](https://help.tableau.com/current/pro/desktop/en-us/functions_functions_tablecalculation.htm) when ranking. |
-| `RANK_DENSE(SUM([Sales]))` | `RANKX ( ALLSELECTED ( Sales[Customer] ), [Total Sales], , DESC, Dense )` | The same blank rule. |
+| `RANK(SUM([Sales]))` | `IF ( NOT ISBLANK ( [Total Sales] ), RANKX ( ALLSELECTED ( 'Date'[Month Start] ), [Total Sales] ) )` | [`RANKX`](https://learn.microsoft.com/en-us/dax/rankx-function-dax) treats a blank as 0; [Tableau ignores nulls](https://help.tableau.com/current/pro/desktop/en-us/functions_functions_tablecalculation.htm) when ranking. The `IF` leaves empty months unranked. |
+| `RANK_DENSE(SUM([Sales]))` | `IF ( NOT ISBLANK ( [Total Sales] ), RANKX ( ALLSELECTED ( 'Date'[Month Start] ), [Total Sales], , DESC, Dense ) )` | The same blank rule. |
+
+[`OFFSET`](https://learn.microsoft.com/en-us/dax/offset-function-dax), `WINDOW`, `INDEX` and `ROWNUMBER` count every month the Date table has in the selection, including months with no sales, which a Tableau view usually has no mark for. To match such a view, pass this as the argument before `ORDERBY`, and use it in place of `ALLSELECTED` inside `RANKX`:
+
+```dax
+FILTER ( ALLSELECTED ( 'Date'[Month Start] ), NOT ISBLANK ( [Total Sales] ) )
+```
 
 `RANK_UNIQUE` and `RANK_MODIFIED` have no matching tie option in `RANKX`, and `PREVIOUS_VALUE` needs a redesign. Where a calculation only ever serves one visual, a [visual calculation](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-visual-calculations-overview) such as `RUNNINGSUM ( [Total Sales] )` is shorter. It lives in that visual, so it is not a reusable model measure.
 
@@ -125,15 +131,17 @@ In the table, `x` and `y` are values, `s` is text and `d`, `a` and `b` are dates
 | `ISNULL(x)` | `ISBLANK ( x )` | |
 | `IIF(x < 10, ...)` | `IF ( x < 10, ... )` | A blank passes `x < 10`, because DAX [compares it as 0](https://learn.microsoft.com/en-us/dax/dax-operator-reference). Test `ISBLANK` first. |
 | `COUNTD(x)` | `DISTINCTCOUNTNOBLANK ( Sales[Customer] )` | `DISTINCTCOUNT` counts the blank. |
-| `ATTR(x)` | `SELECTEDVALUE ( Sales[Region], "*" )` | Columns with nulls, which `ATTR` ignores. |
+| `ATTR(x)` | `IF ( NOT ISEMPTY ( Sales ), SELECTEDVALUE ( Sales[Region], "*" ) )` | Columns with nulls, which `ATTR` ignores. |
 | `CONTAINS(s, "abc")` | `CONTAINSSTRING ( s, "abc" )` | DAX [ignores case and reads `?` and `*` as wildcards](https://learn.microsoft.com/en-us/dax/containsstring-function-dax). |
 | `FIND(s, "-")` | `FIND ( "-", s, 1, 0 )` | The first two arguments swap. [DAX `FIND`](https://learn.microsoft.com/en-us/dax/find-function-dax) is case-sensitive. |
 | `MID(s, 3)` | `MID ( s, 3, LEN ( s ) )` | DAX [requires the length](https://learn.microsoft.com/en-us/dax/mid-function-dax). |
 | `INT(x)` | `TRUNC ( x )` | Not DAX `INT`, which [rounds down](https://learn.microsoft.com/en-us/dax/int-function-dax): -9.7 becomes -10, where Tableau gives -9. |
 | `ROUND(x)` | `ROUND ( x, 0 )` | |
 | `DATEDIFF('month', a, b)` | `DATEDIFF ( a, b, MONTH )` | DAX has no week-start argument. |
-| `DATEADD('month', 1, d)` | `EDATE ( d, 1 )` | DAX `DATEADD` is a different thing: it shifts a column of dates. |
+| `DATEADD('month', 1, d)` | `EDATE ( d, 1 )` | `EDATE` [drops any time of day](https://dax.guide/edate/). DAX `DATEADD` is a different thing: it shifts a column of dates. |
 | `DATEPART('month', d)` | `MONTH ( d )` | Fiscal calendars belong in the date table. |
+
+*Updated December 2026: corrected the ranking and context filter patterns, and the handling of empty months.*
 
 ## A migration *checklist*
 

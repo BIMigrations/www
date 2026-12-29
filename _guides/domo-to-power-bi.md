@@ -122,20 +122,20 @@ Many function names carry over and the behavior underneath does not. In the tabl
 |---|---|---|
 | `ROUND(x)` | `ROUND(x, 0)` | DAX requires the number of digits. |
 | `CEILING(x)` | `CEILING(x, 1)` | DAX needs a step. Domo lists `CEILING` and `FLOOR` with its aggregate functions, so see what the card shows before choosing what to round. |
-| `FLOOR(x)` | `INT(x)` | [`FLOOR(x, 1)` errors](https://learn.microsoft.com/en-us/dax/floor-function-dax) when `x` is negative. `INT` rounds down, so -4.3 becomes -5. |
-| `MOD(x, n)` | `MOD(x, n)` | DAX gives the result [the sign of the divisor](https://learn.microsoft.com/en-us/dax/mod-function-dax). Run a negative value through both. |
+| `FLOOR(x)` | `INT(x)` | [`FLOOR(x, 1)` errors](https://learn.microsoft.com/en-us/dax/floor-function-dax) when `x` is negative. `INT` rounds down, so -4.3 becomes -5. A measure needs an aggregation inside, as in `INT(MIN(x))` or `CEILING(MAX(x), 1)`. |
+| `MOD(x, n)` | `IF(n = 0, BLANK(), MOD(x, n))` | DAX gives the result [the sign of the divisor](https://learn.microsoft.com/en-us/dax/mod-function-dax). Run a negative value through both. The `IF` is there because [DAX `MOD` errors on a zero divisor](https://learn.microsoft.com/en-us/dax/mod-function-dax). |
 | `a / b` | `DIVIDE(a, b)` | Returns BLANK on a zero divisor. If the card's guard showed 0, write `DIVIDE(a, b, 0)`. |
-| `CASE WHEN ... END` | `SWITCH(TRUE(), ...)` | Every result must be the same data type. A branch that returns a label and an `ELSE` that returns the raw number will not port as written. |
+| `CASE WHEN ... END` | `SWITCH(TRUE(), ...)` | Every result must be the same data type. A branch that returns a label and an `ELSE` that returns the raw number will not port as written. Test equality with `==`, and test `ISBLANK` before `<` or `>`, because DAX compares a blank as 0 where SQL would send a NULL to `ELSE`. |
 | `x IN ('NY', 'TX')` | `x IN {"NY", "TX"}` | `IN` compares strictly, so a BLANK does not match 0 or an empty string. |
 | `x LIKE '%TX%'` | `CONTAINSSTRING(x, "TX")` | [Matches anywhere and ignores case](https://learn.microsoft.com/en-us/dax/containsstring-function-dax). For "ends with NY", use `RIGHT(x, 2) = "NY"`. |
 | `IFNULL(x, 0)` | `COALESCE(x, 0)` | On a measure, turning blanks into zeros can [fill a visual with empty groups](https://learn.microsoft.com/en-us/dax/best-practices/dax-avoid-converting-blank). |
-| `NULLIF(a, b)` | `IF(a = b, BLANK(), a)` | DAX `=` [treats BLANK as equal to 0 and to an empty string](https://learn.microsoft.com/en-us/dax/dax-operator-reference). Use `==` where that matters. |
+| `NULLIF(a, b)` | `IF(a == b, BLANK(), a)` | DAX `=` [treats BLANK as equal to 0 and to an empty string](https://learn.microsoft.com/en-us/dax/dax-operator-reference), so it would blank a real 0 compared with a blank. `==` does not. |
 
 ### Text
 
 | Beast Mode | Start with this DAX | Check this |
 |---|---|---|
-| `CONCAT(a, ' ', b)` | `a & " " & b` | DAX `CONCATENATE` takes only two arguments. Test a row with a missing part. |
+| `CONCAT(a, ' ', b)` | `a & " " & b` | DAX `CONCATENATE` takes only two arguments. `&` skips a missing part, where [MySQL's `CONCAT` returns NULL](https://dev.mysql.com/doc/refman/8.4/en/string-functions.html#function_concat). If the card does that, wrap it: `IF(OR(ISBLANK(a), ISBLANK(b)), BLANK(), a & " " & b)`. |
 | `INSTR(x, 'e')` | `SEARCH("e", x, 1, 0)` | The arguments swap places. Without the final 0, [a miss is an error](https://learn.microsoft.com/en-us/dax/search-function-dax). `SEARCH` ignores case and `FIND` does not. |
 | `SUBSTRING(x, 1, 3)` | `MID(x, 1, 3)` | Same argument order. |
 | `LEFT(x, 3)`, `RIGHT(x, 3)`, `LENGTH(x)` | `LEFT(x, 3)`, `RIGHT(x, 3)`, `LEN(x)` | Spaces count toward the length. |
@@ -149,16 +149,18 @@ Many function names carry over and the behavior underneath does not. In the tabl
 |---|---|---|
 | `CURDATE()`, `NOW()` | `TODAY()`, `NOW()` | In the Power BI service, [`NOW` is in UTC](https://learn.microsoft.com/en-us/dax/now-function-dax) and `TODAY` returns the same date. In a calculated column it changes only at refresh. |
 | `DATEDIFF(later, earlier)` | `DATEDIFF(earlier, later, DAY)` | The order flips. Domo's example puts the current date first; [DAX is positive when the second date is later](https://learn.microsoft.com/en-us/dax/datediff-function-dax). |
-| `DATE_ADD(d, interval 12 day)` | `d + 12` | For months use `EDATE(d, n)`, which stops at the end of a shorter month. |
+| `DATE_ADD(d, interval 12 day)` | `IF(ISBLANK(d), BLANK(), d + 12)` | Without the `IF`, a blank date turns into a date in 1900. For months use `EDATE(d, n)`, which stops at the end of a shorter month and [drops any time of day](https://dax.guide/edate/). |
 | `LAST_DAY(d)` | `EOMONTH(d, 0)` | Returns a date for each row. Group the visual by it if the card grouped by month. |
 | `MONTHNAME(d)`, `DAYNAME(d)` | `FORMAT(d, "mmmm")`, `FORMAT(d, "dddd")` | The result is text and sorts alphabetically unless you set a sort column. |
 | `DATE_FORMAT(d, '%Y-%m')` | `FORMAT(d, "yyyy-mm")` | The format codes differ. Keep the real date for sorting and arithmetic. |
 | `DAYOFWEEK(d)` | `WEEKDAY(d)` | Both give 2 for a Monday by default. |
-| `DAYOFYEAR(d)` | `DATEDIFF(DATE(YEAR(d), 1, 1), d, DAY) + 1` | |
+| `DAYOFYEAR(d)` | `IF(ISBLANK(d), BLANK(), DATEDIFF(DATE(YEAR(d), 1, 1), d, DAY) + 1)` | The `IF` keeps a blank date blank. |
 | `WEEK(d, 11)` or `WEEK(d, 22)` | `WEEKNUM(d, return_type)` | The mode number does not carry over. Domo's reference says 11 starts the week on Sunday. [`WEEKNUM` 11 starts it on Monday](https://learn.microsoft.com/en-us/dax/weeknum-function-dax), and it lists no 22. Test a Sunday and the days around 1 January. |
 | `YEAR`, `QUARTER`, `MONTH`, `DAY`, `HOUR`, `MINUTE`, `SECOND` | Same names | A fiscal calendar needs a date table. |
 
-The tables leave out Domo's sketch functions, `STR_TO_DATE` and most of the time-of-day arithmetic. Convert strings to real dates in Power Query or the warehouse, before the model. The Beast Mode side of every row comes from [Domo's functions reference](https://domo.com/docs/s/article/360043429933).
+The tables leave out Domo's sketch functions, `STR_TO_DATE` and most of the time-of-day arithmetic. Convert strings to real dates in Power Query or the warehouse, before the model. The Beast Mode side of every function row comes from [Domo's functions reference](https://domo.com/docs/s/article/360043429933).
+
+*Updated December 2026: several patterns now handle blanks and zero divisors.*
 
 ## A migration *checklist*
 

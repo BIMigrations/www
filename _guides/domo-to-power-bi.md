@@ -17,7 +17,7 @@ faqs:
     a: "Each Domo policy becomes a row-level security role, and a policy that filters two different columns becomes one role whose expression requires both. Domo treats separate policies as OR logic, and Power BI roles are additive. RLS filters only people who can't edit the model, so an All Rows member needs a decision, not a port. RLS also can't hide columns, which takes object-level security."
   - q: What happens to Magic ETL flows?
     a: "Heavy transformations belong upstream of the model, in warehouse SQL pipelines or Power Query. Dedupe steps need care: Remove Duplicates, Rank & Window and Group By all keep one row, and Domo's documentation does not say how ties resolve. Write the tiebreaker down before the flow is rebuilt as SQL."
-last_modified_at: 2026-12-28 13:08:15 -0500
+last_modified_at: 2026-12-29 08:01:49 -0500
 ---
 
 This guide is the detailed companion to our [Domo to Power BI migration](/domo-to-power-bi/) service. Domo and Power BI organize analytics differently. Domo keeps data preparation, calculations and visuals close together around each DataSet. Power BI centers on the semantic model: tables, relationships and measures shared by many reports. A good migration doesn't copy one into the other. It reshapes the estate around the model.

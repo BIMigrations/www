@@ -13,9 +13,11 @@ The harder question is who the filters never apply to. In Domo that is a longer 
 
 ## In Domo, the unfiltered people are quiet
 
-Domo's Personalized Data Permissions let you filter a DataSet by row for the users and groups you name. A card or [an alert](/insights/domo-alerts-are-shared/) powered by that DataSet then shows each person only their rows. A DataFlow is different: [it has to read every row](https://www.domo.com/docs/s/article/360042923034), and its output needs a policy of its own. [The knowledge base is direct about](https://www.domo.com/docs/s/article/360042934614) who is not in that picture: "DataSet owners and admins have access to all data in a DataSet." Every DataSet also has a default policy called All Rows, which gives other users and groups the same level of access.
+Domo's Personalized Data Permissions let you filter a DataSet by row for the users and groups you name. A card or [an alert](/insights/domo-alerts-are-shared/) powered by that DataSet then shows each person only their rows. Domo's help treats a DataFlow differently: [it has to read every row](https://www.domo.com/docs/s/article/360042923034), and its output needs a policy of its own. [The knowledge base is direct about](https://www.domo.com/docs/s/article/360042934614) who is not in that picture: "DataSet owners and admins have access to all data in a DataSet." Every DataSet also has a default policy called All Rows, which gives other users and groups the same level of access.
 
 That second group grows without anyone deciding it should. The documentation says why. A DataFlow built on a DataSet only keeps running after PDP is switched on if its owner is an Admin, or has the Manage DataFlow grant, or owns the input DataSet, or sits in the All Rows policy. Domo's impact review even has a Fix It button that adds the owners of affected assets to All Rows so their flows don't break. Reasonable. Also how an All Rows list quietly becomes "everybody who ever built something on this data".
+
+Test that last rule in your own instance. In March 2026 Domo announced that ["PDP-protected datasets can now be used directly as inputs within Magic ETL dataflows"](https://www.domo.com/news/press/domo-enhances-data-integration-with-new-magic-etl-experience), and said this removes the need to widen access for builders. Its help pages on [PDP](https://www.domo.com/docs/s/article/360042934614) and on [running a DataFlow](https://www.domo.com/docs/s/article/360042923034), both last modified in November 2026, still describe the old requirement. I could not reconcile the two. Have someone who is not an admin, does not own the input and is not on All Rows run a Magic ETL flow on a protected DataSet. See whether it runs, and which rows come out.
 
 Two details make this hard to audit. Owners and admins are implicit, so they appear in no policy list. And Domo's PDP assignments report, which is in beta, shows the All Rows policy only when someone has been explicitly assigned to it. So the full set of people who see every row is the admins, plus the owners, plus whatever the assignments report shows. Three places, none of them labeled "who sees everything".
 
@@ -59,3 +61,5 @@ The same policies bite again at exit: an export run by an account the policies f
 *Updated 2026-12-24: a DataFlow reads every row whatever the policies say, and Power BI also skips row filters for anyone with Write permission on the model.*
 
 *Updated 2026-12-27: added that Power BI roles add up across every table in a model, so two narrow roles can together expose everything.*
+
+*Updated 2026-12-30: Domo's March 2026 announcement about PDP inputs in Magic ETL and its help pages do not agree. An earlier version reported only the help pages.*

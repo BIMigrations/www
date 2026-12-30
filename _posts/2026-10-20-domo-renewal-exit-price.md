@@ -13,6 +13,8 @@ Here is what is actually on the record. [Progress's own announcement](https://ww
 
 Since that announcement Progress has published [preliminary fourth quarter results](https://www.sec.gov/Archives/edgar/data/876167/000087616726000145/exhibit991-q42026earningsp.htm), dated December 17, for the first quarter with Domo in it. The release says Domo "performed in line with our expectations for revenue" and that integration is ahead of plan. That is news for investors. It says nothing about what a Domo customer will pay or get. Full results and the outlook for fiscal 2027 are due on January 19. Put that date in your diary, and don't wait for it to start your inventory.
 
+Progress has also shipped. On September 30 it announced [a Domo product release](https://investors.progress.com/news-releases/news-release-details/progress-software-advances-domo-magic-etl-and-expands-governed) with updates to Magic ETL, AI Chat and AI governance. That shows the product was being worked on after the deal. It is not a promise about your price or your terms.
+
 So nobody outside Progress knows what changes for you. Anyone who tells you prices will jump or the product will be retired is guessing. I would be guessing too, so I won't.
 
 ## The better question
@@ -53,3 +55,5 @@ The agreement also sets a second date, after the contract ends: [a 30 day window
 *Updated 2026-12-29: added Progress's December 17 preliminary results and the January 19 date.*
 
 *Updated 2026-12-30: an earlier version said the free estate scan reports usage. I could not confirm that, so take usage from your old platform's own records.*
+
+*Updated 2026-12-30: added Progress's September 30 product release.*

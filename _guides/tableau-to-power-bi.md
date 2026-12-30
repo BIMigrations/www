@@ -26,7 +26,7 @@ This guide covers the part of a [Tableau to Power BI migration](/tableau-to-powe
 
 | Tableau | Power BI | Notes |
 |---|---|---|
-| Row-level calculated field | Calculated column, or a column upstream | Compute it in the warehouse where possible. |
+| Row-level calculated field | Calculated column, or a column upstream | Compute it in the warehouse where possible. On Direct Lake, [calculated columns are limited](/insights/power-bi-storage-mode-before-migrating/). |
 | Aggregate calculated field | DAX measure | |
 | `{FIXED ...}` | `CALCULATE` with `REMOVEFILTERS` and `VALUES` | Tableau holds the grain whatever the view. Test that the DAX does too. |
 | `{INCLUDE ...}` | Measure iterating a finer grain (`SUMX` over `VALUES`) | |

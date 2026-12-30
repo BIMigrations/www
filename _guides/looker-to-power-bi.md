@@ -29,7 +29,7 @@ Looker and Power BI both put a semantic layer at the center, which makes this on
 | Model | Semantic model | Often several models consolidate into fewer. |
 | Explore | Relationships within a semantic model | Single-column key joins map directly. Composite or conditional joins need reshaping. |
 | View | Table | |
-| Dimension | Column or calculated column | Compute upstream where possible. |
+| Dimension | Column or calculated column | Compute upstream where possible. On Direct Lake, [calculated columns are limited](/insights/power-bi-storage-mode-before-migrating/). |
 | Dimension group (time) | Date table, plus time columns | Time-of-day timeframes do not fit a date table. |
 | Measure | DAX measure | |
 | Derived table (SQL or native) | SQL view or table | |

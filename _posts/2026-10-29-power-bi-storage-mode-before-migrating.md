@@ -22,6 +22,8 @@ That is a statement about ownership, not performance. And it matters most if you
 
 Neither is wrong. [Where metric definitions live](/insights/metric-definitions-live-in-the-model/) is already the hardest argument in most migrations. The storage mode is where that argument gets settled in practice, whether or not anyone had it.
 
+Check the row-level formulas too, the ones that work out one value per row and that a plan usually turns into calculated columns. On an Import table that is ordinary. On Direct Lake on SQL, calculated columns are [not supported](https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview). On Direct Lake on OneLake they work only with [the expression context set to User Context](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-calculated-columns), which means the value is computed at query time, is not stored, and cannot be used in a relationship. So a formula that builds a join key has to be computed upstream. Microsoft's [December 2026 feature summary](https://community.fabric.microsoft.com/blog/fbc_pbiupdatesblog/power-bi-december-2026-feature-summary/5452242) calls these columns generally available, while the calculated columns article still said preview when I read it on December 30.
+
 ## Security does not move on its own
 
 This is the part I would test first. Domo's row-level restrictions have to be rebuilt as Power BI row-level security, and Microsoft's capability table shows the storage mode changes what that means.
@@ -62,3 +64,5 @@ One more input to this choice: if you are leaving Domo, [name the warehouse befo
 *Updated 2026-12-24: spelled out that OneLake rules apply to whichever identity the connection uses.*
 
 *Updated 2026-12-30: Microsoft's overview and security integration pages disagree about SQL endpoint row-level security under Direct Lake on OneLake. An earlier version quoted only the overview.*
+
+*Updated 2026-12-30: added what Direct Lake allows for calculated columns.*

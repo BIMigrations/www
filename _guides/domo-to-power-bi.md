@@ -10,7 +10,7 @@ faqs:
   - q: What does a Domo DataSet become in Power BI?
     a: "A table in a semantic model. Several related DataSets usually become one model with relationships, and a Domo card becomes a report visual. Power BI centers on the semantic model shared by many reports, so a good migration reshapes the estate around the model instead of copying cards one by one."
   - q: How do Beast Modes translate to DAX?
-    a: "An aggregate Beast Mode becomes a DAX measure, and a row-level Beast Mode becomes a calculated column or, better, a column computed upstream. A formula that looks identical can give a different answer, because a Beast Mode is calculated in the query of each card that uses it and a DAX measure in the model's filter context. Parity-test every translated Beast Mode against the original card."
+    a: "An aggregate Beast Mode becomes a DAX measure, and a row-level Beast Mode becomes a calculated column or, better, a column computed upstream (Direct Lake tables limit calculated columns). A formula that looks identical can give a different answer, because a Beast Mode is calculated in the query of each card that uses it and a DAX measure in the model's filter context. Parity-test every translated Beast Mode against the original card."
   - q: What replaces a Domo FIXED function in DAX?
     a: "Nothing matches directly. Domo's FIXED has four filter behaviors: a bare `FIXED (BY ...)` keeps every filter, `FILTER NONE` applies none, `FILTER ALLOW` applies only the fields you name, and `FILTER DENY` applies all except the fields you name. `ALLEXCEPT` and `ALLSELECTED` in DAX match none of the four exactly. For each FIXED Beast Mode, write down which behavior it had, then test with a filter on one dimension at a time."
   - q: How do Domo PDP policies map to Power BI row-level security?
@@ -34,7 +34,7 @@ This guide is the detailed companion to our [Domo to Power BI migration](/domo-t
 | SQL DataFlow | SQL model | Translated to your warehouse's SQL dialect. |
 | DataSet view / DataFusion | SQL view or model table | Joins become model relationships where possible. |
 | Beast Mode (aggregate) | DAX measure | Rewritten for filter context. |
-| Beast Mode (row-level) | Calculated column, or a column upstream | Better computed before the model where possible. |
+| Beast Mode (row-level) | Calculated column, or a column upstream | Better computed before the model where possible. On Direct Lake, [calculated columns are limited](/insights/power-bi-storage-mode-before-migrating/). |
 | Card | Report visual | Chart types are mapped to the nearest native visual. |
 | Page / dashboard | Report page | Layout follows the dashboard definition. |
 | Drill path | Hierarchy or drill-through | |
@@ -96,7 +96,7 @@ Roles also add up across the whole model, not one table at a time. If several Da
 
 **Dynamic rules.** Domo offers Simple PDP, assigned by group, and Dynamic PDP, driven by user attributes. The Power BI pattern for the second is a user-mapping table and `USERPRINCIPALNAME()`. Microsoft notes that Test as role uses your own identity, so check guests and other special accounts by signing in as them.
 
-**Pipelines.** Domo applies PDP to DataFlows built on the DataSet, and says a DataFlow runs only if its owner is an admin with the right grant, owns the input, or is in All Rows. After migration the pipeline lives in the warehouse. For imported models, Microsoft says the security roles in the data source aren't used, so every rule that Domo enforced upstream has to be written again in the model or the warehouse, on purpose.
+**Pipelines.** Domo applies PDP to DataFlows built on the DataSet, and says a DataFlow runs only if its owner is an admin with the right grant, owns the input, or is in All Rows. Domo's March 2026 announcement of PDP inputs in Magic ETL [does not match that help text](/insights/who-skips-pdp/), so test it in your instance. After migration the pipeline lives in the warehouse. For imported models, Microsoft says the security roles in the data source aren't used, so every rule that Domo enforced upstream has to be written again in the model or the warehouse, on purpose.
 
 **Column masking.** Domo's column policies hide some or all of a column's values. Microsoft says RLS can't limit columns: if you can see a row, you see all its columns. Object-level security hides a column from a role, set up in TMDL view or an external tool such as Tabular Editor, and visuals that use it show a field-not-found message to those viewers. A card that used to show masked values becomes a card that errors. That is a design conversation with the data owner, not a mapping rule.
 

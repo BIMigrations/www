@@ -1,11 +1,11 @@
 ---
-title: "Tableau's FIXED is not ALLEXCEPT"
+title: "Tableau FIXED LOD to DAX: ALLEXCEPT is not the same"
 heading: "Tableau's FIXED is not <em>ALLEXCEPT</em>."
-description: "FIXED ignores most filters in a Tableau view. The usual DAX translation, ALLEXCEPT, ignores a different set. Here is where they split and how to test it."
+description: "Converting a Tableau FIXED LOD to DAX with CALCULATE and ALLEXCEPT? It clears a different set of filters. Where the two split, and how to test it."
 author: amy-loomis
 image: /assets/img/og/tableau-fixed-is-not-allexcept.png
 date: 2026-12-08 07:30:00 -0500
-last_modified_at: 2026-12-29 13:06:57 -0500
+last_modified_at: 2026-12-30 10:58:54 -0500
 ---
 
 Ask anyone who has moved a Tableau workbook to Power BI how they translated a FIXED level of detail expression and you will hear the same answer. CALCULATE with ALLEXCEPT. It is a good answer. It is also right often enough that people stop checking it.

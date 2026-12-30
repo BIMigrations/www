@@ -49,10 +49,12 @@ Then test the way the numbers will be used. Take the same grouped results from a
 
 ## The part that isn't in the *code*
 
-LookML is code, so it reads well. It still doesn't say why a join was written the way it was, or which numbers people trusted because Looker was quietly correcting them. Our [Looker to Power BI guide](/migration-guides/looker-to-power-bi/) maps the concepts, lists symmetric aggregates as a care point and has [DAX to start from for each measure type](/migration-guides/looker-to-power-bi/#measure-types-in-dax), and the [Looker platform page](/platforms/looker/) describes what we read from a LookML estate. If you are sizing a move, an [estate assessment](/services/estate-assessment/) is where the fan-out inventory gets built, alongside a count of what anyone actually opens. The same sheet-by-sheet testing sits behind our [Tableau to Power BI migration](/tableau-to-power-bi/) work. Start with the joins. The measures will tell you which ones mattered.
+LookML is code, so it reads well. It still doesn't say why a join was written the way it was, or which numbers people trusted because Looker was quietly correcting them. Our [Looker to Power BI guide](/migration-guides/looker-to-power-bi/) maps the concepts, lists symmetric aggregates as a care point and has [DAX to start from for each measure type](/migration-guides/looker-to-power-bi/#measure-types-in-dax), and the [Looker platform page](/platforms/looker/) describes what we read from a LookML estate. If you are sizing a move, an [estate assessment](/services/estate-assessment/) is where the fan-out inventory gets built, alongside a count of what anyone actually opens. Start with the joins. The measures will tell you which ones mattered.
 
 *Updated 2026-12-23: a duplicate key in Looker is not always silent. Some queries return an error.*
 
 *Updated 2026-12-24: an earlier version did not say that a Power BI relationship does not repeat a parent total. The inflation risk is a flattened join. Also added the `type: number` exception in Looker and what happens to unmatched rows.*
 
 *Updated 2026-12-27: the inventory now covers two many-side views joined to the same parent.*
+
+*Updated 2026-12-30: removed a sentence about testing in our Tableau work that I could not confirm.*

@@ -17,7 +17,7 @@ faqs:
     a: "A user attribute that drives row-level access maps to a row-level security role, a DAX expression that returns true or false per row, such as `[UserEmail] = USERPRINCIPALNAME()`. Where one explore has several access filters, a user sees only rows that pass all of them, so put them in one role joined with `&&`, because separate roles add together. RLS does not filter anyone with Write permission on the semantic model, so test with one real user per role and compare row counts on both platforms."
   - q: How do I translate a Looker measure with a filter into DAX?
     a: "A Looker measure with `filters: [is_contractor: \"yes\"]` becomes a measure that filters with `CALCULATE` and `KEEPFILTERS`, so the report's own filters still apply. Keep layered Looker `type: number` measures as separate DAX measures and combine them, rather than flattening them into one long expression."
-last_modified_at: 2026-12-28 16:04:30 -0500
+last_modified_at: 2026-12-30 15:05:00 -0500
 ---
 
 Looker and Power BI both put a semantic layer at the center, which makes this one of the more natural migrations. LookML is already code. The work is in resolving what that code does at query time, and in modeling it correctly for Power BI's engine.

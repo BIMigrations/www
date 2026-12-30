@@ -62,9 +62,9 @@
   <script>
     // Signed-in visitors: the dashboard app (same origin, /dashboard/)
     // persists its Supabase session in localStorage under
-    // 'sb-<project-ref>-auth-token'. A well-formed record there — the same
+    // 'sb-<project-ref>-auth-token'. A well-formed record there (the same
     // validity rule the dashboard's own client applies (access_token +
-    // refresh_token + expires_at present) — means the visitor is signed in;
+    // refresh_token + expires_at present) means the visitor is signed in;
     // the app refreshes an expired access token when opened, so presence,
     // not a future expires_at, is the signal. Set before paint (like the
     // theme script above) so the header renders its Dashboard button instead

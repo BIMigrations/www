@@ -539,14 +539,14 @@ img { max-width: 100%; }
 .menu-signin { font-size: 15px; font-weight: 600; color: var(--ink); text-align: center; padding: 6px 0; }
 .scan-note { font-size: 14px; color: var(--muted); margin: 22px 0 0; }
 
-/* Floating scan dock — mobile only */
+/* Floating scan dock: mobile only */
 .dock { display: none; }
 
 /* ==========================================================================
    Footer
    ========================================================================== */
 .site-footer { border-top: 1px solid var(--line); }
-/* even-wrapping footer sitemap: 2-up narrow, 4-up wide — never strands a column */
+/* even-wrapping footer sitemap: 2-up narrow, 4-up wide: never strands a column */
 .footer-sitemap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; padding-top: 64px; padding-bottom: 24px; }
 @media (min-width: 860px) { .footer-sitemap { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .footer-col { display: flex; flex-direction: column; gap: 14px; }
@@ -583,7 +583,7 @@ img { max-width: 100%; }
 .soon-footer div { max-width: 1400px; margin: 0 auto; font-size: 13px; color: var(--muted); }
 
 /* ==========================================================================
-   MOBILE — a purpose-built layout, not a squeezed desktop
+   MOBILE: a purpose-built layout, not a squeezed desktop
    ========================================================================== */
 @media (max-width: 760px) {
   .wrap { padding-left: 20px; padding-right: 20px; }
@@ -744,7 +744,7 @@ img { max-width: 100%; }
 }
 
 /* ==========================================================================
-   Nav — active state + platforms dropdown
+   Nav: active state + platforms dropdown
    ========================================================================== */
 .nav-link.is-active { color: var(--ink); background: var(--line); }
 .nav-drop { position: relative; }
@@ -893,7 +893,7 @@ img { max-width: 100%; }
 
 /* Platform + study cards */
 .platform-grid, .study-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-/* four featured platforms: 2-up, then 4-up — never 3 + 1 */
+/* four featured platforms: 2-up, then 4-up: never 3 + 1 */
 .platform-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .platform-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (min-width: 1200px) {
@@ -967,7 +967,7 @@ img { max-width: 100%; }
 .field select { appearance: none; -webkit-appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--ink2) 50%), linear-gradient(135deg, var(--ink2) 50%, transparent 50%); background-position: calc(100% - 12px) 55%, calc(100% - 6px) 55%; background-size: 6px 6px; background-repeat: no-repeat; }
 .field select option { color: #0A0C10; }
 /* Native select popups follow the browser theme (color-scheme), not the page: in dark mode
-   Chrome paints the popup #121212 while this hardcoded light-mode ink stayed #0A0C10 —
+   Chrome paints the popup #121212 while this hardcoded light-mode ink stayed #0A0C10:
    invisible dark-on-dark (reported 2026-12-03 from /contact/). Explicit per-theme color: */
 [data-theme="dark"] .field select option { color: #F3F0E8; }
 .field textarea { resize: vertical; font-size: 18px; line-height: 1.5; }
@@ -1033,7 +1033,7 @@ img { max-width: 100%; }
 }
 
 /* ==========================================================================
-   Migration routes — nav mega panel, menu, home section, footer
+   Migration routes: nav mega panel, menu, home section, footer
    ========================================================================== */
 .nav-mega { width: 580px; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 12px; }
 .nav-col { display: flex; flex-direction: column; gap: 2px; }
@@ -1109,7 +1109,7 @@ img { max-width: 100%; }
 }
 
 /* ==========================================================================
-   Forms — sending, success and error states
+   Forms: sending, success and error states
    ========================================================================== */
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form-status { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
@@ -1122,7 +1122,7 @@ img { max-width: 100%; }
 .scan-submit[disabled], .contact-form button[disabled] { opacity: .6; cursor: progress; }
 
 /* ==========================================================================
-   Blog — home section, cards, byline, author note, prev/next
+   Blog: home section, cards, byline, author note, prev/next
    ========================================================================== */
 .blog { padding-top: 0; padding-bottom: 140px; }
 .blog-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 44px; }

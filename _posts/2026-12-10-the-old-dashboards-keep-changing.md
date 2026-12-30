@@ -5,7 +5,7 @@ description: "A BI migration plan describes the estate on one day, but people ke
 author: amy-loomis
 image: /assets/img/og/the-old-dashboards-keep-changing.png
 date: 2026-12-10 07:30:00 -0500
-last_modified_at: 2026-12-24 14:05:00 -0500
+last_modified_at: 2026-12-30 13:04:21 -0500
 ---
 
 A migration plan describes your BI estate on one day. Your business does not stop on that day. Somebody in finance still needs a new column, a regional manager still asks for a filter, and an analyst still fixes a card that was showing the wrong total. All of that happens in the old platform, because that is where everyone works.

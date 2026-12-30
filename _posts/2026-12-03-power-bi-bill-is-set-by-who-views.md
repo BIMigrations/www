@@ -5,7 +5,7 @@ description: "Below a Fabric F64 capacity your own Power BI viewers need a paid 
 author: amy-loomis
 image: /assets/img/og/power-bi-bill-is-set-by-who-views.png
 date: 2026-12-03 06:30:00 -0500
-last_modified_at: 2026-12-27 10:18:28 -0500
+last_modified_at: 2026-12-30 13:04:21 -0500
 ---
 
 Every business case for leaving a BI platform has a column labeled "Power BI" with one number in it. That number is the weakest figure on the page, and it is usually the one the decision rests on.

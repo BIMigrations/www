@@ -53,10 +53,12 @@ It can cut either way, and that is the point. A company with a large viewer popu
 
 The same discipline applies on the other side of the comparison. I wrote [earlier](/insights/domo-renewal-exit-price/) that the exit has a price and you should know it before the renewal. The Power BI side of that comparison has a price too, and it is a formula, not a figure.
 
-If you want the first inputs without assembling them by hand, the [estate assessment](/services/estate-assessment/) starts with a free scan that works from a read-only metadata export: what you have, and how much of it anyone still opens. The viewer count is yours to bring, and it is the number I would ask for first.
+If you want the first inputs without assembling them by hand, the [estate assessment](/services/estate-assessment/) starts with a free scan that works from a read-only metadata export: what you have. The viewer count is yours to bring, from your platform's own usage records, and it is the number I would ask for first.
 
 *Updated 2026-12-23: added that email subscription recipients generally need a paid license too.*
 
 *Updated 2026-12-24: the license requirement below F64 is about people inside your organization. External viewers of an app-owns-data embed need none.*
 
 *Updated 2026-12-27: the per-seat total now includes builders, and viewers are counted over a year.*
+
+*Updated 2026-12-30: an earlier version said the free estate scan reports usage. I could not confirm that, so take usage from your old platform's own records.*

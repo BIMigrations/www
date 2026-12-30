@@ -51,10 +51,12 @@ In Fabric, Microsoft says Warehouse and Lakehouse both keep data in Delta format
 3. Which flows are really reshaping for reporting, and which are doing something else (writing back, feeding an app)? The second kind may not belong near Power BI at all, and the [storage mode choice](/insights/power-bi-storage-mode-before-migrating/) depends on the answer.
 4. Which of your 400 flows still run for someone? [Retire the rest first](/insights/retire-before-you-migrate/), so you do not rebuild pipelines that feed nothing.
 
-The fourth question needs an inventory. The [estate assessment](/services/estate-assessment/) starts with a free scan from a read-only metadata export, which inventories every DataSet, DataFlow, Beast Mode, card and page, with usage.
+The fourth question needs an inventory. The [estate assessment](/services/estate-assessment/) starts with a free scan from a read-only metadata export, which inventories your DataSets, DataFlows, Beast Modes, cards and pages. Whether a flow still runs for someone is a question for Domo's own run history and usage records, and for the flow's owner.
 
 Domo hid the warehouse by making it part of the furniture. Migration is the day you have to carry it out of the room and decide where it goes.
 
 *Updated 2026-12-23: narrowed two statements. Microsoft's warehouse recommendation is for large volumes and advanced needs, not every model.*
 
 *Updated 2026-12-24: added that Power BI has dataflows of its own.*
+
+*Updated 2026-12-30: an earlier version said the free estate scan reports usage. I could not confirm that, so take usage from your old platform's own records.*

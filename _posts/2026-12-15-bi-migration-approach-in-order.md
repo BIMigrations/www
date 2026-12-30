@@ -16,7 +16,7 @@ My position: the tool you pick matters less than the order you decide things in.
 
 Start with an inventory, but not a count. The number of dashboards mostly tells you how often the same logic was copied. What sets the effort is the calculations, the security rules and the number of distinct sources behind them. I wrote up why in [why a dashboard count gives you the wrong estimate](/insights/dashboard-count-is-the-wrong-estimate/).
 
-You also need to know which objects anyone opens. If the old platform can export its metadata read-only, usage can be measured instead of guessed. That is what our [free estate scan](/services/estate-assessment/) does, from a read-only metadata export.
+You also need to know which objects anyone opens. Measure that from the old platform's own usage records instead of asking around. Our [free estate scan](/services/estate-assessment/) gives you the other half, a list of what exists, from a read-only metadata export.
 
 ## 2. Retire before you move anything
 
@@ -57,3 +57,5 @@ None of the steps above says what to do when the old platform keeps changing whi
 The order is the whole approach. If you can only change one thing about a plan you already have, move the retire step in front of the translate step.
 
 *Updated 2026-12-27: the list of seven decisions now matches the seven steps, and the shut-off advice now accounts for the contract's dates.*
+
+*Updated 2026-12-30: an earlier version said the free estate scan reports usage. I could not confirm that, so take usage from your old platform's own records.*

@@ -57,10 +57,12 @@ Four lines are enough:
 
 That is the whole artifact. It will fit on a card on someone's desk. Keep it next to the [inventory itself](/insights/dashboard-count-is-the-wrong-estimate/), because the inventory is what makes the date mean something.
 
-If you do not yet have an inventory, the [estate assessment](/services/estate-assessment/) starts with a free scan from a read-only metadata export: what you have, and how much of it anyone still opens. It will give you a date to put at the top of the page.
+If you do not yet have an inventory, the [estate assessment](/services/estate-assessment/) starts with a free scan from a read-only metadata export that lists what you have. Put the date you took it at the top of the page, and check your platform's usage records for what anyone still opens.
 
 The estate you are migrating is not a building. It is a conversation that is still going. The migration works when you decide which part of the conversation moves to the new room, and when.
 
 The seven steps this rule sits next to are in [a BI migration approach, in the order that works](/insights/bi-migration-approach-in-order/).
 
 *Updated 2026-12-24: corrected why I lean toward building new work in the target. A freeze also stops the old estate growing. Also removed a claim about how much of a typical estate is dormant, which I had no source for.*
+
+*Updated 2026-12-30: an earlier version said the free estate scan reports usage. I could not confirm that, so take usage from your old platform's own records.*

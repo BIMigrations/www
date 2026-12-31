@@ -5,6 +5,7 @@ description: "One vendor says no tool converts Domo to Power BI. A listing title
 author: amy-loomis
 image: /assets/img/og/domo-converter-claims.png
 date: 2026-12-24 07:30:00 -0500
+last_modified_at: 2026-12-31 14:05:27 -0500
 ---
 
 Search for a Domo to Power BI migration tool and you get two kinds of page. One says a converter exists. The other says none does. Both are written by someone who sells something.

@@ -4,7 +4,7 @@ heading: "A migration tool says <em>80%.</em> Of what?"
 description: Vendor pages quote 60 to 90 percent and count different things. What eight of them say, and how to get a number for your own Tableau workbooks.
 author: amy-loomis
 image: /assets/img/og/tableau-converter-claims.png
-last_modified_at: 2026-12-28 11:30:00 -0500
+last_modified_at: 2026-12-31 14:05:27 -0500
 ---
 
 Open three Tableau to Power BI migration listings in three tabs and you will see three numbers. One promises "75–90% migration." One "automates 60-80% of the migration process." One "automates 80% of the conversion work." They look comparable. They are not, because none of them says how the percentage is counted.

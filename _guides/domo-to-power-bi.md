@@ -199,11 +199,13 @@ Give each of these its own line in the inventory, with an owner and a decision: 
 - [Domo runs when the data arrives. Power BI runs on a clock](/insights/domo-triggers-vs-power-bi-clock/): decide each dashboard's freshness before you pick a refresh schedule.
 - [Your Domo renewal needs an exit price](/insights/domo-renewal-exit-price/): how to get the number for leaving before you sign again.
 - [How to test an automated Domo to Power BI migration before you buy one](/insights/test-an-automated-domo-migration/): what a proof of concept should hit.
+- [Does a Domo to Power BI converter exist?](/insights/domo-converter-claims-compared/): what each vendor page claims, and what to ask before you believe it.
 - [Domo alerts are shared. Power BI dashboard alerts are private](/insights/domo-alerts-are-shared/): who gets notified today, and who will after cutover.
 - [Domo was your data warehouse. Name the new one first](/insights/domo-was-your-warehouse/): Domo bundles storage, ETL and dashboards, so decide where the data and the transforms will live before step 3 of the checklist.
 - [Domo gives you 30 days to export, if you ask first](/insights/domo-export-window-ask-first/): the agreement's export window only opens on a written request before the term ends, and a CSV holds the rows, not how the instance worked.
 - [The Power BI bill is set by who views, not who builds](/insights/power-bi-bill-is-set-by-who-views/): the license line that changes the business case for leaving Domo.
 - [The old dashboards keep changing while you migrate them](/insights/the-old-dashboards-keep-changing/): pick a rule for edits to the Domo estate before parity testing starts.
+- [When is a BI migration done?](/insights/a-migration-is-done-when-the-old-tool-goes-quiet/): when people stop opening Domo, with a date set before the renewal.
 - [Retire before you migrate](/insights/retire-before-you-migrate/) and [Proving parity](/insights/proving-parity/): the first and last steps of the checklist above.
 
 ## Domo to Power BI *FAQs*

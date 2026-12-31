@@ -29,6 +29,8 @@ A full migration takes your estate from the platform you're leaving to the one y
 
 {% include cards.html items=page.phases numbered=true %}
 
+The reasoning behind that sequence is in [the decisions, in the order that works](/insights/bi-migration-approach-in-order/). The last step has its own test: a migration is [done when the old tool goes quiet](/insights/a-migration-is-done-when-the-old-tool-goes-quiet/), not when the last dashboard is rebuilt.
+
 ## Delivered in *waves*
 
 We don't move everything at once. The estate is grouped into waves by business area and dependency. Each wave is translated, regenerated, tested and cut over on its own, so users move in manageable groups and early waves shape the later ones.

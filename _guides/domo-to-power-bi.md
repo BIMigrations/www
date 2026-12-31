@@ -19,7 +19,7 @@ faqs:
     a: "None of them becomes part of a semantic model. Screens that take input go to Power Apps or to translytical task flows, automations to Power Automate, and embedded views to Publish to web, secure embed or Power BI embedded analytics, each with limits and license costs of its own. Inventory them separately from cards, with an owner and a decision to rebuild, replace or retire."
   - q: What happens to Magic ETL flows?
     a: "Heavy transformations belong upstream of the model, in warehouse SQL pipelines or Power Query. Dedupe steps need care: Remove Duplicates, Rank & Window and Group By all keep one row, and Domo's documentation does not say how ties resolve. Write the tiebreaker down before the flow is rebuilt as SQL."
-last_modified_at: 2026-12-30 15:05:00 -0500
+last_modified_at: 2026-12-31 09:02:27 -0500
 ---
 
 This guide is the detailed companion to our [Domo to Power BI migration](/domo-to-power-bi/) service. Domo and Power BI organize analytics differently. Domo keeps data preparation, calculations and visuals close together around each DataSet. Power BI centers on the semantic model: tables, relationships and measures shared by many reports. A good migration doesn't copy one into the other. It reshapes the estate around the model.

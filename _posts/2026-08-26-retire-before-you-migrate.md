@@ -53,6 +53,8 @@ And whatever is left to move, move it once: [nobody should migrate twice](/insig
 
 And once you know what is staying, [pick a rule for the changes people keep making in the old platform](/insights/the-old-dashboards-keep-changing/).
 
+Then decide what finished means. I would say [a migration is done when the old tool goes quiet](/insights/a-migration-is-done-when-the-old-tool-goes-quiet/).
+
 And if you want the whole sequence in one place, [here is the order the decisions go in](/insights/bi-migration-approach-in-order/).
 
 If you came from Domo, the question under all of this is where the data and the transformations will live. I wrote that one up in [Domo was your data warehouse. Name the new one first.](/insights/domo-was-your-warehouse/)

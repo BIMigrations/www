@@ -48,4 +48,4 @@ Run it on your five hardest dashboards, not the bar chart.
 
 I work with BI Migrations, so apply the questions to us hardest. Our [Domo to Power BI page](/domo-to-power-bi/) says our tool converts DataSets, Magic ETL, Beast Modes, cards and PDP policies, and that around 78% of a typical BI estate, including data models and dashboards, is converted by the tool. That tells you what is inside the figure. Still ask us how it is counted, as you would ask anyone. The [free estate scan](/services/estate-assessment/) is where I would ask, because a count of your own estate is the one number in this market that belongs to you.
 
-The Tableau market has the same problem in a different form, and I looked at it too: [Tableau converters quote a percentage. Of what?](/insights/tableau-converter-claims-compared/)
+The Tableau market has the same problem in a different form, and I looked at it too: [How much of a Tableau to Power BI migration can be automated?](/insights/tableau-converter-claims-compared/)

@@ -1,7 +1,7 @@
 ---
-title: "Tableau converters quote a percentage. Of what?"
+title: "How much of a Tableau to Power BI migration can be automated?"
 heading: "A migration tool says <em>80%.</em> Of what?"
-description: Tableau to Power BI tools quote 60 to 90 percent automation. What eight vendor pages say, what they leave out, and the questions that make numbers comparable.
+description: Vendor pages quote 60 to 90 percent and count different things. What eight of them say, and how to get a number for your own Tableau workbooks.
 author: amy-loomis
 image: /assets/img/og/tableau-converter-claims.png
 last_modified_at: 2026-12-28 11:30:00 -0500
@@ -10,6 +10,12 @@ last_modified_at: 2026-12-28 11:30:00 -0500
 Open three Tableau to Power BI migration listings in three tabs and you will see three numbers. One promises "75–90% migration." One "automates 60-80% of the migration process." One "automates 80% of the conversion work." They look comparable. They are not, because none of them says how the percentage is counted.
 
 I read eight vendor pages and listings, plus Microsoft's migration guidance and a Microsoft community blog guide. Here is what they say, and what a buyer should ask before any of those numbers goes into a business case.
+
+## How much of a Tableau to Power BI migration can be automated?
+
+Nobody I read has published a figure you can plan with. The headline claims for automated conversion run from 60 to 90 percent, and they count different things.
+
+My answer is that the share depends on your workbooks. You learn it by running a converter over them and counting two things: what it converted, and how much of that still matched Tableau's numbers afterward. Data sources, calculated fields and dashboards are what vendors most often say they convert. Press hardest on level-of-detail expressions, table calculations and row-level security, which most of the pages below never mention.
 
 ## What are the claims, side by side?
 

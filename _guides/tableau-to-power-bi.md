@@ -129,7 +129,7 @@ In the table, `x` and `y` are values, `s` is text and `d`, `a` and `b` are dates
 |---|---|---|
 | `ZN(x)`, `IFNULL(x, y)` | `COALESCE ( x, 0 )`, `COALESCE ( x, y )` | Where a blank was hiding an empty row. |
 | `ISNULL(x)` | `ISBLANK ( x )` | |
-| `IIF(x < 10, ...)` | `IF ( x < 10, ... )` | A blank passes `x < 10`, because DAX [compares it as 0](https://learn.microsoft.com/en-us/dax/dax-operator-reference). Test `ISBLANK` first. |
+| `IIF(x < 10, ...)` | `IF ( x < 10, ... )` | A blank passes `x < 10`, because DAX [compares it as 0](https://learn.microsoft.com/en-us/dax/dax-operator-reference). Test `ISBLANK` first, on both sides when you compare two fields. |
 | `COUNTD(x)` | `DISTINCTCOUNTNOBLANK ( Sales[Customer] )` | `DISTINCTCOUNT` counts the blank. |
 | `ATTR(x)` | `IF ( NOT ISEMPTY ( Sales ), SELECTEDVALUE ( Sales[Region], "*" ) )` | Columns with nulls, which `ATTR` ignores. |
 | `CONTAINS(s, "abc")` | `CONTAINSSTRING ( s, "abc" )` | DAX [ignores case and reads `?` and `*` as wildcards](https://learn.microsoft.com/en-us/dax/containsstring-function-dax). |
@@ -141,7 +141,7 @@ In the table, `x` and `y` are values, `s` is text and `d`, `a` and `b` are dates
 | `DATEADD('month', 1, d)` | `EDATE ( d, 1 )` | `EDATE` [drops any time of day](https://dax.guide/edate/). DAX `DATEADD` is a different thing: it shifts a column of dates. |
 | `DATEPART('month', d)` | `MONTH ( d )` | Fiscal calendars belong in the date table. |
 
-*Updated December 2026: corrected the ranking and context filter patterns, and the handling of empty months.*
+*Updated December 2026: corrected the ranking and context filter patterns, and the handling of empty months. On 1 January 2027 a line on comparing two fields was added.*
 
 ## A migration *checklist*
 

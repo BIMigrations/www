@@ -48,7 +48,7 @@ Its table of results is worth keeping next to your desk:
 
 Look at the pattern. Addition and subtraction treat a blank as zero when the other side has a value, and stay blank when both sides are empty. Multiplying a blank, or dividing it, gives a blank. A number divided by a blank gives infinity. The rules are not one rule, so you cannot hold a single mental model of "blank acts like zero" or "blank acts like null". Microsoft's [operator reference](https://learn.microsoft.com/en-us/dax/dax-operator-reference) adds the comparison side: every comparison operator except `==` treats BLANK as equal to 0, so `[Column] = 0` is true when the column is zero or blank.
 
-## Six places the same formula can disagree
+## Seven places the same formula can disagree
 
 **Math inside a sum.** I would check this one first. Take `SUM(Price * Qty - Discount)` and two rows: one sold at 10 with a discount of 4, one sold at 7 with no discount recorded, quantity 1 on both. In standard SQL the second row works out to NULL, `SUM` skips it, and the answer is 6. The DAX that looks like its twin, `SUMX(Sales, Sales[Price] * Sales[Qty] - Sales[Discount])`, subtracts the blank as if it were zero and returns 13. So does subtracting one total from another. To get 6, guard inside the row:
 
@@ -74,6 +74,30 @@ A guard wrapped around the finished total cannot do this, because by then the ro
 **A ratio.** The Domo pattern above returns 0 when the divisor is missing. DAX's [DIVIDE function](https://learn.microsoft.com/en-us/dax/divide-function-dax) returns BLANK by default on division by zero, and returns whatever constant you give it as a third argument. Both are reasonable. They are not the same, and a card showing 0 reads differently from a card showing nothing. A number over a blank with the plain slash operator gives infinity, per SQLBI, which is a third answer. Decide which one the original card meant.
 
 **An equality test.** A Beast Mode that checks `col = 0` against a NULL does not match in SQL. In DAX, `[col] = 0` matches a blank. If that test drives a CASE branch or a flag, rows move between branches. Use `==` when you mean "actually zero", or test for blank directly with `ISBLANK`.
+
+**Two columns.** The strict operator helps against a number you typed. It does not help when both sides are columns. Take `CASE WHEN actual >= target THEN 'Hit' ELSE 'Miss' END` over six pairs of actual and target: both missing, missing and 5, missing and -5, 5 and missing, 0 and missing, 10 and 8. In standard SQL only the last is a Hit, because a comparison with NULL is not true ([run here on SQL Server](https://dbfiddle.uk/PE82il_Z)). The plain DAX port calls five of the six a Hit, including the row with neither number. `==` is no way out, since two blanks are strictly equal. And `<>` marks four of the six as different where SQL marks one.
+
+Test both columns before comparing them. This query shows the two versions side by side in DAX.do:
+
+```
+DEFINE
+    TABLE Goals = DATATABLE(
+        "Actual", INTEGER, "Target", INTEGER,
+        { { BLANK(), BLANK() }, { BLANK(), 5 }, { BLANK(), -5 }, { 5, BLANK() }, { 0, BLANK() }, { 10, 8 } }
+    )
+EVALUATE
+ADDCOLUMNS(
+    Goals,
+    "Unguarded", IF(Goals[Actual] >= Goals[Target], "Hit", "Miss"),
+    "Guarded", IF(
+        NOT ISBLANK(Goals[Actual]) && NOT ISBLANK(Goals[Target]) && Goals[Actual] >= Goals[Target],
+        "Hit",
+        "Miss"
+    )
+)
+```
+
+If the condition is negated, keep the two `ISBLANK` tests outside the `NOT`, or the guard is negated along with it.
 
 ## Run it yourself
 
@@ -125,7 +149,7 @@ ROW(
 )
 ```
 
-*Updated January 1, 2027: added these two queries and their results. The argument of the post has not changed.*
+*Updated January 1, 2027: added the queries above and their results, and later that day the case of two columns compared with each other. The argument of the post has not changed.*
 
 ## What I would do
 

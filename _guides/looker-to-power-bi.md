@@ -151,6 +151,15 @@ Is Zero = Orders[Amount] == 0
 Is Small = NOT ISBLANK ( Orders[Amount] ) && Orders[Amount] < 100
 ```
 
+Comparing two fields needs both tested. `==` does not help, because two blanks are strictly equal, and a blank date compares as older than your real dates.
+
+```dax
+Is Late =
+NOT ISBLANK ( Orders[Shipped At] )
+    && NOT ISBLANK ( Orders[Promised At] )
+    && Orders[Shipped At] > Orders[Promised At]
+```
+
 ## Timeframes and durations in *DAX*
 
 | Looker | Start with this DAX | Check this |
@@ -165,11 +174,13 @@ Months are where this shows. Looker counts only complete months, so 26 September
 ```dax
 Months To Ship =
 IF (
-    NOT ISBLANK ( Orders[Shipped At] ),
+    NOT ISBLANK ( Orders[Created At] ) && NOT ISBLANK ( Orders[Shipped At] ),
     DATEDIFF ( Orders[Created At], Orders[Shipped At], MONTH )
         - IF ( DAY ( Orders[Shipped At] ) < DAY ( Orders[Created At] ), 1, 0 )
 )
 ```
+
+Both dates are tested because a guard on the ship date alone returned 0 months for an order with no created date on [DAX.do](https://dax.do/).
 
 ## Access filters in *DAX*
 
@@ -187,7 +198,7 @@ That secures `Orders` and whatever `Orders` filters. With one-direction relation
 
 An explore can carry more than one `access_filter`, and they all apply. Looker's reference uses them to limit users to [departments within their customers](https://docs.cloud.google.com/looker/docs/reference/param-explore-access-filter). Put those conditions in one role, joined with `&&`. Never make one role per attribute. Power BI [adds roles together](https://learn.microsoft.com/en-us/power-bi/guidance/rls-guidance), so a user in two of them sees every row either one allows.
 
-*Updated December 2026: added the filters for other tables and the single-role rule.*
+*Updated December 2026: added the filters for other tables and the single-role rule. On 1 January 2027 the months pattern gained a test on the created date, and a two-field comparison was added.*
 
 Do not copy user attribute values across as they stand. With the String Filter (advanced) data type, [one value can hold a list or a filter expression](https://docs.cloud.google.com/looker/docs/admin-panel-users-user-attributes), including [wildcards and exclusions](https://docs.cloud.google.com/looker/docs/filter-expressions). Its reference tells you to [give `%, NULL` to a user who should see every string value](https://docs.cloud.google.com/looker/docs/reference/param-explore-access-filter). In the table that person needs a row for every region and a plan for blank ones, or a role of their own. A user with no rows sees no data here, where Looker shows an error.
 

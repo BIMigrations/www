@@ -25,7 +25,7 @@ CASE WHEN IFNULL(`value2`,0) = 0 THEN 0 ELSE `value1` / `value2` END
 
 Read that closely. When the divisor is missing or zero, the answer is 0. Not empty, 0. And the FAQ also notes that a CASE with no ELSE returns NULL when nothing matches.
 
-What the FAQ does not spell out is the difference between a row and a column. In standard SQL, arithmetic on one row with a NULL in it returns NULL, while `SUM` skips the NULLs and adds what is left. A `SUM` with nothing at all to add is NULL. Which of those your card relies on depends on how the Beast Mode was written. I have not run any of this in a live Domo instance or Power BI model for this post, so check the behavior in yours before you rely on it.
+What the FAQ does not spell out is the difference between a row and a column. In standard SQL, arithmetic on one row with a NULL in it returns NULL, while `SUM` skips the NULLs and adds what is left. A `SUM` with nothing at all to add is NULL. Which of those your card relies on depends on how the Beast Mode was written. I have not run any of it in Domo, so check the Beast Mode side in your own instance before you rely on it. The difference between plain SQL and DAX you can [run yourself](#run-it-yourself) on two rows.
 
 ## What DAX does instead
 
@@ -73,6 +73,60 @@ A guard wrapped around the finished total cannot do this, because by then the ro
 **A ratio.** The Domo pattern above returns 0 when the divisor is missing. DAX's [DIVIDE function](https://learn.microsoft.com/en-us/dax/divide-function-dax) returns BLANK by default on division by zero, and returns whatever constant you give it as a third argument. Both are reasonable. They are not the same, and a card showing 0 reads differently from a card showing nothing. A number over a blank with the plain slash operator gives infinity, per SQLBI, which is a third answer. Decide which one the original card meant.
 
 **An equality test.** A Beast Mode that checks `col = 0` against a NULL does not match in SQL. In DAX, `[col] = 0` matches a blank. If that test drives a CASE branch or a flag, rows move between branches. Use `==` when you mean "actually zero", or test for blank directly with `ISBLANK`.
+
+## Run it yourself
+
+Two rows are enough. Both have a quantity of 1. The first has a price of 10, a discount of 4 and a score of 8. The second has a price of 7, and its discount and score are missing.
+
+| Question | SQL | DAX |
+|---|---|---|
+| Sum of price × quantity − discount | 6 | 13, or 6 with the row guard |
+| Average score, column as stored | 8 | 8 |
+| Average score, missing counted as zero | 4 | 4 |
+| Rows where discount = 0 | 0 | 1 |
+
+The SQL, which gave the same answers on [PostgreSQL 18](https://dbfiddle.uk/9IY4mrDg) and [SQL Server 2022](https://dbfiddle.uk/D4fkYSTt):
+
+```
+WITH NullTest AS (
+    SELECT 10 AS price, 1 AS qty, 4 AS discount, 8 AS score
+    UNION ALL
+    SELECT 7, 1, NULL, NULL
+)
+SELECT
+    SUM(price * qty - discount) AS unguarded,
+    AVG(score) AS average_raw,
+    AVG(COALESCE(score, 0)) AS average_zero_filled,
+    COUNT(CASE WHEN discount = 0 THEN 1 END) AS rows_with_zero_discount
+FROM NullTest;
+```
+
+The DAX, which you can paste into [DAX.do](https://dax.do/), SQLBI's free online sandbox, where I ran it:
+
+```
+DEFINE
+    TABLE NullTest = DATATABLE(
+        "Price", INTEGER, "Qty", INTEGER, "Discount", INTEGER, "Score", INTEGER,
+        { { 10, 1, 4, 8 }, { 7, 1, BLANK(), BLANK() } }
+    )
+EVALUATE
+ROW(
+    "Unguarded", SUMX(NullTest, NullTest[Price] * NullTest[Qty] - NullTest[Discount]),
+    "Guarded", SUMX(
+        NullTest,
+        IF(
+            ISBLANK(NullTest[Price]) || ISBLANK(NullTest[Qty]) || ISBLANK(NullTest[Discount]),
+            BLANK(),
+            NullTest[Price] * NullTest[Qty] - NullTest[Discount]
+        )
+    ),
+    "Average raw", AVERAGE(NullTest[Score]),
+    "Average zero filled", AVERAGEX(NullTest, COALESCE(NullTest[Score], 0)),
+    "Rows with zero discount", COUNTROWS(FILTER(NullTest, NullTest[Discount] = 0))
+)
+```
+
+*Updated January 1, 2027: added these two queries and their results. The argument of the post has not changed.*
 
 ## What I would do
 

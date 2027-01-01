@@ -5,6 +5,7 @@ description: "Beast Mode authors guard against NULL with IFNULL. DAX often treat
 author: amy-loomis
 image: /assets/img/og/domo-null-is-not-power-bi-blank.png
 date: 2026-12-29 07:55:00 -0500
+last_modified_at: 2027-01-01 09:03:15 -0500
 ---
 
 Anyone who has built Beast Modes for a few years has a reflex. Before you add two columns, you wrap each one in `IFNULL(col, 0)`. Domo's own FAQ teaches it: its answer to "How do I deal with NULL values when adding columns?" is to convert the NULLs to zero with IFNULL before you sum. The reflex exists because a missing value can spoil a calculation, and you learned it by getting a blank card once.

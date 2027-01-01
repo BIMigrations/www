@@ -39,13 +39,16 @@ select coalesce(e.period, a.period) as period,
        e.expected_revenue, a.revenue
 from {% raw %}{{ ref('signed_off_revenue') }}{% endraw %} as e
 full outer join actual as a
-  on a.period = e.period and a.region = e.region
+  on a.period = e.period
+  and coalesce(a.region, '(blank)') = coalesce(e.region, '(blank)')
 where e.expected_revenue is null
    or a.revenue is null
    or abs(a.revenue - e.expected_revenue) > 0.005
 ```
 
 It returns a row for every signed-off figure that has moved or vanished, and for any new row that turns up inside a signed period. A half-cent tolerance means currency is compared to the cent, which is the rule parity tests should follow anyway: exact for counts and money, explicit for anything else.
+
+The `coalesce` is there for rows with no region. NULL does not equal NULL in a join, so a plain `a.region = e.region` fails the test on every run for a signed figure whose region is NULL, even when the number matches: once as vanished and once as new. Pick a placeholder that no real region uses, and do the same for any other join column that can be NULL.
 
 Know what this test can see. It reads a warehouse table, so a changed DAX measure or model relationship can move the dashboard and leave the test green. If the signed numbers are what a Power BI model displays, run the same comparison against a query on the model as well.
 
@@ -72,3 +75,5 @@ The same instinct sits behind our [open specifications](/open-specifications/): 
 Parity differences are only bugs if both sides were meant to match. If people keep editing the old platform mid-migration, [decide what happens to those changes first](/insights/the-old-dashboards-keep-changing/).
 
 *Updated 2026-12-27: the test now also catches new rows in a signed period, and I added that a warehouse test cannot see changes made inside a Power BI model.*
+
+*Updated 2027-01-01: the earlier query failed on a signed figure with a NULL region even when it matched. I ran the corrected query, with plain tables in place of the `ref` calls, on PostgreSQL 18, SQL Server 2022 and DuckDB 1.4.*

@@ -153,8 +153,8 @@ Many function names carry over and the behavior underneath does not. In the tabl
 | `DATEDIFF(later, earlier)` | `DATEDIFF(earlier, later, DAY)` | The order flips. Domo's example puts the current date first; [DAX is positive when the second date is later](https://learn.microsoft.com/en-us/dax/datediff-function-dax). |
 | `DATE_ADD(d, interval 12 day)` | `IF(ISBLANK(d), BLANK(), d + 12)` | Without the `IF`, a blank date turns into a date in 1900. For months use `EDATE(d, n)`, which stops at the end of a shorter month and [drops any time of day](https://dax.guide/edate/). |
 | `LAST_DAY(d)` | `EOMONTH(d, 0)` | Returns a date for each row. Group the visual by it if the card grouped by month. |
-| `MONTHNAME(d)`, `DAYNAME(d)` | `FORMAT(d, "mmmm")`, `FORMAT(d, "dddd")` | The result is text and sorts alphabetically unless you set a sort column. |
-| `DATE_FORMAT(d, '%Y-%m')` | `FORMAT(d, "yyyy-mm")` | The format codes differ. Keep the real date for sorting and arithmetic. |
+| `MONTHNAME(d)`, `DAYNAME(d)` | `IF(ISBLANK(d), BLANK(), FORMAT(d, "mmmm"))`, and the same with `"dddd"` | The result is text and sorts alphabetically unless you set a sort column. Without the `IF`, a blank date becomes empty text, which `ISBLANK` misses and `COUNTA` counts. |
+| `DATE_FORMAT(d, '%Y-%m')` | `IF(ISBLANK(d), BLANK(), FORMAT(d, "yyyy-mm"))` | The format codes differ, and a blank date needs the same `IF`. Keep the real date for sorting and arithmetic. |
 | `DAYOFWEEK(d)` | `WEEKDAY(d)` | Both give 2 for a Monday by default. |
 | `DAYOFYEAR(d)` | `IF(ISBLANK(d), BLANK(), DATEDIFF(DATE(YEAR(d), 1, 1), d, DAY) + 1)` | The `IF` keeps a blank date blank. |
 | `WEEK(d, 11)` or `WEEK(d, 22)` | `WEEKNUM(d, return_type)` | The mode number does not carry over. Domo's reference says 11 starts the week on Sunday. [`WEEKNUM` 11 starts it on Monday](https://learn.microsoft.com/en-us/dax/weeknum-function-dax), and it lists no 22. Test a Sunday and the days around 1 January. |
@@ -164,7 +164,7 @@ Many function names carry over and the behavior underneath does not. In the tabl
 
 The tables leave out Domo's sketch functions, `STR_TO_DATE` and most of the time-of-day arithmetic. Convert strings to real dates in Power Query or the warehouse, before the model. For why a gap can turn into a number, see [Domo's NULL is not Power BI's BLANK](/insights/domo-null-is-not-power-bi-blank/). The Beast Mode side of every function row comes from [Domo's functions reference](https://domo.com/docs/s/article/360043429933).
 
-*Updated December 2026: several patterns now handle blanks and zero divisors. On 29 December the `FLOOR` and `SWITCH` notes were corrected, and notes were added on approximate counts, wildcards and blank text. On 31 December a note on week numbers in 2027 was added, and later that day extended to check 3 January too. On 1 January 2027 a line on cards showing week 0 or 52 was added, and then one on comparing two columns.*
+*Updated December 2026: several patterns now handle blanks and zero divisors. On 29 December the `FLOOR` and `SWITCH` notes were corrected, and notes were added on approximate counts, wildcards and blank text. On 31 December a note on week numbers in 2027 was added, and later that day extended to check 3 January too. On 1 January 2027 a line on cards showing week 0 or 52 was added, then one on comparing two columns, and then a blank guard on the three date-to-text functions.*
 
 ## Apps, forms, Workflows and *embeds*
 

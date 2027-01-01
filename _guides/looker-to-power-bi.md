@@ -164,7 +164,7 @@ NOT ISBLANK ( Orders[Shipped At] )
 
 | Looker | Start with this DAX | Check this |
 |---|---|---|
-| `created_week` | `'Date'[Date] - WEEKDAY ( 'Date'[Date], 2 ) + 1` | Looker weeks [start on Monday unless `week_start_day` says otherwise](https://docs.cloud.google.com/looker/docs/reference/param-field-dimension-group). |
+| `created_week` | `'Date'[Date] - WEEKDAY ( 'Date'[Date], 2 ) + 1` | Looker weeks [start on Monday unless `week_start_day` says otherwise](https://docs.cloud.google.com/looker/docs/reference/param-field-dimension-group). Keep this and `created_month` on the date table. On a fact date with gaps, guard them: a blank date becomes 31 December 1899 here and 1 December 1999 below. |
 | `created_month` | `DATE ( YEAR ( 'Date'[Date] ), MONTH ( 'Date'[Date] ), 1 )` | Looker [converts time zones by default](https://docs.cloud.google.com/looker/docs/reference/param-field-dimension-group). Convert upstream, before taking the date. With [User Specific Time Zones](https://docs.cloud.google.com/looker/docs/using-time-zone-settings) on, viewers can get different dates, which one converted column can't copy. |
 | `created_hour_of_day` | `HOUR ( Orders[Created At] )` | Belongs on the fact table, not the date table. The same time zone rule applies. |
 | Duration in days | `DATEDIFF ( Orders[Created At], Orders[Shipped At], DAY )` | `DATEDIFF` [counts boundaries crossed](https://learn.microsoft.com/en-us/dax/datediff-function-dax) and Looker [rounds durations down](https://docs.cloud.google.com/looker/docs/reference/param-field-dimension-group). Test two times a few hours apart across midnight. |
@@ -198,9 +198,9 @@ That secures `Orders` and whatever `Orders` filters. With one-direction relation
 
 An explore can carry more than one `access_filter`, and they all apply. Looker's reference uses them to limit users to [departments within their customers](https://docs.cloud.google.com/looker/docs/reference/param-explore-access-filter). Put those conditions in one role, joined with `&&`. Never make one role per attribute. Power BI [adds roles together](https://learn.microsoft.com/en-us/power-bi/guidance/rls-guidance), so a user in two of them sees every row either one allows.
 
-*Updated December 2026: added the filters for other tables and the single-role rule. On 1 January 2027 the months pattern gained a test on the created date, and a two-field comparison was added.*
-
 Do not copy user attribute values across as they stand. With the String Filter (advanced) data type, [one value can hold a list or a filter expression](https://docs.cloud.google.com/looker/docs/admin-panel-users-user-attributes), including [wildcards and exclusions](https://docs.cloud.google.com/looker/docs/filter-expressions). Its reference tells you to [give `%, NULL` to a user who should see every string value](https://docs.cloud.google.com/looker/docs/reference/param-explore-access-filter). In the table that person needs a row for every region and a plan for blank ones, or a role of their own. A user with no rows sees no data here, where Looker shows an error.
+
+*Updated December 2026: added the filters for other tables and the single-role rule. On 1 January 2027 the months pattern gained a test on the created date, and a two-field comparison was added. Later that day a warning on blank dates was added to the timeframes table.*
 
 ## A migration *checklist*
 

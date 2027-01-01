@@ -79,12 +79,10 @@ A guard wrapped around the finished total cannot do this, because by then the ro
 
 Two rows are enough. Both have a quantity of 1. The first has a price of 10, a discount of 4 and a score of 8. The second has a price of 7, and its discount and score are missing.
 
-| Question | SQL | DAX |
-|---|---|---|
-| Sum of price × quantity − discount | 6 | 13, or 6 with the row guard |
-| Average score, column as stored | 8 | 8 |
-| Average score, missing counted as zero | 4 | 4 |
-| Rows where discount = 0 | 0 | 1 |
+- **Sum of price × quantity − discount.** SQL says 6. DAX says 13, or 6 with the row guard.
+- **Average score, column as stored.** Both say 8.
+- **Average score, missing counted as zero.** Both say 4.
+- **Rows where discount = 0.** SQL finds none. DAX finds one.
 
 The SQL, which gave the same answers on [PostgreSQL 18](https://dbfiddle.uk/9IY4mrDg) and [SQL Server 2022](https://dbfiddle.uk/D4fkYSTt):
 

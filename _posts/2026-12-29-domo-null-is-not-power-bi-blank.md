@@ -75,6 +75,8 @@ A guard wrapped around the finished total cannot do this, because by then the ro
 
 **An equality test.** A Beast Mode that checks `col = 0` against a NULL does not match in SQL. In DAX, `[col] = 0` matches a blank. If that test drives a CASE branch or a flag, rows move between branches. Use `==` when you mean "actually zero", or test for blank directly with `ISBLANK`. In a row-level security rule this decides who sees the row: `[col] = 0`, `[col] < 3` and `[col] <> 5` all let a blank through. The [mapping guide](/migration-guides/domo-to-power-bi/) has the guard.
 
+Look hardest at the negatives. On a row with no status, `status NOT IN ('Closed', 'Void')`, `status NOT LIKE 'Closed%'` and `status <> 'Closed'` are [not true in SQL](https://dev.mysql.com/doc/refman/8.4/en/comparison-operators.html), so a filter built on any of them drops the row. I ran the DAX versions, `NOT [Status] IN {"Closed", "Void"}`, `NOT CONTAINSSTRING([Status], "Closed")` and `[Status] <> "Closed"`, on [DAX.do](https://dax.do/), and all three kept it. Put `NOT ISBLANK([Status]) &&` in front if the old card left it out.
+
 **Two columns.** The strict operator helps against a number you typed. It does not help when both sides are columns. Take `CASE WHEN actual >= target THEN 'Hit' ELSE 'Miss' END` over six pairs of actual and target: both missing, missing and 5, missing and -5, 5 and missing, 0 and missing, 10 and 8. In standard SQL only the last is a Hit, because a comparison with NULL is not true ([run here on SQL Server](https://dbfiddle.uk/PE82il_Z)). The plain DAX port calls five of the six a Hit, including the row with neither number. `==` is no way out, since two blanks are strictly equal. And `<>` marks four of the six as different where SQL marks one.
 
 Test both columns before comparing them. This query shows the two versions side by side in DAX.do:
@@ -149,7 +151,7 @@ ROW(
 )
 ```
 
-*Updated January 1, 2027: added the queries above and their results, and later that day the case of two columns compared with each other. The argument of the post has not changed. January 2: added the row-level security case.*
+*Updated January 1, 2027: added the queries above and their results, and later that day the case of two columns compared with each other. The argument of the post has not changed. January 2: added the row-level security case and the negated filters.*
 
 ## What I would do
 

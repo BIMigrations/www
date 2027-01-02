@@ -144,7 +144,7 @@ The first test stops a month with no orders showing a 100 percent fall. The mont
 
 ## `yesno` and nulls
 
-A Looker `yesno` dimension [shows Yes when the condition is true and No otherwise](https://docs.cloud.google.com/looker/docs/reference/param-dimension-filter-parameter-types), so a null amount reads No for `${amount} = 0`. DAX [treats BLANK as equal to 0 in every comparison except `==`](https://learn.microsoft.com/en-us/dax/dax-operator-reference). `Orders[Amount] = 0` is true for a blank row, and so is `Orders[Amount] < 100`.
+A Looker `yesno` dimension [shows Yes when the condition is true and No otherwise](https://docs.cloud.google.com/looker/docs/reference/param-dimension-filter-parameter-types), so a null amount reads No for `${amount} = 0`. DAX [treats BLANK as equal to 0 in every comparison except `==`](https://learn.microsoft.com/en-us/dax/dax-operator-reference). `Orders[Amount] = 0` is true for a blank row, and so is `Orders[Amount] < 100`. Negatives slip the same way: `Orders[Status] <> "Closed"` is true on a blank status, where a SQL condition such as `${status} <> 'Closed'` reads No on a null one.
 
 ```dax
 Is Zero = Orders[Amount] == 0
@@ -201,7 +201,7 @@ An explore can carry more than one `access_filter`, and they all apply. Looker's
 
 Do not copy user attribute values across as they stand. With the String Filter (advanced) data type, [one value can hold a list or a filter expression](https://docs.cloud.google.com/looker/docs/admin-panel-users-user-attributes), including [wildcards and exclusions](https://docs.cloud.google.com/looker/docs/filter-expressions). Its reference tells you to [give `%, NULL` to a user who should see every string value](https://docs.cloud.google.com/looker/docs/reference/param-explore-access-filter). In the table that person needs a row for every region and a plan for blank ones, or a role of their own. A user with no rows sees no data here, where Looker shows an error.
 
-*Updated December 2026: added the filters for other tables and the single-role rule. On 1 January 2027 the months pattern gained a test on the created date, and a two-field comparison was added. Later that day a warning on blank dates was added to the timeframes table. On 2 January a note on blank values in role rules was added.*
+*Updated December 2026: added the filters for other tables and the single-role rule. On 1 January 2027 the months pattern gained a test on the created date, and a two-field comparison was added. Later that day a warning on blank dates was added to the timeframes table. On 2 January notes on blank values in role rules and in negated conditions were added.*
 
 ## A migration *checklist*
 

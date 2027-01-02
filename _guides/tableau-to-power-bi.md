@@ -132,7 +132,7 @@ In the table, `x` and `y` are values, `s` is text and `d`, `a` and `b` are dates
 | `IIF(x < 10, ...)` | `IF ( x < 10, ... )` | A blank passes `x < 10`, because DAX [compares it as 0](https://learn.microsoft.com/en-us/dax/dax-operator-reference). Test `ISBLANK` first, on both sides when you compare two fields. |
 | `COUNTD(x)` | `DISTINCTCOUNTNOBLANK ( Sales[Customer] )` | `DISTINCTCOUNT` counts the blank. |
 | `ATTR(x)` | `IF ( NOT ISEMPTY ( Sales ), SELECTEDVALUE ( Sales[Region], "*" ) )` | Columns with nulls, which `ATTR` ignores. |
-| `CONTAINS(s, "abc")` | `CONTAINSSTRING ( s, "abc" )` | DAX [ignores case and reads `?` and `*` as wildcards](https://learn.microsoft.com/en-us/dax/containsstring-function-dax). |
+| `CONTAINS(s, "abc")` | `CONTAINSSTRING ( s, "abc" )` | DAX [ignores case and reads `?` and `*` as wildcards](https://learn.microsoft.com/en-us/dax/containsstring-function-dax). `NOT CONTAINSSTRING` is true on a blank, so test `ISBLANK` first if blanks should stay out. |
 | `FIND(s, "-")` | `FIND ( "-", s, 1, 0 )` | The first two arguments swap. [DAX `FIND`](https://learn.microsoft.com/en-us/dax/find-function-dax) is case-sensitive. With that 0, a blank `s` returns 0, not blank. |
 | `MID(s, 3)` | `MID ( s, 3, LEN ( s ) )` | DAX [requires the length](https://learn.microsoft.com/en-us/dax/mid-function-dax). |
 | `INT(x)` | `TRUNC ( x )` | Not DAX `INT`, which [rounds down](https://learn.microsoft.com/en-us/dax/int-function-dax): -9.7 becomes -10, where Tableau gives -9. |
@@ -141,7 +141,7 @@ In the table, `x` and `y` are values, `s` is text and `d`, `a` and `b` are dates
 | `DATEADD('month', 1, d)` | `EDATE ( d, 1 )` | `EDATE` [drops any time of day](https://dax.guide/edate/). DAX `DATEADD` is a different thing: it shifts a column of dates. |
 | `DATEPART('month', d)` | `MONTH ( d )` | Fiscal calendars belong in the date table. |
 
-*Updated December 2026: corrected the ranking and context filter patterns, and the handling of empty months. On 1 January 2027 a line on comparing two fields was added.*
+*Updated December 2026: corrected the ranking and context filter patterns, and the handling of empty months. On 1 January 2027 a line on comparing two fields was added. On 2 January a warning on negated text tests was added.*
 
 ## A migration *checklist*
 

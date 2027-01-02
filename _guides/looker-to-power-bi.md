@@ -94,6 +94,7 @@ A Looker `access_filter` takes a fully scoped field and a user attribute. Looker
 - A role is a DAX expression that returns true or false per row, such as `[UserEmail] = USERPRINCIPALNAME()`.
 - Microsoft documents that [RLS is not enforced for anyone with Write permission](https://learn.microsoft.com/en-us/power-bi/guidance/powerbi-implementation-planning-security-report-consumer-planning) on the semantic model, which covers workspace Admins, Members and Contributors, so whoever built the migration will see everything unless they test as a role.
 - Test as role uses your own identity, so a dynamic rule based on `USERPRINCIPALNAME()` has to be checked with a real account for each kind of user, guests included.
+- A blank passes more rules than it looks like it should. `[Status] <> "Restricted"` and `[Level] < 3` are both true on a row with no value, because [DAX comparisons other than `==` treat a blank as 0 or empty text](https://learn.microsoft.com/en-us/dax/dax-operator-reference). Put `NOT ISBLANK` on the column in front of such a rule unless blank rows are meant to be visible.
 
 A parity test for security is a table: one real user per role, the row count each sees in Looker, the row count each sees in Power BI. They match or the cutover waits.
 
@@ -200,7 +201,7 @@ An explore can carry more than one `access_filter`, and they all apply. Looker's
 
 Do not copy user attribute values across as they stand. With the String Filter (advanced) data type, [one value can hold a list or a filter expression](https://docs.cloud.google.com/looker/docs/admin-panel-users-user-attributes), including [wildcards and exclusions](https://docs.cloud.google.com/looker/docs/filter-expressions). Its reference tells you to [give `%, NULL` to a user who should see every string value](https://docs.cloud.google.com/looker/docs/reference/param-explore-access-filter). In the table that person needs a row for every region and a plan for blank ones, or a role of their own. A user with no rows sees no data here, where Looker shows an error.
 
-*Updated December 2026: added the filters for other tables and the single-role rule. On 1 January 2027 the months pattern gained a test on the created date, and a two-field comparison was added. Later that day a warning on blank dates was added to the timeframes table.*
+*Updated December 2026: added the filters for other tables and the single-role rule. On 1 January 2027 the months pattern gained a test on the created date, and a two-field comparison was added. Later that day a warning on blank dates was added to the timeframes table. On 2 January a note on blank values in role rules was added.*
 
 ## A migration *checklist*
 

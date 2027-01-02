@@ -64,6 +64,12 @@ Domo's fiscal calendar and date granularity settings should become an explicit d
 
 Domo cards often read wide, denormalized DataSets. In Power BI, reshaping these into facts and dimensions gives smaller models and simpler DAX. Check the grain before building relationships.
 
+### Capital letters
+
+Power BI's engine [ignores capitals](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-data-types), so `Closed` and `CLOSED` are one value. I put 10 against the first and 20 against the second in a query on [DAX.do](https://dax.do/). A filter for `Closed` returned 30. So did `EXACT`, which is case-sensitive but had only one spelling left to look at. Nothing errors, and the grand total still matches.
+
+Before you build, group each filtered text column by its lower-cased value and count the spellings, in a database that compares text case-sensitively. Spellings that mean the same thing can be merged, with the change written into your reconciliation. Spellings that mean different things need a column, made before the load, that tells them apart by more than capitals.
+
 ## Two translations that look simple and aren't
 
 ### FIXED functions and the filters they still obey
@@ -167,7 +173,7 @@ Many function names carry over and the behavior underneath does not. In the tabl
 
 The tables leave out Domo's sketch functions, `STR_TO_DATE` and most of the time-of-day arithmetic. Convert strings to real dates in Power Query or the warehouse, before the model. For why a gap can turn into a number, see [Domo's NULL is not Power BI's BLANK](/insights/domo-null-is-not-power-bi-blank/). The Beast Mode side of every function row comes from [Domo's functions reference](https://domo.com/docs/s/article/360043429933).
 
-*Updated December 2026: several patterns now handle blanks and zero divisors. On 29 December the `FLOOR` and `SWITCH` notes were corrected, and notes were added on approximate counts, wildcards and blank text. On 31 December a note on week numbers in 2027 was added, and later that day extended to check 3 January too. On 1 January 2027 a line on cards showing week 0 or 52 was added, then one on comparing two columns, and then a blank guard on the three date-to-text functions. On 2 January a note on blank values in role rules was added, and then a row for `NOT IN`, `NOT LIKE` and `<>`.*
+*Updated December 2026: several patterns now handle blanks and zero divisors. On 29 December the `FLOOR` and `SWITCH` notes were corrected, and notes were added on approximate counts, wildcards and blank text. On 31 December a note on week numbers in 2027 was added, and later that day extended to check 3 January too. On 1 January 2027 a line on cards showing week 0 or 52 was added, then one on comparing two columns, and then a blank guard on the three date-to-text functions. On 2 January a note on blank values in role rules was added, and then a row for `NOT IN`, `NOT LIKE` and `<>`. Later that day a section on capital letters was added.*
 
 ## Apps, forms, Workflows and *embeds*
 

@@ -59,6 +59,12 @@ Wide explores with many optional joins may become several focused semantic model
 
 User attributes that drive row-level access map to row-level security roles. The mapping is tested by checking what a user in each role sees on both platforms.
 
+### Capital letters
+
+Looker filters are [case-sensitive by default](https://docs.cloud.google.com/looker/docs/reference/param-model-case-sensitive) where the database dialect supports it, and BigQuery, Snowflake, Redshift and PostgreSQL do. Power BI's engine [ignores capitals](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-data-types). I put 10 against `Closed` and 20 against `CLOSED` in a query on [DAX.do](https://dax.do/). A case-sensitive database returns 10 for a filter on `Closed`. DAX returned 30, and `EXACT` did too, because only one spelling was left for it to look at.
+
+Check whether your model sets `case_sensitive`, then find the columns with two spellings before you build. Where they mean different things, add a column before the load that tells them apart by more than capitals.
+
 ## Three translations that look simple and aren't
 
 ### Filtered measures
@@ -201,7 +207,7 @@ An explore can carry more than one `access_filter`, and they all apply. Looker's
 
 Do not copy user attribute values across as they stand. With the String Filter (advanced) data type, [one value can hold a list or a filter expression](https://docs.cloud.google.com/looker/docs/admin-panel-users-user-attributes), including [wildcards and exclusions](https://docs.cloud.google.com/looker/docs/filter-expressions). Its reference tells you to [give `%, NULL` to a user who should see every string value](https://docs.cloud.google.com/looker/docs/reference/param-explore-access-filter). In the table that person needs a row for every region and a plan for blank ones, or a role of their own. A user with no rows sees no data here, where Looker shows an error.
 
-*Updated December 2026: added the filters for other tables and the single-role rule. On 1 January 2027 the months pattern gained a test on the created date, and a two-field comparison was added. Later that day a warning on blank dates was added to the timeframes table. On 2 January notes on blank values in role rules and in negated conditions were added.*
+*Updated December 2026: added the filters for other tables and the single-role rule. On 1 January 2027 the months pattern gained a test on the created date, and a two-field comparison was added. Later that day a warning on blank dates was added to the timeframes table. On 2 January notes on blank values in role rules and in negated conditions were added. Later that day a section on capital letters was added.*
 
 ## A migration *checklist*
 

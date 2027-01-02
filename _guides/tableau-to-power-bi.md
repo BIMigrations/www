@@ -60,6 +60,12 @@ Expressions such as `AVG({FIXED [Customer] : SUM([Sales])})` need an explicit it
 
 Calculations that mix fields from a primary and a secondary data source rely on blending semantics. Model the relationship properly first; the DAX is usually simpler afterwards.
 
+### Capital letters
+
+Power BI's engine [ignores capitals](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-data-types), so `Closed` and `CLOSED` are one value. I put 10 against the first and 20 against the second in a query on [DAX.do](https://dax.do/). A filter for `Closed` returned 30. So did `EXACT`, which is case-sensitive but had only one spelling left to look at. Nothing errors, and the grand total still matches.
+
+Before you build, group each filtered text column by its lower-cased value and count the spellings, in a database that compares text case-sensitively. Spellings that mean the same thing can be merged, with the change written into your reconciliation. Spellings that mean different things need a column, made before the load, that tells them apart by more than capitals.
+
 ## LOD expressions in *DAX*
 
 The patterns below use a `Sales` table with `Region`, `Customer` and `Amount` columns. They are read from the [Tableau](https://help.tableau.com/current/pro/desktop/en-us/calculations_calculatedfields_lod_filters.htm) and Microsoft documentation and have not been run side by side, so treat each one as a first draft to parity-test.
@@ -141,7 +147,7 @@ In the table, `x` and `y` are values, `s` is text and `d`, `a` and `b` are dates
 | `DATEADD('month', 1, d)` | `EDATE ( d, 1 )` | `EDATE` [drops any time of day](https://dax.guide/edate/). DAX `DATEADD` is a different thing: it shifts a column of dates. |
 | `DATEPART('month', d)` | `MONTH ( d )` | Fiscal calendars belong in the date table. |
 
-*Updated December 2026: corrected the ranking and context filter patterns, and the handling of empty months. On 1 January 2027 a line on comparing two fields was added. On 2 January a warning on negated text tests was added.*
+*Updated December 2026: corrected the ranking and context filter patterns, and the handling of empty months. On 1 January 2027 a line on comparing two fields was added. On 2 January a warning on negated text tests was added. Later that day a section on capital letters was added.*
 
 ## A migration *checklist*
 

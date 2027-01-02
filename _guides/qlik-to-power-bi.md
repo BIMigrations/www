@@ -58,6 +58,12 @@ Qlik tolerates models Power BI can't use as-is. Reshape them into facts and dime
 
 Business rules often live in `IF` statements and mapping tables inside load scripts. Translating scripts into SQL models makes those rules visible and reviewable, often for the first time.
 
+### Capital letters
+
+Power BI's engine [ignores capitals](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-data-types), so `Closed` and `CLOSED` are one value. I put 10 against the first and 20 against the second in a query on [DAX.do](https://dax.do/). A filter for `Closed` returned 30. So did `EXACT`, which is case-sensitive but had only one spelling left to look at. Nothing errors, and the grand total still matches.
+
+Before you build, group each filtered text column by its lower-cased value and count the spellings, in a database that compares text case-sensitively. Spellings that mean the same thing can be merged, with the change written into your reconciliation. Spellings that mean different things need a column, made before the load, that tells them apart by more than capitals.
+
 ## Set analysis in *DAX*
 
 The patterns below use one `Sales` table with `Region`, `Country`, `Customer`, `Product`, `Year`, `Amount` and `UnitPrice` columns, and a measure `[Total Sales] = SUM ( Sales[Amount] )`. They are read from Qlik's and Microsoft's documentation and have not been run side by side, so treat each one as a first draft to parity-test.
@@ -169,7 +175,7 @@ If one product holds the lowest price on two rows, this still returns it. Qlik's
 
 This returns the name when the tied rows are all the same product, which is how I would expect `FirstSortedValue(DISTINCT ...)` to behave. Check which form the old app used.
 
-*Updated December 2026: corrected the DAX patterns for how Qlik treats the chart's axis and null values. On 29 December the `Concat` pattern gained a filter for blank products.*
+*Updated December 2026: corrected the DAX patterns for how Qlik treats the chart's axis and null values. On 29 December the `Concat` pattern gained a filter for blank products. A section on capital letters was added on 2 January 2027.*
 
 ## A migration *checklist*
 
